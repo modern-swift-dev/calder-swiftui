@@ -91,9 +91,9 @@
                             }
                         } else {
                             LoadingState()
-                                .task(id: dataSource.loadedNextPageCount) { @MainActor in
+                                .modifier(LoadTask(id: dataSource.loadedNextPageCount) {
                                     await dataSource.next()
-                                }
+                                })
                         }
                     }
 
@@ -113,9 +113,9 @@
                     .listRowBackground(Color.clear)
                 }
                 // The list loads a missing first page when it appears, not when its lazy last row does.
-                .task {
+                .modifier(LoadTask {
                     await dataSource.load()
-                }
+                })
             }
         }
     }
