@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (Unreleased)
+## 1.2.0 (2026-12-04)
 
 This release fixes defects across every module and changes several defaults. Read **Behaviour changes** and **Source-breaking changes** before upgrading. Each module's DocC reference has a "Behavior changes and migration" article with more detail.
 
