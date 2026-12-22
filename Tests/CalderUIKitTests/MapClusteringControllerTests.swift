@@ -101,6 +101,18 @@
             #expect(controller.clusterables(mode: .both).map(\.id) == ["retained"])
         }
 
+        @Test func `removing an annotation removes the displayed instance with the same id`() async {
+            let map = TestMap()
+            map.annotations = [Annotation(id: "removed"), Annotation(id: "retained")]
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+
+            await withCheckedContinuation { continuation in
+                controller.clusterize(removedAnnotations: [Annotation(id: "removed")]) { continuation.resume() }
+            }
+
+            #expect(controller.clusterables(mode: .both).map(\.id) == ["retained"])
+        }
+
         @Test func `back to back clustering replaces previously generated clusters`() async {
             let map = TestMap()
             map.annotations = [Annotation(id: "first"), Annotation(id: "second", latitude: 45.001)]

@@ -219,7 +219,7 @@
             /// Requests execute in submission order on the main actor, including their state updates.
             /// - Parameters:
             ///   - newAnnotations: An array of new `MapClusterable` annotations to add to the map. Defaults to an empty array.
-            ///   - removedAnnotations: An array of `MapClusterable` annotations to remove from the map. Defaults to an empty array.
+            ///   - removedAnnotations: An array of `MapClusterable` annotations to remove from the map, matched by `id`. Defaults to an empty array.
             ///   - clusterOnlyIfMoreThan: Clustering only starts when there are more clusterable annotations than this. Defaults to 20.
             ///   - completion: An optional closure called exactly once, on the main actor, after the clustering process
             ///     completes. It is also called when the request has nothing to do, such as when the map has been
@@ -260,7 +260,10 @@
                     let center = map.region.center
 
                     for removedAnnotation in removedAnnotations {
-                        allClusterables.removeValue(forKey: removedAnnotation.id)
+                        // The map removes annotations by identity, so remove the displayed instance with this ID too.
+                        if let displayed = allClusterables.removeValue(forKey: removedAnnotation.id) {
+                            allRemoved.append(displayed)
+                        }
                         allRemoved.append(removedAnnotation)
                     }
 
