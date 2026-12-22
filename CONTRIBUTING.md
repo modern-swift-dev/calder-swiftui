@@ -2,7 +2,7 @@
 
 ## Set up the repository
 
-Install the tools listed in `Mintfile` and enable the pre-commit hooks. The `Mintfile` does not pin versions, so Mint installs the latest SwiftFormat, SwiftLint, and xcbeautify releases; run `mint bootstrap` again to update them:
+Install the tools listed in `Mintfile` and enable the pre-commit hooks. The `Mintfile` pins the SwiftFormat, SwiftLint, and xcbeautify versions, so a new release of a tool can't break `make lint` or reformat unrelated files. To update a tool, change its version there and run `mint bootstrap` again:
 
 ```sh
 make setup
