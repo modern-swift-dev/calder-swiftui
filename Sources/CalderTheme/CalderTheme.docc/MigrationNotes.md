@@ -152,6 +152,10 @@ unchanged at the default text size and grow with the user's text size setting.
 
 ### Barcodes
 
+`rect(in:)` and `path(for:)` on `AVMetadataMachineReadableCodeObject` come only from CalderUIKit, so
+files that import both modules can call them. If the compiler no longer finds them, add
+`import CalderUIKit`.
+
 The scanner's unavailable and camera-access-denied messages and Open Settings button, and
 ``BarcodeGeneratorView``'s "Unable to generate barcode" message, come from the CalderTheme string
 catalog and use the environment's locale. Their English text is unchanged.

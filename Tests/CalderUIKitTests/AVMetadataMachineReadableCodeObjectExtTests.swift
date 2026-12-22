@@ -1,5 +1,5 @@
 #if canImport(Darwin)
-    #if os(iOS) || targetEnvironment(macCatalyst)
+    #if os(iOS) || os(tvOS) || targetEnvironment(macCatalyst)
         import AVFoundation
         @testable import CalderUIKit
         import CoreGraphics

@@ -821,27 +821,6 @@
             }
         }
 
-        public extension AVMetadataMachineReadableCodeObject {
-
-            /// Returns the bounding rectangle for the specified metadata object within the given preview layer.
-            /// - Parameter layer: The `AVCaptureVideoPreviewLayer` displaying the video.
-            /// - Returns: The `CGRect` of the detected object in the preview layer's coordinates.
-            func rect(in layer: AVCaptureVideoPreviewLayer) -> CGRect {
-                BarcodeScannerView.boundingRect(of: corners.map { layer.layerPointConverted(fromCaptureDevicePoint: $0) })
-            }
-
-            /// Returns a cut-out path for the detected object within the given preview layer.
-            ///
-            /// The path starts with the full bounds of `layer` and then adds the object's outline. Filled with the even-odd
-            /// rule (`usesEvenOddFillRule` or `CAShapeLayerFillRule.evenOdd`), it covers the preview everywhere except the
-            /// detected object, which makes it suitable for a dimming overlay that leaves the code visible.
-            /// - Parameter layer: The `AVCaptureVideoPreviewLayer` displaying the video.
-            /// - Returns: The full-preview path with the object's outline cut out.
-            func path(for layer: AVCaptureVideoPreviewLayer) -> UIBezierPath {
-                BarcodeScannerView.cutOutPath(in: layer.bounds, around: corners.map { layer.layerPointConverted(fromCaptureDevicePoint: $0) })
-            }
-        }
-
         // MARK: - Code Geometry
 
         extension BarcodeScannerView {

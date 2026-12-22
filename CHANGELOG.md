@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Source-breaking changes
+
+- CalderTheme no longer declares `rect(in:)` and `path(for:)` on `AVMetadataMachineReadableCodeObject`: CalderUIKit declares the same methods, so calling either was ambiguous in a file that imports both modules. CalderUIKit now also provides them on tvOS. If the compiler no longer finds them, add `import CalderUIKit`.
+
 ### Fixes
 
 - `InputDecimal` and `InputNumber` with a `Double` binding accept a decimal separator typed first. Typing `.5` used to drop the separator and store `5`.
