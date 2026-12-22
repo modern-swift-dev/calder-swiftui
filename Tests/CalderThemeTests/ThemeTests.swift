@@ -517,8 +517,8 @@
 
         // MARK: - Gradients: BackgroundGradient
 
-        // The default primary is #066CDB (6, 108, 219) in light mode and that color lightened by 10%,
-        // (31, 123, 223), in dark mode. The default secondary is #615AE4 (97, 90, 228) and (113, 107, 231).
+        // The default primary is #066CDB (6, 108, 219) in light mode and that color lightened by 5%,
+        // (18, 115, 221), in dark mode. The default secondary is #615AE4 (97, 90, 228) and (105, 98, 229).
 
         @Test func `background gradient lightens primary in light mode`() throws {
             let theme = Theme(definition: ThemeDefinition(), scheme: .light, contrast: .standard, dynamicTypeSize: .medium)
@@ -536,8 +536,8 @@
             let bitmap = try Self.render(theme.backgroundGradient)
 
             // Dark primary darkened by 65% and 90%.
-            Self.expect(bitmap.pixel(x: 0, y: 0), near: Self.rgb(11, 43, 78))
-            Self.expect(bitmap.pixel(x: bitmap.width - 1, y: bitmap.height - 1), near: Self.rgb(3, 12, 22))
+            Self.expect(bitmap.pixel(x: 0, y: 0), near: Self.rgb(6, 40, 77))
+            Self.expect(bitmap.pixel(x: bitmap.width - 1, y: bitmap.height - 1), near: Self.rgb(2, 12, 22))
         }
 
         // MARK: - Gradients: TitleGradient
@@ -556,8 +556,8 @@
 
             let bitmap = try Self.render(theme.titleGradient)
 
-            Self.expect(bitmap.pixel(x: 0, y: 0), near: Self.rgb(31, 123, 223))
-            Self.expect(bitmap.pixel(x: bitmap.width - 1, y: bitmap.height - 1), near: Self.rgb(113, 107, 231))
+            Self.expect(bitmap.pixel(x: 0, y: 0), near: Self.rgb(18, 115, 221))
+            Self.expect(bitmap.pixel(x: bitmap.width - 1, y: bitmap.height - 1), near: Self.rgb(105, 98, 229))
         }
 
         // MARK: - Color Scheme Variations

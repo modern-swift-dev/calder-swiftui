@@ -9,12 +9,15 @@
     public struct ThemeDefinition {
 
         /// Creates a theme definition with Calder's default colors.
+        ///
+        /// Each `textOver` color has a contrast ratio of at least 4.5 with its background color, and at least 7 in
+        /// the light appearance with increased contrast.
         public init() {}
 
         // MARK: - Primary Colors
-        public var primary: ThemeColor = .init(lighten: "#066CDB", ratio: 0.1)
+        public var primary: ThemeColor = .init(lighten: "#066CDB", ratio: 0.05, lightContrastRatio: 0.2)
         public var textOverPrimary: ThemeColor = .init(light: .white, dark: .white)
-        public var secondary: ThemeColor = .init(lighten: "#615AE4", ratio: 0.1)
+        public var secondary: ThemeColor = .init(lighten: "#615AE4", ratio: 0.05, lightContrastRatio: 0.2)
         public var textOverSecondary: ThemeColor = .init(light: .white, dark: .white)
 
         // MARK: - Background & Surface Colors
@@ -75,15 +78,15 @@
             dark: .placeholderText
         )
 
-        public var success: ThemeColor = .init(lighten: "#4E9A53", ratio: 0.1)
+        public var success: ThemeColor = .init(lighten: "#2E7534", ratio: 0.1, lightContrastRatio: 0.2)
         public var textOverSuccess: ThemeColor = .init(light: .white, dark: .white)
         public var inProgress: ThemeColor = .init(lighten: "#F2994A", ratio: 0.1)
         public var textOverInProgress: ThemeColor = .init(light: .black, dark: .black)
         public var warning: ThemeColor = .init(lighten: "#F2C94C", ratio: 0.1)
         public var textOverWarning: ThemeColor = .init(light: .black, dark: .black)
-        public var error: ThemeColor = .init(darken: "#EB5757", ratio: 0.1)
+        public var error: ThemeColor = .init(lighten: "#C62F2F", ratio: 0.1, lightContrastRatio: 0.2)
         public var textOverError: ThemeColor = .init(light: .white, dark: .white)
-        public var info: ThemeColor = .init(lighten: "#066CDB", ratio: 0.15)
+        public var info: ThemeColor = .init(lighten: "#066CDB", ratio: 0.05, lightContrastRatio: 0.2)
         public var textOverInfo: ThemeColor = .init(light: .white, dark: .white)
         public var inactive: ThemeColor = .init(light: .systemGroupedBackground, dark: .systemGroupedBackground)
         public var textOverInactive: ThemeColor = .init(light: .secondaryLabel, dark: .secondaryLabel)

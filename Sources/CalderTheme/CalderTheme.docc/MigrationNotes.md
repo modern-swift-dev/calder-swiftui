@@ -47,6 +47,22 @@ keys sort with their letters, and numbers in keys sort by value. To choose anoth
 `sectionOrder` comparator, such as
 `String.StandardComparator(.localizedStandard, order: .reverse)`.
 
+### Default colors
+
+The default `success` and `error` colors of ``ThemeDefinition`` are darker, and the dark variants of
+`primary`, `secondary`, and `info` are slightly darker, so the white text over them has a contrast
+ratio of at least 4.5. With Increase Contrast on in the light appearance, these five colors darken
+further, to a ratio of at least 7. Themes that set these colors aren't affected. Review screenshots, and set the
+previous colors in your theme definition to keep them:
+
+```swift
+definition.success = ThemeColor(lighten: "#4E9A53", ratio: 0.1)
+definition.error = ThemeColor(darken: "#EB5757", ratio: 0.1)
+definition.primary = ThemeColor(lighten: "#066CDB", ratio: 0.1)
+definition.secondary = ThemeColor(lighten: "#615AE4", ratio: 0.1)
+definition.info = ThemeColor(lighten: "#066CDB", ratio: 0.15)
+```
+
 ### Forms and inputs
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).

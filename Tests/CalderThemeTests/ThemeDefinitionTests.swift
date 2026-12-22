@@ -9,50 +9,34 @@
 
         // MARK: - Default Colors
 
-        /// A default color derived from a hex value, whose dark variant blends toward white or black.
+        /// A default color derived from a hex value, whose dark variant blends toward white.
         private struct DerivedDefault {
             let name: String
             let color: ThemeColor
             let red: Int
             let green: Int
             let blue: Int
-            let darkVariant: DarkVariant
             let ratio: Float
-        }
-
-        /// Whether a default's dark variant blends toward white or black.
-        private enum DarkVariant {
-            case lighter
-            case darker
-
-            var target: Float {
-                switch self {
-                    case .lighter:
-                        1
-                    case .darker:
-                        0
-                }
-            }
         }
 
         @MainActor
         @Test func `default brand and status colors use the documented hex values`() {
             let definition = ThemeDefinition()
             let defaults = [
-                DerivedDefault(name: "primary", color: definition.primary, red: 0x06, green: 0x6C, blue: 0xDB, darkVariant: .lighter, ratio: 0.1),
-                DerivedDefault(name: "secondary", color: definition.secondary, red: 0x61, green: 0x5A, blue: 0xE4, darkVariant: .lighter, ratio: 0.1),
-                DerivedDefault(name: "success", color: definition.success, red: 0x4E, green: 0x9A, blue: 0x53, darkVariant: .lighter, ratio: 0.1),
-                DerivedDefault(name: "inProgress", color: definition.inProgress, red: 0xF2, green: 0x99, blue: 0x4A, darkVariant: .lighter, ratio: 0.1),
-                DerivedDefault(name: "warning", color: definition.warning, red: 0xF2, green: 0xC9, blue: 0x4C, darkVariant: .lighter, ratio: 0.1),
-                DerivedDefault(name: "error", color: definition.error, red: 0xEB, green: 0x57, blue: 0x57, darkVariant: .darker, ratio: 0.1),
-                DerivedDefault(name: "info", color: definition.info, red: 0x06, green: 0x6C, blue: 0xDB, darkVariant: .lighter, ratio: 0.15)
+                DerivedDefault(name: "primary", color: definition.primary, red: 0x06, green: 0x6C, blue: 0xDB, ratio: 0.05),
+                DerivedDefault(name: "secondary", color: definition.secondary, red: 0x61, green: 0x5A, blue: 0xE4, ratio: 0.05),
+                DerivedDefault(name: "success", color: definition.success, red: 0x2E, green: 0x75, blue: 0x34, ratio: 0.1),
+                DerivedDefault(name: "inProgress", color: definition.inProgress, red: 0xF2, green: 0x99, blue: 0x4A, ratio: 0.1),
+                DerivedDefault(name: "warning", color: definition.warning, red: 0xF2, green: 0xC9, blue: 0x4C, ratio: 0.1),
+                DerivedDefault(name: "error", color: definition.error, red: 0xC6, green: 0x2F, blue: 0x2F, ratio: 0.1),
+                DerivedDefault(name: "info", color: definition.info, red: 0x06, green: 0x6C, blue: 0xDB, ratio: 0.05)
             ]
 
             for entry in defaults {
                 let light = Self.resolve(entry.color.getColor(scheme: .light))
                 let dark = Self.resolve(entry.color.getColor(scheme: .dark))
                 let expectedLight = [entry.red, entry.green, entry.blue].map { Float($0) / 255 }
-                let expectedDark = expectedLight.map { $0 + (entry.darkVariant.target - $0) * entry.ratio }
+                let expectedDark = expectedLight.map { $0 + (1 - $0) * entry.ratio }
 
                 #expect(Self.isClose([light.red, light.green, light.blue], to: expectedLight), "\(entry.name) light is \(light)")
                 #expect(Self.isClose([dark.red, dark.green, dark.blue], to: expectedDark), "\(entry.name) dark is \(dark)")
@@ -74,6 +58,30 @@
             for (name, color, expected) in defaults {
                 #expect(color.getColor(scheme: .light) == expected, "\(name) light")
                 #expect(color.getColor(scheme: .dark) == expected, "\(name) dark")
+            }
+        }
+
+        @MainActor @Test(arguments: [
+            (ColorScheme.light, ColorSchemeContrast.standard, 4.5),
+            (.dark, .standard, 4.5),
+            (.light, .increased, 7),
+            (.dark, .increased, 4.5)
+        ])
+        func `default text over colors meet the contrast minimum`(scheme: ColorScheme, contrast: ColorSchemeContrast, minimum: Double) {
+            let definition = ThemeDefinition()
+            let pairs: [(name: String, background: ThemeColor, text: ThemeColor)] = [
+                ("primary", definition.primary, definition.textOverPrimary),
+                ("secondary", definition.secondary, definition.textOverSecondary),
+                ("success", definition.success, definition.textOverSuccess),
+                ("inProgress", definition.inProgress, definition.textOverInProgress),
+                ("warning", definition.warning, definition.textOverWarning),
+                ("error", definition.error, definition.textOverError),
+                ("info", definition.info, definition.textOverInfo)
+            ]
+
+            for (name, background, text) in pairs {
+                let ratio = background.getColor(scheme: scheme, contrast: contrast).contrastRatio(with: text.getColor(scheme: scheme, contrast: contrast))
+                #expect(ratio >= minimum, "\(name) is \(ratio)")
             }
         }
 

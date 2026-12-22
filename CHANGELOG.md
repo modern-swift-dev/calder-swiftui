@@ -7,6 +7,7 @@
 - `BarcodeScanner`, `BarcodeScannerViewController`, and `BarcodeScannerView` detect only barcode types by default, instead of every type the camera output offers, such as faces and bodies. Pass `supportedTypes`, or implement `supportedObjectTypes(_:)`, to choose the types.
 - The `CIImage` PNG conversions and writers produce 8 bits per channel instead of 16, so files are smaller. Images with more than 8 bits per channel lose the extra precision; use `CIContext` directly to keep it.
 - Error descriptions are logged as private, because they can contain server or user data. Outside a debugging session the system log shows them as `<private>`.
+- The default theme meets the WCAG AA contrast minimum of 4.5 for text over its colours. `success` and `error` are darker, and `primary`, `secondary`, and `info` are slightly darker in dark mode. With Increase Contrast on in light mode, these five colours reach a ratio of 7. The CalderTheme migration notes show how to keep the previous colours.
 
 ### Source-breaking changes
 
