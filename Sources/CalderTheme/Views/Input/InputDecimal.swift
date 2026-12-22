@@ -186,6 +186,8 @@
         }
 
         /// Validates if the input text is in a valid format for a decimal or integer.
+        ///
+        /// The integer digits are optional before a decimal separator, so ".5" can be typed one key at a time.
         /// - Parameter text: The string to validate.
         /// - Returns: `true` if the input is valid, `false` otherwise.
         func isValidInput(text: String) -> Bool {
@@ -198,14 +200,16 @@
                 Optionally {
                     "-"
                 }
-                OneOrMore {
-                    .digit
-                }
-                Optionally {
-                    ChoiceOf {
-                        "."
-                        ","
+                ChoiceOf {
+                    Regex {
+                        OneOrMore {
+                            .digit
+                        }
+                        Optionally {
+                            CharacterClass.anyOf(".,")
+                        }
                     }
+                    CharacterClass.anyOf(".,")
                 }
                 Repeat(0 ... maxFractionDigits) {
                     .digit

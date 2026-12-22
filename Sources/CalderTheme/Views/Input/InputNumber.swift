@@ -412,13 +412,14 @@
 
         /// Parses decimal text using the separators of a locale.
         ///
-        /// A leading ASCII hyphen or Unicode minus sign (U+2212) marks a negative number.
+        /// A leading ASCII hyphen or Unicode minus sign (U+2212) marks a negative number. A decimal separator
+        /// without digits, with or without a minus sign, is `0`, so typing ".5" can start with its separator.
         /// - Parameters:
         ///   - text: The text to parse.
         ///   - locale: The locale whose decimal separator the text uses.
         ///   - keyboardLocale: The locale of the keyboard that typed the text. Its decimal separator is accepted
         ///     in addition to the separator of `locale`. Defaults to `nil`.
-        /// - Returns: `0` for empty text, the parsed value, or `nil` when the whole text is not a number in `locale`.
+        /// - Returns: `0` for empty text or a lone separator, the parsed value, or `nil` when the whole text is not a number in `locale`.
         static func parseDecimal(_ text: String, locale: Locale, keyboardLocale: Locale? = nil) -> Double? {
             if text.isEmpty {
                 return 0
@@ -428,6 +429,9 @@
                let separator = locale.decimalSeparator,
                keyboardSeparator != separator {
                 text = text.replacingOccurrences(of: keyboardSeparator, with: separator)
+            }
+            if let separator = locale.decimalSeparator, ["", "-", "\u{2212}"].contains(where: { text == $0 + separator }) {
+                return 0
             }
             return decimalFormatter(locale: locale).number(from: text)?.doubleValue
         }

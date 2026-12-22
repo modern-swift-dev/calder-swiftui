@@ -77,6 +77,25 @@
             #expect(decimal.stringValue == "-12.5")
         }
 
+        @Test func `mounted decimal field keeps a leading separator while typing`() async throws {
+            let model = Model()
+            model.decimal = nil
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            edit(decimal, text: ".")
+            await drainUpdates(content)
+            #expect(decimal.stringValue == ".")
+            #expect(model.decimal == nil)
+
+            edit(decimal, text: ".5")
+            #expect(await settles(content) { model.decimal == 0.5 })
+            #expect(decimal.stringValue == ".5")
+        }
+
         private func makeWindow(model: Model) -> NSWindow {
             _ = NSApplication.shared
             let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 320, height: 160), styleMask: .borderless, backing: .buffered, defer: false)

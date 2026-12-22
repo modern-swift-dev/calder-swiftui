@@ -129,6 +129,52 @@
         }
 
         @Test(arguments: [
+            (["", ".", ".5", ".25"], 0.25),
+            (["", ",", ",5", ",25"], 0.25),
+            (["", "-", "-.", "-.5"], -0.5)
+        ])
+        func `input decimal accepts each step when typing a leading separator`(steps: [String], expected: Double) throws {
+            let input = InputDecimal(value: .constant(nil), maxFractionDigits: 2)
+
+            for text in steps {
+                #expect(input.isValidInput(text: text), "\(text)")
+            }
+            #expect(try input.parseInput(#require(steps.last)) == expected)
+            #expect(input.parseInput(steps[1]) == nil)
+            #expect(!input.isValidInput(text: ".255"))
+            #expect(!input.isValidInput(text: ".."))
+            #expect(!input.isValidInput(text: ".,5"))
+        }
+
+        @Test(arguments: [
+            ("en_US", "en_US", ["", ".", ".5"], 0.5),
+            ("fr_FR", "fr_FR", ["", ",", ",5"], 0.5),
+            ("en_US", "fr_FR", ["", ",", ",5"], 0.5),
+            ("en_US", "en_US", ["", "-", "-.", "-.5"], -0.5),
+            ("sv_SE", "sv_SE", ["", "\u{2212}", "\u{2212},", "\u{2212},5"], -0.5)
+        ])
+        func `double input accepts each step when typing a leading separator`(
+            localeIdentifier: String,
+            keyboardIdentifier: String,
+            steps: [String],
+            expected: Double
+        ) throws {
+            let locale = Locale(identifier: localeIdentifier)
+            let keyboard = Locale(identifier: keyboardIdentifier)
+
+            for text in steps {
+                #expect(InputNumber.acceptsDecimalText(text, locale: locale, keyboardLocale: keyboard), "\(text)")
+            }
+            #expect(InputNumber.parseDecimal(steps[steps.count - 2], locale: locale, keyboardLocale: keyboard) == 0)
+            #expect(try InputNumber.parseDecimal(#require(steps.last), locale: locale, keyboardLocale: keyboard) == expected)
+        }
+
+        @Test func `double input rejects a lone separator of another locale`() {
+            #expect(!InputNumber.acceptsDecimalText(".", locale: Locale(identifier: "fr_FR")))
+            #expect(!InputNumber.acceptsDecimalText("..", locale: Locale(identifier: "en_US")))
+        }
+
+        @Test(arguments: [
             ("en_US", "12.5", 12.5),
             ("fr_FR", "12,5", 12.5),
             ("en_US", "-3", -3),

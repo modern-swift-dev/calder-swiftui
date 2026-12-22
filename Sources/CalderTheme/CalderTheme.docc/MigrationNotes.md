@@ -92,6 +92,7 @@ radio icons always followed `style`, so with the new default they are one text s
 
 Numeric inputs accept a minus sign as an intermediate editing state, allowing negative
 numbers to be typed from an empty field. The sign alone represents an absent numeric value.
+Decimal inputs also accept a separator typed first, as in ".5".
 
 The `Double` binding variant of `InputNumber` parses input with the decimal separator of the
 environment's locale, so "12,5" in French and "12.5" in English both store `12.5`. The field
