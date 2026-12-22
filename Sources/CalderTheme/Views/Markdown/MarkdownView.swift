@@ -26,6 +26,8 @@
             self.text = text
         }
 
+        /// The rendered Markdown in the theme's text and primary colors, with a 14-point body size that scales with
+        /// Dynamic Type. Single line breaks in the source stay line breaks.
         public var body: some View {
             MarkdownUI.MarkdownView(text)
                 .markdownTextStyle(textStyle: {

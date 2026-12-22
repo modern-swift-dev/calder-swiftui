@@ -32,6 +32,10 @@
             self.secondaryTiles = secondaryTiles
         }
 
+        /// The primary tile above the secondary tiles in a compact horizontal size class. Otherwise they sit side
+        /// by side, and in a regular size class the primary tile takes two thirds of the container's width.
+        ///
+        /// The closures receive `.compact` when the environment has no horizontal size class.
         public var body: some View {
             AdaptiveStack { hclass in
                 primaryTile(hclass ?? .compact)

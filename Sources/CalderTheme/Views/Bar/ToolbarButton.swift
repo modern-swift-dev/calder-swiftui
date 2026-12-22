@@ -38,6 +38,8 @@
             self.variant = variant
         }
 
+        /// One toolbar item holding a button styled with ``BarButtonStyle``. Filled and outlined variants turn
+        /// off the toolbar's shared background.
         @ToolbarContentBuilder public var body: some ToolbarContent {
             ToolbarItem(placement: placement) {
                 labelledButton

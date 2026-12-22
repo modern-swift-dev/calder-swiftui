@@ -233,12 +233,13 @@
                 setVisibleMapRect(rect, animated: true)
             }
 
-            // Centers the map view on a given array of overlays with specified edge padding.
-            // The map will adjust its visible rect to fit all overlays, respecting the padding.
-            // - Parameters:
-            //   - overlays: An optional array of `MKOverlay` objects to center on.
-            //   - edges: The `UIEdgeInsets` to apply as padding around the overlays.
             #if canImport(UIKit)
+                /// Fits the map's visible rectangle to the overlays, with padding, and animates the change.
+                ///
+                /// Does nothing when `overlays` is `nil` or empty.
+                /// - Parameters:
+                ///   - overlays: The overlays to show.
+                ///   - edges: The padding around the overlays, in points.
                 func center(on overlays: [any MKOverlay]?, edges: UIEdgeInsets) {
                     guard let overlays, !overlays.isEmpty, let rect = overlays.boundingRect() else {
                         return

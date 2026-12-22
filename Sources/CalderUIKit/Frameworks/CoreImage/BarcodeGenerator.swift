@@ -14,8 +14,11 @@
 
         /// A barcode symbology that Core Image can generate.
         public enum BarcodeGenerator: Sendable {
+            /// A QR code, encoded as UTF-8 and scaled 5 times.
             case qr
+            /// A Code 128 barcode, encoded as ASCII and scaled 2 times.
             case code128
+            /// A PDF417 barcode, encoded as ASCII and scaled 2 times.
             case pdf417
 
             var filterName: String {
@@ -83,6 +86,13 @@
             }
 
             #if canImport(UIKit)
+                /// Creates a `UIImage` of the barcode for a payload.
+                ///
+                /// The image is backed by a `CIImage` rather than a bitmap, so its `cgImage` is `nil`.
+                /// - Parameters:
+                ///   - barcode: The payload to encode.
+                ///   - quietSpace: The margin around the barcode, for symbologies that support one.
+                /// - Returns: The barcode image, or `nil` when the payload cannot be encoded.
                 public func createUIImage(barcode: String, quietSpace: CGFloat? = nil) -> UIImage? {
                     guard let ciImage = createCIImage(barcode, quietSpace: quietSpace) else {
                         return nil

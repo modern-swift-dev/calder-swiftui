@@ -12,9 +12,13 @@
     public struct Cardify: ViewModifier {
 
         @Environment(\.theme) var theme
+        /// The padding inside the card's leading and trailing edges, in points.
         public var horizontalPadding: CGFloat
+        /// The padding inside the card's top and bottom edges, in points.
         public var verticalPadding: CGFloat
+        /// The corner radius of the card, in points.
         public var radius: CGFloat
+        /// Whether the card uses the thick material instead of the thin one.
         public var thick: Bool
 
         /// Initializes a new instance of `Cardify`.
@@ -72,6 +76,13 @@
             )
         }
 
+        /// Wraps the view in a card with the same padding on all sides. See ``Cardify``.
+        ///
+        /// - Parameters:
+        ///   - padding: The padding inside every edge, in points.
+        ///   - radius: The corner radius, in points. Defaults to 12.
+        ///   - thick: Whether to use the thick material instead of the thin one. Defaults to `false`.
+        /// - Returns: The view as a card.
         func cardify(
             padding: CGFloat,
             radius: CGFloat = .spacingSmall,

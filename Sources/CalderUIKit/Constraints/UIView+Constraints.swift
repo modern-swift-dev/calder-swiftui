@@ -128,10 +128,24 @@
         #if os(iOS) || targetEnvironment(macCatalyst) || os(tvOS) || os(visionOS) || os(macOS)
             public extension MultiConstrainable where Self: Pinnable {
 
+                /// Constrains all four edges to the guide's edges.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter guide: The view or layout guide to pin to.
+                /// - Returns: The top, bottom, leading, and trailing constraints.
                 func pinned(to guide: any Pinnable) -> any LayoutConstraintGroup {
                     pinned(to: guide, margin: .zero, trailingConstraintPriority: .required)
                 }
 
+                /// Constrains all four edges to the guide's edges, inset by `margin`.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameters:
+                ///   - guide: The view or layout guide to pin to.
+                ///   - margin: The inset on each edge, in points. Positive values move the edge inward.
+                /// - Returns: The top, bottom, leading, and trailing constraints.
                 func pinned(
                     to guide: any Pinnable,
                     margin: LayoutConstraintMargin
@@ -140,6 +154,20 @@
                 }
 
                 #if os(iOS) || targetEnvironment(macCatalyst) || os(tvOS) || os(visionOS)
+                    /// Constrains all four edges to the guide's edges, inset by `margin`, with a separate priority for the bottom
+                    /// and trailing constraints.
+                    ///
+                    /// Lower that priority to let those two edges break when the guide is smaller than the content.
+                    ///
+                    /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                    ///
+                    /// - Parameters:
+                    ///   - guide: The view or layout guide to pin to.
+                    ///   - margin: The inset on each edge, in points. Positive values move the edge inward. Defaults to
+                    ///     ``LayoutConstraintMargin/zero``.
+                    ///   - trailingConstraintPriority: The priority of the bottom and trailing constraints. The top and leading
+                    ///     constraints stay required.
+                    /// - Returns: The top, bottom, leading, and trailing constraints.
                     func pinned(
                         to guide: any Pinnable,
                         margin: LayoutConstraintMargin = .zero,
@@ -151,6 +179,20 @@
                         return constraints
                     }
                 #else
+                    /// Constrains all four edges to the guide's edges, inset by `margin`, with a separate priority for the bottom
+                    /// and trailing constraints.
+                    ///
+                    /// Lower that priority to let those two edges break when the guide is smaller than the content.
+                    ///
+                    /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                    ///
+                    /// - Parameters:
+                    ///   - guide: The view or layout guide to pin to.
+                    ///   - margin: The inset on each edge, in points. Positive values move the edge inward. Defaults to
+                    ///     ``LayoutConstraintMargin/zero``.
+                    ///   - trailingConstraintPriority: The priority of the bottom and trailing constraints. The top and leading
+                    ///     constraints stay required.
+                    /// - Returns: The top, bottom, leading, and trailing constraints.
                     func pinned(
                         to guide: any Pinnable,
                         margin: LayoutConstraintMargin = .zero,
@@ -163,10 +205,24 @@
                     }
                 #endif
 
+                /// Centers on the guide in both axes without constraining the size.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter guide: The view or layout guide to center on.
+                /// - Returns: The horizontal and vertical center constraints.
                 func centered(on guide: any Pinnable) -> any LayoutConstraintGroup {
                     centered(on: guide, size: nil)
                 }
 
+                /// Centers on the guide in both axes and optionally fixes the size.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameters:
+                ///   - guide: The view or layout guide to center on.
+                ///   - size: The width and height in points, or `nil` to leave the size unconstrained.
+                /// - Returns: The center constraints, followed by the width and height constraints when `size` isn't `nil`.
                 func centered(on guide: any Pinnable, size: CGSize?) -> any LayoutConstraintGroup {
                     var constraints = [
                         centerXAnchor.eq(guide.centerXAnchor),
@@ -178,6 +234,12 @@
                     return constraints
                 }
 
+                /// Matches the guide's width and height.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter guide: The view or layout guide to match.
+                /// - Returns: The width and height constraints.
                 func size(equals guide: any Pinnable) -> any LayoutConstraintGroup {
                     [
                         widthAnchor.eq(guide.widthAnchor),
@@ -185,6 +247,12 @@
                     ]
                 }
 
+                /// Fixes the width and height.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter size: The size in points.
+                /// - Returns: The width and height constraints.
                 func size(equals size: CGSize) -> any LayoutConstraintGroup {
                     [
                         widthAnchor.eq(size.width),
@@ -192,14 +260,37 @@
                     ]
                 }
 
+                /// Fixes the size to a square.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter size: The width and height in points.
+                /// - Returns: The width and height constraints.
                 func size(equals size: CGFloat) -> any LayoutConstraintGroup {
                     self.size(equals: CGSize(width: size, height: size))
                 }
 
+                /// Constrains the top and bottom edges to the guide's, both inset by `margin`.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameters:
+                ///   - guide: The view or layout guide to pin to.
+                ///   - margin: The top and bottom inset in points.
+                /// - Returns: The top and bottom constraints.
                 func pinnedVertically(to guide: any Pinnable, margin: CGFloat) -> any LayoutConstraintGroup {
                     pinnedVertically(to: guide, topMargin: margin, bottomMargin: margin)
                 }
 
+                /// Constrains the top and bottom edges to the guide's, with an inset for each.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameters:
+                ///   - guide: The view or layout guide to pin to.
+                ///   - topMargin: The top inset in points.
+                ///   - bottomMargin: The bottom inset in points.
+                /// - Returns: The top and bottom constraints.
                 func pinnedVertically(to guide: any Pinnable, topMargin: CGFloat, bottomMargin: CGFloat) -> any LayoutConstraintGroup {
                     [
                         topAnchor.eq(guide.topAnchor, constant: topMargin),
@@ -207,14 +298,37 @@
                     ]
                 }
 
+                /// Constrains the top and bottom edges to the guide's, with no inset.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter guide: The view or layout guide to pin to.
+                /// - Returns: The top and bottom constraints.
                 func pinnedVertically(to guide: any Pinnable) -> any LayoutConstraintGroup {
                     pinnedVertically(to: guide, margin: 0)
                 }
 
+                /// Constrains the leading and trailing edges to the guide's, both inset by `margin`.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameters:
+                ///   - guide: The view or layout guide to pin to.
+                ///   - margin: The leading and trailing inset in points.
+                /// - Returns: The leading and trailing constraints.
                 func pinnedHorizontally(to guide: any Pinnable, margin: CGFloat) -> any LayoutConstraintGroup {
                     pinnedHorizontally(to: guide, leadingMargin: margin, trailingMargin: margin)
                 }
 
+                /// Constrains the leading and trailing edges to the guide's, with an inset for each.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameters:
+                ///   - guide: The view or layout guide to pin to.
+                ///   - leadingMargin: The leading inset in points.
+                ///   - trailingMargin: The trailing inset in points.
+                /// - Returns: The leading and trailing constraints.
                 func pinnedHorizontally(to guide: any Pinnable, leadingMargin: CGFloat, trailingMargin: CGFloat) -> any LayoutConstraintGroup {
                     [
                         leadingAnchor.eq(guide.leadingAnchor, constant: leadingMargin),
@@ -222,6 +336,12 @@
                     ]
                 }
 
+                /// Constrains the leading and trailing edges to the guide's, with no inset.
+                ///
+                /// The constraints aren't activated, and `translatesAutoresizingMaskIntoConstraints` isn't changed.
+                ///
+                /// - Parameter guide: The view or layout guide to pin to.
+                /// - Returns: The leading and trailing constraints.
                 func pinnedHorizontally(to guide: any Pinnable) -> any LayoutConstraintGroup {
                     pinnedHorizontally(to: guide, margin: 0)
                 }

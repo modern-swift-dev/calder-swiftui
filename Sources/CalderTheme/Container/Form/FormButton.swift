@@ -74,6 +74,9 @@
             self.action = action
         }
 
+        /// The button, stretched to the row's width with its text centred, in the tertiary themed style.
+        ///
+        /// On platforms other than macOS and watchOS it also removes the list row insets.
         public var body: some View {
             Button(action: {
                 action()

@@ -18,6 +18,7 @@
 
         /// An extension for an array, to make it compatible with the `NSLayoutConstraint`.
         extension NSLayoutConstraint: LayoutConstraintGroup {
+            /// An array holding only this constraint.
             public var asConstraints: [NSLayoutConstraint] {
                 [self]
             }
@@ -25,6 +26,7 @@
 
         /// An extension for an array, to make it compatible with the `LayoutConstraintBuilder`.
         extension [NSLayoutConstraint]: LayoutConstraintGroup {
+            /// The constraints of the array, unchanged.
             public var asConstraints: [NSLayoutConstraint] {
                 self
             }
@@ -44,6 +46,7 @@
         }
 
         extension Swift.Optional: LayoutConstraintGroup where Wrapped: NSLayoutConstraint {
+            /// The wrapped constraint in an array, or an empty array for `nil`.
             public var asConstraints: [NSLayoutConstraint] {
                 if self == nil {
                     return []

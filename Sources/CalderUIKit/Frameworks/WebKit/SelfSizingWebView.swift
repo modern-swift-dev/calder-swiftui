@@ -42,6 +42,9 @@
                 configure()
             }
 
+            /// The web content's size, as last recorded in ``lastContentSize``.
+            ///
+            /// The view follows content size changes at most once every half second and ends on the latest size.
             override open var intrinsicContentSize: CGSize {
                 lastContentSize
             }

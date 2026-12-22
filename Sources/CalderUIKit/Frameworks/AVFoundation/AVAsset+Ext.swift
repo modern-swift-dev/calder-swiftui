@@ -16,7 +16,9 @@
 
         /// Error type for generating thumbnail out of a video
         enum ThumbnailError: Swift.Error {
+            /// `AVAssetImageGenerator` reported an error, which is the associated value.
             case underlying(any Error)
+            /// The generator returned neither an image nor an error.
             case failed
         }
 

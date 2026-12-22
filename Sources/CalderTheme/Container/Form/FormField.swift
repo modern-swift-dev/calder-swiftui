@@ -83,6 +83,8 @@
             self.content = content
         }
 
+        /// One row with the name at the leading edge and the content at the trailing edge, at least 52 points high,
+        /// on a regular material with the themed list cell style.
         public var body: some View {
             HStack(alignment: .center, spacing: 0) {
                 nameText.text

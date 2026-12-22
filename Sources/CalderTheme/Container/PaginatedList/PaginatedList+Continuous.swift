@@ -98,6 +98,8 @@
                 )
             }
 
+            /// A `List` with the header, one row per loaded item, a loading or retry row while the data source has
+            /// more pages, and the footer. It loads the first page when it appears if the data source has none.
             public var body: some View {
                 List {
                     tableHeader()

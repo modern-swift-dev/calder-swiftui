@@ -59,7 +59,7 @@
 
             /// The error from the most recent failed refresh, if any.
             ///
-            /// A refresh is a first-page load, such as ``reload()``, that starts while ``state`` is
+            /// A refresh is a first-page load, such as ``reload()->_``, that starts while ``state`` is
             /// `.displaying`. The items stay visible and ``state`` stays `.displaying` while it loads.
             /// When it fails, the source keeps the items, count, and page, so pagination continues,
             /// and stores the error here. The error is cleared when a reload starts, and when the
@@ -96,7 +96,7 @@
             /// Initializes a new `DataSource` with a given array of items.
             ///
             /// The initial state is `.empty` when `items` is empty and `.displaying` otherwise.
-            /// The items form a final page, and the source has no page loaders: ``reload()``,
+            /// The items form a final page, and the source has no page loaders: ``reload()->_``,
             /// `reload() async`, and ``load()`` return immediately and change nothing, so items set
             /// with methods such as ``replaceAll(values:)`` stay in place. Call
             /// ``configureAndLoad(firstPageLoader:nextPageLoader:)`` to load pages instead.

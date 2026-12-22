@@ -6,6 +6,7 @@
 
     public extension ColorScheme {
 
+        /// `.dark` for `.light`, and `.light` for `.dark` or any scheme added later.
         var inverted: ColorScheme {
             switch self {
                 case .light:
@@ -53,110 +54,139 @@
 
         // MARK: - Colors
 
+        /// The accent color, from ``ThemeDefinition/primary``.
         public var primary: Color {
             definition.primary.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``primary``.
         public var textOverPrimary: Color {
             definition.textOverPrimary.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The second accent color, from ``ThemeDefinition/secondary``.
         public var secondary: Color {
             definition.secondary.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``secondary``.
         public var textOverSecondary: Color {
             definition.textOverSecondary.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The base background color, from ``ThemeDefinition/background1``.
         public var background1: Color {
             definition.background1.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The second-level background color, from ``ThemeDefinition/background2``.
         public var background2: Color {
             definition.background2.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The third-level background color, from ``ThemeDefinition/background3``.
         public var background3: Color {
             definition.background3.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of high-emphasis text, from ``ThemeDefinition/text1``.
         public var text1: Color {
             definition.text1.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of secondary text, from ``ThemeDefinition/text2``.
         public var text2: Color {
             definition.text2.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of low-emphasis text and input borders, from ``ThemeDefinition/text3``.
         public var text3: Color {
             definition.text3.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The text field background color, from ``ThemeDefinition/textField``.
         public var textField: Color {
             definition.textField.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color for text being edited, from ``ThemeDefinition/textFieldEdit``.
         public var textFieldEdit: Color {
             definition.textFieldEdit.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The placeholder text color, from ``ThemeDefinition/textFieldPlaceholder``.
         public var textFieldPlaceholder: Color {
             definition.textFieldPlaceholder.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The success status color, from ``ThemeDefinition/success``.
         public var success: Color {
             definition.success.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``success``.
         public var textOverSuccess: Color {
             definition.textOverSuccess.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The in-progress status color, from ``ThemeDefinition/inProgress``.
         public var inProgress: Color {
             definition.inProgress.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``inProgress``.
         public var textOverInProgress: Color {
             definition.textOverInProgress.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The warning status color, from ``ThemeDefinition/warning``.
         public var warning: Color {
             definition.warning.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``warning``.
         public var textOverWarning: Color {
             definition.textOverWarning.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The error and destructive-action color, from ``ThemeDefinition/error``.
         public var error: Color {
             definition.error.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``error``.
         public var textOverError: Color {
             definition.textOverError.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The informational status color, from ``ThemeDefinition/info``.
         public var info: Color {
             definition.info.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``info``.
         public var textOverInfo: Color {
             definition.textOverInfo.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color for inactive elements, from ``ThemeDefinition/inactive``.
         public var inactive: Color {
             definition.inactive.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// The color of text and symbols drawn over ``inactive``.
         public var textOverInactive: Color {
             definition.textOverInactive.getColor(scheme: scheme, contrast: contrast)
         }
 
+        /// `Color.clear`, whatever the theme definition.
         public var transparent: Color {
             .clear
         }
 
+        /// A screen background: a diagonal gradient, from top leading to bottom trailing, between two tints of
+        /// ``primary``. In light mode both are lightened, by 0.65 and 0.9. In dark mode both are darkened by the
+        /// same amounts.
         public var backgroundGradient: LinearGradient {
             if scheme == .light {
                 .init(colors: [
@@ -171,6 +201,7 @@
             }
         }
 
+        /// A diagonal gradient from ``primary`` at the top leading corner to ``secondary`` at the bottom trailing one.
         public var titleGradient: LinearGradient {
             .init(colors: [
                 self.primary,

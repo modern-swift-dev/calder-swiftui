@@ -120,10 +120,18 @@
         /// The visual variant to apply to the button. Defaults to `.regular`.
         var variant: Variant = .regular
 
+        /// Creates a bar button style.
+        ///
+        /// - Parameter variant: The appearance. Defaults to ``Variant-swift.enum/regular``.
         public init(variant: Variant = .regular) {
             self.variant = variant
         }
 
+        /// Styles the label with the variant's padding, font, color, and background, at half opacity while pressed
+        /// or disabled.
+        ///
+        /// - Parameter configuration: The button's label and pressed state.
+        /// - Returns: The styled label.
         public func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .modifier(BarButtonLabelModifier(variant: variant, isPressed: configuration.isPressed))
