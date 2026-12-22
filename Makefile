@@ -4,10 +4,10 @@ SWIFT_FILES ?= .
 SHELL := /bin/bash
 
 SCHEME ?= Calder-Package
-# iOS runs on the runtime the snapshot baselines were recorded on (Xcode 27.2 with iOS 27.0). The other platforms
+# iOS runs on the runtime the snapshot baselines were recorded on (Xcode 27.3 with iOS 27.3). The other platforms
 # have no snapshots and use the newest installed 27.x runtime. Each test target creates its simulator when it doesn't
 # exist; override a *_DESTINATION (for example `id=<udid>`) or a *_RUNTIME to use another device or runtime.
-IOS_RUNTIME ?= 27.0
+IOS_RUNTIME ?= 27.3
 OTHER_RUNTIME ?= 27
 IOS_DESTINATION ?= id=$$(bash Scripts/ensure-simulator.sh 'iPhone 17 Pro' iOS $(IOS_RUNTIME))
 TVOS_DESTINATION ?= id=$$(bash Scripts/ensure-simulator.sh 'Apple TV 4K (3rd generation)' tvOS $(OTHER_RUNTIME))

@@ -31,6 +31,11 @@
 - `MapClusteringController` stops looking for a cluster once it finds one near an annotation, instead of measuring the distance to every cluster.
 - `CIImage.toHeif(uiImage:)` and `CIImage.writeHeif(uiImage:)` encode the image once. They used to encode it two and three times, losing quality each time.
 
+### Packaging, tooling, and documentation
+
+- The `Mintfile` pins the SwiftFormat, SwiftLint, and xcbeautify versions.
+- Development and CI use Xcode 27.3, and the snapshot baselines are recorded on iOS 27.3.
+
 ## 1.2.0 (2026-12-04)
 
 This release fixes defects across every module and changes several defaults. Read **Behaviour changes** and **Source-breaking changes** before upgrading. Each module's DocC reference has a "Behavior changes and migration" article with more detail.

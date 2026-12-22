@@ -2,10 +2,10 @@
 # Prints the UDID of an available simulator with the given name on the given runtime, creating it if needed.
 #
 # Usage: Scripts/ensure-simulator.sh "<device name>" <platform> <runtime version>
-# Example: Scripts/ensure-simulator.sh "iPhone 17 Pro" iOS 27.0
+# Example: Scripts/ensure-simulator.sh "iPhone 17 Pro" iOS 27.3
 #
 # The runtime must match the platform and support the device type, so device-specific runtimes are skipped.
-# A full version such as 27.0 must match exactly; a major version such as 27 picks the newest installed 27.x.
+# A full version such as 27.3 must match exactly; a major version such as 27 picks the newest installed 27.x.
 set -euo pipefail
 
 if [ "$#" -ne 3 ]; then

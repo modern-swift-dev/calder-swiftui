@@ -21,7 +21,7 @@ jobs:
   lint:
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Verify Swift 6.4
@@ -36,7 +36,7 @@ jobs:
   apple:
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +46,7 @@ jobs:
             simulator-name: iPhone 17 Pro
             runtime-platform: iOS
             # Must match the runtime used to record snapshot baselines.
-            runtime-version: '27.0'
+            runtime-version: '27.3'
           - platform: tvOS
             simulator-name: Apple TV 4K (3rd generation)
             runtime-platform: tvOS
@@ -71,9 +71,9 @@ jobs:
         run: |
           brew install mint
           mint install cpisciotta/xcbeautify
-      - name: Verify Xcode 27.2 and Swift 6.4
+      - name: Verify Xcode 27.3 and Swift 6.4
         run: |
-          xcodebuild -version | grep -F 'Xcode 27.2' 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
+          xcodebuild -version | grep -F 'Xcode 27.3' 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
           swift --version | grep -F 'Swift version 6.4'
       - name: Ensure ${{ matrix.simulator-name }} simulator exists
         id: simulator
@@ -155,7 +155,7 @@ jobs:
     # Build-only: Mac Catalyst tests are not run.
     runs-on: xcode-27
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Cache SwiftPM dependencies
@@ -168,9 +168,9 @@ jobs:
         run: |
           brew install mint
           mint install cpisciotta/xcbeautify
-      - name: Verify Xcode 27.2 and Swift 6.4
+      - name: Verify Xcode 27.3 and Swift 6.4
         run: |
-          xcodebuild -version | grep -F 'Xcode 27.2' 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
+          xcodebuild -version | grep -F 'Xcode 27.3' 2>&1 | mint run --no-install cpisciotta/xcbeautify -q
           swift --version | grep -F 'Swift version 6.4'
       - name: Build for Mac Catalyst
         run: |
