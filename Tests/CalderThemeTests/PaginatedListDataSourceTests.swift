@@ -176,6 +176,18 @@
             expectEmpty(source.state)
         }
 
+        @Test func `pages with repeated ids keep the first position and the last value`() {
+            let source = PaginatedList.DataSource<PaginatedListTestItem>(items: [])
+
+            source.replaceAll(values: [item(1, title: "old"), item(2), item(1, title: "new")])
+            #expect(ids(source) == [1, 2])
+            #expect(source.items.first?.title == "new")
+
+            source.appendAll(PaginatedList.Results(results: [item(3, title: "old"), item(2, title: "updated"), item(3, title: "new")]))
+            #expect(ids(source) == [1, 2, 3])
+            #expect(source.items.map(\.title) == ["new", "updated", "new"])
+        }
+
         @Test func `configure and load reload and load success`() async {
             let loader = FirstPageLoader()
             let source = PaginatedList.DataSource<PaginatedListTestItem>(items: [])

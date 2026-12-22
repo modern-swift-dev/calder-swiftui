@@ -214,8 +214,8 @@
             /// After appending, the view state is recalculated.
             /// - Parameter page: The `Results` page containing items to append.
             public func appendAll(_ page: Results<DataType>) {
-                for value in page.results {
-                    upsert(value, computeState: false)
+                if !page.results.isEmpty {
+                    items = Self.upserting(page.results, into: items)
                 }
                 calculateViewState()
             }
@@ -243,11 +243,23 @@
             }
 
             private func setItems(_ values: [DataType]) {
-                items = []
-                for value in values {
-                    upsert(value, computeState: false)
-                }
+                items = Self.upserting(values, into: [])
                 calculateViewState()
+            }
+
+            /// Updates the items that `values` replace by ID and appends the others, in linear time.
+            private static func upserting(_ values: [DataType], into items: [DataType]) -> [DataType] {
+                var result = items
+                var indexes = Dictionary(zip(items.map(\.id), items.indices)) { first, _ in first }
+                for value in values {
+                    if let index = indexes[value.id] {
+                        result[index] = value
+                    } else {
+                        indexes[value.id] = result.endIndex
+                        result.append(value)
+                    }
+                }
+                return result
             }
 
             /// Clears the items and count, invalidating outstanding page requests.

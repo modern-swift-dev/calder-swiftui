@@ -7,6 +7,7 @@
 - `InputDecimal` and `InputNumber` with a `Double` binding accept a decimal separator typed first. Typing `.5` used to drop the separator and store `5`.
 - Paginated lists request the next page again when a reload, replacement, or clear discards a next page in flight. The list used to stay on its loading row when the new first page was ready at once, for example from a cache.
 - Removing the last item of a paginated `DataSource` while it refreshes no longer leaves the wrong state when the refresh fails or is cancelled: `state` is `.empty` without a next page and `.displaying` with one.
+- Loading, replacing, and appending pages in a paginated `DataSource` takes linear instead of quadratic time, and changes `items` once per page instead of once per item.
 
 ## 1.2.0 (2026-12-04)
 
