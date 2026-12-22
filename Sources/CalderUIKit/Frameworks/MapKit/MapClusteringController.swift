@@ -85,9 +85,6 @@
             /// Longitude Delta Tolerance factor, usign when the viewport moves on the map
             fileprivate let longitudeDeltaDiffToleranceFactor: CLLocationDegrees
 
-            /// Batch size of pins to show on the map at the same time
-            fileprivate let batchSize: Int
-
             /// The map view
             private weak var map: (any MapClusteringMap)?
 
@@ -106,14 +103,35 @@
                 mapView: MKMapView,
                 clusterSize: CLLocationDegrees? = nil,
                 longitudeDeltaDiffToleranceFactor: CLLocationDegrees = 0.015,
-                minLongitudeDeltaToCluster: CLLocationDegrees? = nil,
-                batchSize: Int = 100
+                minLongitudeDeltaToCluster: CLLocationDegrees? = nil
             ) {
                 map = mapView
                 self.minLongitudeDeltaToCluster = minLongitudeDeltaToCluster ?? Self.getMinLongitudeDeltaToCluster(mapView)
-                self.batchSize = batchSize
                 self.longitudeDeltaDiffToleranceFactor = longitudeDeltaDiffToleranceFactor
                 self.clusterSize = clusterSize ?? Self.getDefaultClusterSize(mapView)
+            }
+
+            /// Creates a controller, ignoring `batchSize`.
+            /// - Parameters:
+            ///   - mapView: The map.
+            ///   - clusterSize: The cluster size in degrees.
+            ///   - longitudeDeltaDiffToleranceFactor: The tolerance of the delta when the viewport moves.
+            ///   - minLongitudeDeltaToCluster: The minimal longitude delta to cluster.
+            ///   - batchSize: Ignored.
+            @available(*, deprecated, message: "batchSize never had an effect. Remove the argument.")
+            public convenience init(
+                mapView: MKMapView,
+                clusterSize: CLLocationDegrees? = nil,
+                longitudeDeltaDiffToleranceFactor: CLLocationDegrees = 0.015,
+                minLongitudeDeltaToCluster: CLLocationDegrees? = nil,
+                batchSize _: Int
+            ) {
+                self.init(
+                    mapView: mapView,
+                    clusterSize: clusterSize,
+                    longitudeDeltaDiffToleranceFactor: longitudeDeltaDiffToleranceFactor,
+                    minLongitudeDeltaToCluster: minLongitudeDeltaToCluster
+                )
             }
 
             init(
@@ -126,7 +144,6 @@
                 self.clusterSize = clusterSize
                 self.minLongitudeDeltaToCluster = minLongitudeDeltaToCluster
                 self.longitudeDeltaDiffToleranceFactor = longitudeDeltaDiffToleranceFactor
-                batchSize = 100
             }
 
             /// Return the default cluster size in degrees
