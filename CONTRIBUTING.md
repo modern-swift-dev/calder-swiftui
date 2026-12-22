@@ -31,9 +31,9 @@ make test-visionos
 
 ### Simulator runtimes and snapshot baselines
 
-Use Xcode 27.3. `make test-ios` runs on the iPhone 17 Pro simulator with iOS 27.3, the runtime the snapshot baselines were recorded on; the tvOS, watchOS, and visionOS targets use the newest installed 27.x runtime. Install runtimes with `xcodebuild -downloadPlatform <platform>`. The `make test-*` targets create their simulator with `Scripts/ensure-simulator.sh` when it doesn't exist; set `IOS_RUNTIME` or `OTHER_RUNTIME`, or pass a `*_DESTINATION` such as `IOS_DESTINATION='id=<udid>'`, to use another runtime or device. CI also uses iOS 27.3, and pins the other simulator runtimes to 27.0.
+Use Xcode 27.3. `make test-ios` runs on the iPhone 17 Pro simulator with iOS 27.3, the runtime the snapshot baselines were recorded on; the tvOS, watchOS, and visionOS targets use their 27.3 runtimes. Install runtimes with `xcodebuild -downloadPlatform <platform>`. The `make test-*` targets create their simulator with `Scripts/ensure-simulator.sh` when it doesn't exist; set `IOS_RUNTIME` or `OTHER_RUNTIME`, or pass a `*_DESTINATION` such as `IOS_DESTINATION='id=<udid>'`, to use another runtime or device.
 
-Record and verify iOS snapshots using Xcode 27.3 and the iPhone 17 Pro simulator running iOS 27.3. Newer iOS runtimes can render differently even with the same Xcode and SDK. When intentionally changing a runtime, update `.github/workflows/ci.yml`, `.github/workflows/release.yml`, and `IOS_RUNTIME` in the `Makefile`, and re-record the affected snapshots.
+Record and verify iOS snapshots using Xcode 27.3 and the iPhone 17 Pro simulator running iOS 27.3. Newer iOS runtimes can render differently even with the same Xcode and SDK. When intentionally changing a runtime, update `IOS_RUNTIME` in the `Makefile`, and re-record the affected snapshots.
 
 ## Documentation
 
@@ -49,4 +49,4 @@ The command builds the four DocC archives, one per library product, and writes `
 
 ## Publish a release
 
-Push a `MAJOR.MINOR.PATCH` tag without a `v` prefix, such as `1.0.0`, to run the release workflow in `.github/workflows/release.yml`. It first runs the full CI workflow (lint, Mac Catalyst build, and tests on every platform) by calling `.github/workflows/ci.yml`; only if that passes does it run `make documentation` and attach `Calder-Documentation.zip` to the GitHub release for that tag. If the release does not exist yet, the workflow creates it with generated release notes.
+CI doesn't build or test Calder, so run `make lint` and `make test` with Xcode 27.3 first. Then push a `MAJOR.MINOR.PATCH` tag without a `v` prefix, such as `1.0.0`, to run the release workflow in `.github/workflows/release.yml`. It runs `make documentation` and attaches `Calder-Documentation.zip` to the GitHub release for that tag. If the release does not exist yet, the workflow creates it with generated release notes.
