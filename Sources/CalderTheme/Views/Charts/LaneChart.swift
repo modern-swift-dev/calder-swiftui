@@ -9,21 +9,32 @@
     /// A SwiftUI view representing a lane chart, useful for visualizing timelines or gantt-like data.
     ///
     /// The chart provides an Audio Graphs descriptor with the start and end of each task.
-    struct LaneChartView: View {
+    public struct LaneChart: View {
 
         /// The locale used to describe the chart's values to Audio Graphs.
         @Environment(\.locale) private var locale
 
         /// Represents a data point for the lane chart.
-        struct DataPoint: Identifiable {
+        public struct DataPoint: Identifiable {
             /// A unique identifier for the data point.
-            let id = UUID()
+            public let id = UUID()
             /// The name or label for the lane/task.
             let name: String
             /// The start date of the task/event.
             let start: Date
             /// The end date of the task/event.
             let end: Date
+
+            /// Creates a task to display in the chart.
+            /// - Parameters:
+            ///   - name: The name of the task, which is also its lane: tasks with the same name share a lane.
+            ///   - start: The start date of the task.
+            ///   - end: The end date of the task.
+            public init(name: String, start: Date, end: Date) {
+                self.name = name
+                self.start = start
+                self.end = end
+            }
         }
 
         /// The chart label of a task's start date.
@@ -48,13 +59,13 @@
         ///   - data: The tasks to display.
         ///   - emptyState: The state shown instead of the chart when `data` is empty. Defaults to `nil`,
         ///     which shows `GenericState.empty` with a localized "No data" message.
-        init(data: [DataPoint], emptyState: GenericState? = nil) {
+        public init(data: [DataPoint], emptyState: GenericState? = nil) {
             self.data = data
             self.emptyState = emptyState
         }
 
         /// The content and behavior of the view: the chart, or the empty state when there are no data points.
-        var body: some View {
+        public var body: some View {
             GenericStateView(state: displayedState(locale: locale)) {
                 chartContent
             }
@@ -143,13 +154,13 @@
 
         static var snapshots: [PreviewSnapshot] {
             PreviewSnapshot("default") {
-                LaneChartView(data: [
-                    LaneChartView.DataPoint(name: "Idea", start: date, end: date.plusHour(1)),
-                    LaneChartView.DataPoint(name: "Analysis", start: date.plusHour(1), end: date.plusHour(2)),
-                    LaneChartView.DataPoint(name: "Design", start: date.plusHour(2), end: date.plusHour(3)),
-                    LaneChartView.DataPoint(name: "Implementation", start: date.plusHour(3), end: date.plusHour(5)),
-                    LaneChartView.DataPoint(name: "Testing", start: date.plusHour(5), end: date.plusHour(7)),
-                    LaneChartView.DataPoint(name: "Deployment", start: date.plusHour(7), end: date.plusHour(9))
+                LaneChart(data: [
+                    LaneChart.DataPoint(name: "Idea", start: date, end: date.plusHour(1)),
+                    LaneChart.DataPoint(name: "Analysis", start: date.plusHour(1), end: date.plusHour(2)),
+                    LaneChart.DataPoint(name: "Design", start: date.plusHour(2), end: date.plusHour(3)),
+                    LaneChart.DataPoint(name: "Implementation", start: date.plusHour(3), end: date.plusHour(5)),
+                    LaneChart.DataPoint(name: "Testing", start: date.plusHour(5), end: date.plusHour(7)),
+                    LaneChart.DataPoint(name: "Deployment", start: date.plusHour(7), end: date.plusHour(9))
                 ])
             }
         }

@@ -19,7 +19,7 @@
                 LineChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: []).displayedState(locale: Self.english),
                 ParetoChart(title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "", points: [])
                     .displayedState(locale: Self.english),
-                LaneChartView(data: []).displayedState(locale: Self.english)
+                LaneChart(data: []).displayedState(locale: Self.english)
             ]
 
             for state in states {
@@ -53,7 +53,7 @@
                     title: LocalizedStringResource(stringLiteral: ""), xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "",
                     points: [], emptyState: custom
                 ).displayedState(locale: Self.english),
-                LaneChartView(data: [], emptyState: custom).displayedState(locale: Self.english)
+                LaneChart(data: [], emptyState: custom).displayedState(locale: Self.english)
             ]
 
             for state in states {
@@ -75,7 +75,7 @@
                     .displayedState(locale: Self.english),
                 ParetoChart(title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "", points: [.init(name: "A", value: 0)])
                     .displayedState(locale: Self.english),
-                LaneChartView(data: [.init(name: "A", start: Self.date, end: Self.date)], emptyState: .error("Nothing yet"))
+                LaneChart(data: [.init(name: "A", start: Self.date, end: Self.date)], emptyState: .error("Nothing yet"))
                     .displayedState(locale: Self.english)
             ]
 

@@ -16,6 +16,10 @@
 
 - The `batchSize` argument of `MapClusteringController.init(mapView:clusterSize:longitudeDeltaDiffToleranceFactor:minLongitudeDeltaToCluster:batchSize:)` is deprecated: it never had an effect. Remove the argument.
 
+### Additions
+
+- `LaneChart` displays tasks with a start and end date on a timeline. It was internal, so apps could not use it.
+
 ### Fixes
 
 - `InputDecimal` and `InputNumber` with a `Double` binding accept a decimal separator typed first. Typing `.5` used to drop the separator and store `5`.

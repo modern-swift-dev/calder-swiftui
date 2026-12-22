@@ -81,7 +81,7 @@
         }
 
         @Test func `lane chart describes the start and end of each task`() throws {
-            let chart = LaneChartView(data: [
+            let chart = LaneChart(data: [
                 .init(name: "Design", start: Self.date, end: Self.date.addingTimeInterval(3600)),
                 .init(name: "Build", start: Self.date.addingTimeInterval(3600), end: Self.date.addingTimeInterval(7200))
             ])

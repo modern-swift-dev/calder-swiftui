@@ -119,6 +119,7 @@ English.
 - ``VerticalBarChart``
 - ``HorizontalBarChart``
 - ``ParetoChart``
+- ``LaneChart``
 - ``PercentBar``
 - ``PercentView``
 - ``PercentageCircle``

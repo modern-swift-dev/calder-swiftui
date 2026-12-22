@@ -51,10 +51,10 @@
         }
 
         @Test func `lane chart labels resolve from the package catalog`() {
-            #expect(String(localized: LaneChartView.startLabel) == "Start")
-            #expect(String(localized: LaneChartView.endLabel) == "End")
-            #expect(String(localized: LaneChartView.taskLabel) == "Task")
-            #expect(String(localized: LaneChartView.categoryLabel) == "Category")
+            #expect(String(localized: LaneChart.startLabel) == "Start")
+            #expect(String(localized: LaneChart.endLabel) == "End")
+            #expect(String(localized: LaneChart.taskLabel) == "Task")
+            #expect(String(localized: LaneChart.categoryLabel) == "Category")
         }
 
         @Test func `charts offer localized labels`() {
