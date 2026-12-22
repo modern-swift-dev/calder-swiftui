@@ -22,16 +22,28 @@
             }
 
             #if canImport(UIKit)
-                /// Converts a `UIImage` to HEIF format.
+                /// Converts a `UIImage` to HEIF format, encoding it once with its orientation applied.
                 /// - Parameters:
                 ///   - uiImage: The input `UIImage`.
-                ///   - compression: The compression quality (0.0 to 1.0). Defaults to 0.9.
                 /// - Returns: The HEIF image data, or `nil` if conversion fails.
                 static func toHeif(uiImage: UIImage) -> Data? {
-                    if let data = uiImage.heicData() {
-                        return toHeif(data: data)
+                    upright(uiImage).flatMap { toHeif(image: $0) }
+                }
+
+                /// Returns a Core Image version of `uiImage` with its orientation applied, or `nil` when it has no image data.
+                private static func upright(_ uiImage: UIImage) -> CIImage? {
+                    let orientation: CGImagePropertyOrientation = switch uiImage.imageOrientation {
+                        case .up: .up
+                        case .upMirrored: .upMirrored
+                        case .down: .down
+                        case .downMirrored: .downMirrored
+                        case .left: .left
+                        case .leftMirrored: .leftMirrored
+                        case .right: .right
+                        case .rightMirrored: .rightMirrored
+                        @unknown default: .up
                     }
-                    return nil
+                    return CIImage(image: uiImage)?.oriented(orientation)
                 }
             #endif
 
@@ -65,17 +77,17 @@
             }
 
             #if canImport(UIKit)
-                /// Writes a `UIImage` to a HEIF file.
+                /// Writes a `UIImage` to a HEIF file, encoding it once with its orientation applied.
                 /// - Parameters:
                 ///   - uiImage: The input `UIImage`.
                 /// - Throws: ``WriteError/encodingFailed`` if the image can't be encoded as HEIF, or an error if
                 ///   writing the file fails.
                 /// - Returns: The `URL` of the written HEIF file.
                 static func writeHeif(uiImage: UIImage) throws -> URL {
-                    guard let data = toHeif(uiImage: uiImage) else {
+                    guard let image = upright(uiImage) else {
                         throw WriteError.encodingFailed
                     }
-                    return try writeHeif(data: data)
+                    return try writeHeif(image: image)
                 }
 
                 /// Writes a `UIImage` with metadata to a HEIF file.

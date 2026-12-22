@@ -174,6 +174,53 @@
                 #expect(isHeif(heifData))
             }
 
+            /// An image stored as 40 × 20 pixels, red on the left and blue on the right, with the given orientation.
+            private func createTwoColorImage(orientation: UIImage.Orientation) throws -> UIImage {
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1
+                let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 20), format: format).image { context in
+                    UIColor.red.setFill()
+                    context.fill(CGRect(x: 0, y: 0, width: 20, height: 20))
+                    UIColor.blue.setFill()
+                    context.fill(CGRect(x: 20, y: 0, width: 20, height: 20))
+                }
+                return try UIImage(cgImage: #require(image.cgImage), scale: 1, orientation: orientation)
+            }
+
+            /// The red, green, and blue values of the pixel at a point measured from the top left of an encoded image.
+            private func pixel(x: Int, y: Int, in image: CGImage) throws -> [UInt8] {
+                var bytes = [UInt8](repeating: 0, count: 4)
+                let colorSpace = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+                let context = try #require(CGContext(
+                    data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                    space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                ))
+                context.draw(image, in: CGRect(x: -x, y: y - image.height + 1, width: image.width, height: image.height))
+                return Array(bytes.prefix(3))
+            }
+
+            @Test(.enabled(if: heifEncodingIsAvailable))
+            func `heif from UI image applies the orientation`() throws {
+                // Rotating the stored pixels clockwise for `.right` puts their left side, red, on top.
+                let image = try createTwoColorImage(orientation: .right)
+                let url = try CIImage.writeHeif(uiImage: image)
+                defer { try? FileManager.default.removeItem(at: url) }
+
+                for data in try [#require(CIImage.toHeif(uiImage: image)), Data(contentsOf: url)] {
+                    let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+                    let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+                    let encoded = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+
+                    #expect((properties?[kCGImagePropertyOrientation] as? Int ?? 1) == 1)
+                    #expect(encoded.width == 20)
+                    #expect(encoded.height == 40)
+                    let top = try pixel(x: 10, y: 5, in: encoded)
+                    let bottom = try pixel(x: 10, y: 35, in: encoded)
+                    #expect(top[0] > 200 && top[2] < 60, "\(top)")
+                    #expect(bottom[2] > 200 && bottom[0] < 60, "\(bottom)")
+                }
+            }
+
             @Test func `write heif from data invalid data throws`() {
                 let invalidData = Data("not an image".utf8)
 

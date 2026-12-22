@@ -23,6 +23,7 @@
 - `MapClusteringController.clusterize(removedAnnotations:)` removes the displayed annotation with the same `id`, even when it is a different instance.
 - The barcode scanner reads the first detected object that is a code, so another object detected in the same frame no longer hides it.
 - `MapClusteringController` stops looking for a cluster once it finds one near an annotation, instead of measuring the distance to every cluster.
+- `CIImage.toHeif(uiImage:)` and `CIImage.writeHeif(uiImage:)` encode the image once. They used to encode it two and three times, losing quality each time.
 
 ## 1.2.0 (2026-12-04)
 
