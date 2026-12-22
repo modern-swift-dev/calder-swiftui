@@ -52,6 +52,9 @@ struct TicketScanner: View {
 }
 ```
 
+Without `supportedTypes`, the scanner detects every barcode type the camera supports, and no other
+objects, such as faces.
+
 `BarcodeScanner` applies changes to its `state` after creation: `.suspended` pauses detection,
 `.scanning` resumes it (restarting the camera after `.finished`), and `.finished` stops the
 camera.

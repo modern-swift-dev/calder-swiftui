@@ -140,6 +140,29 @@
                 #expect(delegate.supportedObjectTypes(AVCaptureMetadataOutput()) == [.qr])
             }
 
+            @Test func `default types are the available barcode types`() {
+                let types = BarcodeScannerView.barcodeTypes(in: [.face, .qr, .humanBody, .salientObject, .ean13, .microQR])
+
+                #expect(types == [.qr, .ean13, .microQR])
+            }
+
+            @Test func `the first readable code is found after other detected objects`() throws {
+                let face = try metadataObject(AVMetadataFaceObject.self)
+                let unreadable = try metadataObject(AVMetadataMachineReadableCodeObject.self)
+                let code = try metadataObject(ReadableCodeObject.self)
+
+                let found = try #require(BarcodeScannerView.firstReadableCode(in: [face, unreadable, code]))
+
+                #expect(found.object === code)
+                #expect(found.value == "code")
+                #expect(BarcodeScannerView.firstReadableCode(in: [face, unreadable]) == nil)
+            }
+
+            /// Creates a metadata object, whose initializer AVFoundation hides from Swift.
+            private func metadataObject<Object: AVMetadataObject>(_ type: Object.Type) throws -> Object {
+                try #require((type as NSObject.Type).init() as? Object)
+            }
+
             @Test func `unsupported requested types are filtered out`() {
                 let types = BarcodeScannerView.supportedMetadataObjectTypes(
                     requested: [.ean13, .face, .qr, .humanBody],
@@ -212,6 +235,13 @@
                 let value = BarcodeScannerView.removeUPCCheckDigitIfPresent("1234567890")
 
                 #expect(value == "1234567890")
+            }
+        }
+
+        /// A detected code with a string value.
+        private final class ReadableCodeObject: AVMetadataMachineReadableCodeObject {
+            override var stringValue: String? {
+                "code"
             }
         }
 

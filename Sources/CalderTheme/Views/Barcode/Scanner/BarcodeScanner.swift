@@ -73,7 +73,7 @@
             /// - Parameters:
             ///   - result: A binding to store the scan result.
             ///   - state: The initial state of the scanner.
-            ///   - supportedTypes: Optional array of supported code types. Defaults to nil (all types).
+            ///   - supportedTypes: Optional array of supported code types. Defaults to nil (all barcode types).
             ///   - torch: A binding that turns the torch on or off while the camera runs. Defaults to a torch that stays off.
             ///     A device without a torch ignores it; check ``BarcodeScannerViewController/isTorchAvailable`` to hide a torch button.
             ///   - zoomFactor: A binding to the camera's zoom factor, where `1` is no zoom, which is the default. Pinching the
@@ -109,7 +109,7 @@
             /// but a code held in front of the camera isn't reported over and over. Different codes are always reported.
             /// - Parameters:
             ///   - state: The initial state of the scanner.
-            ///   - supportedTypes: Optional array of supported code types. Defaults to nil (all types).
+            ///   - supportedTypes: Optional array of supported code types. Defaults to nil (all barcode types).
             ///   - cooldown: How long to suppress a repeat of the same value, counted from when it was last reported. Defaults to
             ///     2 seconds.
             ///   - torch: A binding that turns the torch on or off while the camera runs. Defaults to a torch that stays off.

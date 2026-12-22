@@ -36,7 +36,7 @@
             ///
             /// The scanner asks for camera access when it first appears. When access is denied or restricted, it shows a
             /// message with a button that opens Settings, and starts scanning when the app becomes active with access granted.
-            /// - Parameter supportedTypes: The metadata object types to detect, or `nil` for every available type.
+            /// - Parameter supportedTypes: The metadata object types to detect, or `nil` for every available barcode type.
             public convenience init(supportedTypes: [AVMetadataObject.ObjectType]? = nil) {
                 self.init(supportedTypes: supportedTypes, scannerModel: Self.defaultScannerModel)
             }
@@ -45,7 +45,7 @@
             ///
             /// The scanner asks for camera access when it first appears, as in ``init(supportedTypes:)``.
             /// - Parameters:
-            ///   - supportedTypes: The metadata object types to detect, or `nil` for every available type.
+            ///   - supportedTypes: The metadata object types to detect, or `nil` for every available barcode type.
             ///   - scannerModel: The configuration of the scanner view, such as whether the torch is on.
             public init(supportedTypes: [AVMetadataObject.ObjectType]? = nil, scannerModel: BarcodeScannerView.Model) {
                 self.supportedTypes = supportedTypes
@@ -337,9 +337,9 @@
         extension BarcodeScannerViewController: BarcodeScannerViewDelegate {
             /// Specifies the metadata object types supported by the scanner.
             /// - Parameter output: The `AVCaptureMetadataOutput` instance.
-            /// - Returns: An array containing `.qr` (QR code) as the only supported type.
+            /// - Returns: ``supportedTypes``, or every barcode type `output` can detect when it is `nil`.
             public nonisolated func supportedObjectTypes(_ output: AVCaptureMetadataOutput) -> [AVMetadataObject.ObjectType] {
-                supportedTypes ?? output.availableMetadataObjectTypes
+                supportedTypes ?? BarcodeScannerView.barcodeTypes(in: output.availableMetadataObjectTypes)
             }
 
             /// Called when a QR code is successfully scanned.

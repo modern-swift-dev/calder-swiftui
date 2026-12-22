@@ -613,13 +613,39 @@
                 output.setMetadataObjectsDelegate(metadataObjectsDelegate, queue: metadataQueue)
 
                 let available = output.availableMetadataObjectTypes
-                let requested = typesProvider?.supportedObjectTypes(output) ?? available
+                let requested = typesProvider?.supportedObjectTypes(output) ?? barcodeTypes(in: available)
                 let supported = supportedMetadataObjectTypes(requested: requested, available: available)
                 if supported.count < requested.count {
                     let unsupported = requested.filter { !supported.contains($0) }.map(\.rawValue)
                     os_log("Ignoring unsupported barcode types: %{public}@", log: .default, type: .error, unsupported.joined(separator: ", "))
                 }
                 output.metadataObjectTypes = supported
+            }
+
+            /// Returns the machine-readable code types among `available`, which also lists types such as faces and bodies.
+            /// - Parameter available: The output's `availableMetadataObjectTypes`.
+            /// - Returns: The barcode types, in their original order.
+            nonisolated static func barcodeTypes(in available: [AVMetadataObject.ObjectType]) -> [AVMetadataObject.ObjectType] {
+                let barcodeTypes: Set<AVMetadataObject.ObjectType> = [
+                    .aztec, .codabar, .code128, .code39, .code39Mod43, .code93, .dataMatrix, .ean13, .ean8,
+                    .gs1DataBar, .gs1DataBarExpanded, .gs1DataBarLimited, .interleaved2of5, .itf14,
+                    .microPDF417, .microQR, .pdf417, .qr, .upce
+                ]
+                return available.filter(barcodeTypes.contains)
+            }
+
+            /// Returns the first machine-readable code with a string value, skipping other detected objects.
+            /// - Parameter metadataObjects: The objects detected in a frame.
+            /// - Returns: The code and its string value, or `nil` when no object has one.
+            nonisolated static func firstReadableCode(
+                in metadataObjects: [AVMetadataObject]
+            ) -> (object: AVMetadataMachineReadableCodeObject, value: String)? {
+                for case let object as AVMetadataMachineReadableCodeObject in metadataObjects {
+                    if let value = object.stringValue {
+                        return (object, value)
+                    }
+                }
+                return nil
             }
 
             /// Returns the requested metadata object types that the output can detect, in their requested order.
@@ -737,8 +763,7 @@
                 didOutput metadataObjects: [AVMetadataObject],
                 from _: AVCaptureConnection
             ) {
-                guard let codeObject = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
-                      let code = codeObject.stringValue else {
+                guard let (codeObject, code) = Self.firstReadableCode(in: metadataObjects) else {
                     return
                 }
 

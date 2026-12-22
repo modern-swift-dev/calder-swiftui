@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Behaviour changes
+
+- `BarcodeScanner`, `BarcodeScannerViewController`, and `BarcodeScannerView` detect only barcode types by default, instead of every type the camera output offers, such as faces and bodies. Pass `supportedTypes`, or implement `supportedObjectTypes(_:)`, to choose the types.
+
 ### Source-breaking changes
 
 - CalderTheme no longer declares `rect(in:)` and `path(for:)` on `AVMetadataMachineReadableCodeObject`: CalderUIKit declares the same methods, so calling either was ambiguous in a file that imports both modules. CalderUIKit now also provides them on tvOS. If the compiler no longer finds them, add `import CalderUIKit`.
@@ -13,6 +17,7 @@
 - Removing the last item of a paginated `DataSource` while it refreshes no longer leaves the wrong state when the refresh fails or is cancelled: `state` is `.empty` without a next page and `.displaying` with one.
 - Loading, replacing, and appending pages in a paginated `DataSource` takes linear instead of quadratic time, and changes `items` once per page instead of once per item.
 - `MapClusteringController.clusterize(removedAnnotations:)` removes the displayed annotation with the same `id`, even when it is a different instance.
+- The barcode scanner reads the first detected object that is a code, so another object detected in the same frame no longer hides it.
 
 ## 1.2.0 (2026-12-04)
 
