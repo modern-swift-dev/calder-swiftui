@@ -374,6 +374,33 @@
             #expect(source.refreshError == nil)
         }
 
+        @Test(arguments: [false, true], [false, true])
+        func `removing the last item during an unsuccessful refresh recalculates the state`(cancelling: Bool, hasNext: Bool) async {
+            let source = PaginatedList.DataSource<Item>(items: [])
+            await source.configureAndLoad(firstPageLoader: { .init(next: nil, hasNext: hasNext, results: [Item(id: 1)]) }, nextPageLoader: { _ in .init(results: []) })
+            let loader = Loader()
+            let refresh = Task {
+                await source.configureAndLoad(firstPageLoader: { try await loader.load() }, nextPageLoader: { _ in .init(results: []) })
+            }
+            await loader.waitUntilStarted()
+            source.remove(id: 1)
+            if cancelling {
+                refresh.cancel()
+            }
+            loader.finish(failing: true)
+            await refresh.value
+
+            #expect(source.items.isEmpty)
+            #expect(source.hasNext == hasNext)
+            switch (source.state, hasNext) {
+                case (.displaying, true),
+                     (.empty, false):
+                    break
+                default:
+                    Issue.record("Expected a state for no items and hasNext \(hasNext), got \(source.state)")
+            }
+        }
+
         @Test func `cancelled next page preserves cursor for retry`() async {
             let source = PaginatedList.DataSource<Item>(items: [])
             let loader = Loader()

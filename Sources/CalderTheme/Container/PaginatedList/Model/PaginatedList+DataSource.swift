@@ -369,6 +369,8 @@
                     if isRefreshing {
                         currentPage = cancellationRestorePoint?.page
                         refreshError = error
+                        // Items can be removed or added while the refresh loads.
+                        calculateViewState()
                     } else {
                         count = nil
                         items = []
@@ -382,7 +384,14 @@
                     return
                 }
                 currentPage = restorePoint.page
-                state = restorePoint.state
+                switch restorePoint.state {
+                    case .displaying,
+                         .empty:
+                        // Items can be removed or added while the page loads.
+                        calculateViewState()
+                    default:
+                        state = restorePoint.state
+                }
             }
 
             private func invalidateRequests() {
