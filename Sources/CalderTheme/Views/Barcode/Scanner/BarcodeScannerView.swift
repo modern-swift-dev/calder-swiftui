@@ -375,7 +375,7 @@
                 do {
                     try device.setTorch(on: desiredTorch)
                 } catch {
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                 }
             }
 
@@ -425,7 +425,7 @@
                 do {
                     try device.setVideoZoomFactor(zoomFactor)
                 } catch {
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                 }
             }
 
@@ -583,7 +583,7 @@
                     }
                     device.unlockForConfiguration()
                 } catch {
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                 }
 
                 session.beginConfiguration()
@@ -595,7 +595,7 @@
                 do {
                     input = try AVCaptureDeviceInput(device: device)
                 } catch {
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                     return
                 }
                 guard session.canAddInput(input) else {

@@ -172,7 +172,7 @@
                 do {
                     try scanner.startScanning()
                 } catch {
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                 }
             }
 

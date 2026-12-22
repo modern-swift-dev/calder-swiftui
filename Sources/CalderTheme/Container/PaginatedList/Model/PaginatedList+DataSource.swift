@@ -23,10 +23,10 @@
             public private(set) var state: GenericState = .pristine() {
                 didSet {
                     os_log(
-                        "%{public}@",
+                        "ListDataSource<%{public}@>#%{public}@ changed to %{private}@ (count=%ld)",
                         log: .default,
                         type: .debug,
-                        "ListDataSource<\(String(describing: DataType.self))>#\(debugId.uuidString) changed to \(String(describing: state)) (count=\(items.count))"
+                        String(describing: DataType.self), debugId.uuidString, String(describing: state), items.count
                     )
                 }
             }
@@ -377,7 +377,7 @@
                         restoreCancelledFirstPage()
                         return
                     }
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                     if isRefreshing {
                         currentPage = cancellationRestorePoint?.page
                         refreshError = error
@@ -428,10 +428,10 @@
 
                 state = .displaying
                 os_log(
-                    "%{public}@",
+                    "ListDataSource<%{public}@>#%{public}@ changed to %{private}@ (count=%ld)",
                     log: .default,
                     type: .debug,
-                    "ListDataSource<\(String(describing: DataType.self))>#\(debugId.uuidString) changed to \(String(describing: state)) (count=\(items.count))"
+                    String(describing: DataType.self), debugId.uuidString, String(describing: state), items.count
                 )
             }
 
@@ -472,7 +472,7 @@
                           !Task.isCancelled, !(error is CancellationError) else {
                         return
                     }
-                    os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
                     nextPageError = error
                 }
             }

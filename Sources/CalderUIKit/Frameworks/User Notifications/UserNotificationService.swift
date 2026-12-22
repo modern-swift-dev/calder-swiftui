@@ -213,7 +213,7 @@
             /// Called by the `UIApplicationDelegate` when remote notification registration fails.
             /// - Parameter error: The error that occurred during registration.
             public func onRegisterFail(error: any Error) {
-                os_log("%{public}@", log: .default, type: .error, String(describing: error))
+                os_log("%{private}@", log: .default, type: .error, String(describing: error))
             }
         }
 
