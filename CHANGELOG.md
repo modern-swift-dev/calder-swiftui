@@ -18,6 +18,7 @@
 - Loading, replacing, and appending pages in a paginated `DataSource` takes linear instead of quadratic time, and changes `items` once per page instead of once per item.
 - `MapClusteringController.clusterize(removedAnnotations:)` removes the displayed annotation with the same `id`, even when it is a different instance.
 - The barcode scanner reads the first detected object that is a code, so another object detected in the same frame no longer hides it.
+- `MapClusteringController` stops looking for a cluster once it finds one near an annotation, instead of measuring the distance to every cluster.
 
 ## 1.2.0 (2026-12-04)
 

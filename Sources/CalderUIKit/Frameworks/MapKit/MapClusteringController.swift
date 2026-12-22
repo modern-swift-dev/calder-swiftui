@@ -338,14 +338,10 @@
                 var candidateClusters = [any MapCluster]()
                 for candidate in allClusterables {
 
-                    var isContaining = false
-                    for candidateCluster in candidateClusters where candidate.coordinate.isNear(candidateCluster.coordinate, threshold: radius) && !isContaining {
-                        isContaining = true
-                        candidateCluster.add(annotation: candidate)
-                    }
-
-                    // If the annotation is not in a Cluster make it to a new one
-                    if !isContaining {
+                    if let cluster = candidateClusters.first(where: { candidate.coordinate.isNear($0.coordinate, threshold: radius) }) {
+                        cluster.add(annotation: candidate)
+                    } else {
+                        // If the annotation is not in a Cluster make it to a new one
                         let newCluster = candidate.newCluster(center: candidate.coordinate)
                         newCluster.add(annotation: candidate)
                         candidateClusters.append(newCluster)
