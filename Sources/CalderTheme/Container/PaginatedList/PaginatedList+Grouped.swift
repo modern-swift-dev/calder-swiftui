@@ -81,7 +81,7 @@
                     }
 
                     // A page can fill any section, or add no new items, so the trigger follows all
-                    // sections and restarts after every loaded page.
+                    // sections and restarts after every loaded page and every discarded request.
                     if dataSource.hasNext {
                         if dataSource.nextPageError != nil {
                             RetryState {
@@ -91,7 +91,7 @@
                             }
                         } else {
                             LoadingState()
-                                .modifier(LoadTask(id: dataSource.loadedNextPageCount) {
+                                .modifier(LoadTask(id: dataSource.nextPageTrigger) {
                                     await dataSource.next()
                                 })
                         }

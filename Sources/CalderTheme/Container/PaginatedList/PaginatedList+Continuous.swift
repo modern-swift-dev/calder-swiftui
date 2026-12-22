@@ -126,7 +126,7 @@
                         }
 
                         // A page can add no new items, so the trigger follows all items and
-                        // restarts after every loaded page.
+                        // restarts after every loaded page and every discarded request.
                         if dataSource.hasNext {
                             Group {
                                 if dataSource.nextPageError != nil {
@@ -137,7 +137,7 @@
                                     }
                                 } else {
                                     LoadingState()
-                                        .modifier(LoadTask(id: dataSource.loadedNextPageCount) {
+                                        .modifier(LoadTask(id: dataSource.nextPageTrigger) {
                                             await dataSource.next()
                                         })
                                 }

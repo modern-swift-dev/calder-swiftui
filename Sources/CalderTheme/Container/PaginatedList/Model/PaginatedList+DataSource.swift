@@ -67,8 +67,9 @@
             /// other state sets ``state`` to `.error` with the error's description instead.
             public private(set) var refreshError: (any Error)?
 
-            /// The number of next pages loaded, which lists use to request another page after each one.
-            private(set) var loadedNextPageCount = 0
+            /// A value that changes whenever a list must request the next page again: after each loaded
+            /// next page, and when a reload, replacement, or clear discards a request in flight.
+            private(set) var nextPageTrigger = 0
 
             /// The most recently loaded page of data.
             private var currentPage: Results<DataType>?
@@ -390,6 +391,7 @@
                 isLoadingNextPage = false
                 nextPageError = nil
                 refreshError = nil
+                nextPageTrigger &+= 1
             }
 
             /// Recalculates the current view state based on the loaded items and pages.
@@ -438,7 +440,7 @@
                     guard requestId == currentRequestId, !Task.isCancelled else {
                         return
                     }
-                    loadedNextPageCount += 1
+                    nextPageTrigger &+= 1
                     currentPage = newPage
                     if let total = newPage.count {
                         count = total

@@ -5,6 +5,7 @@
 ### Fixes
 
 - `InputDecimal` and `InputNumber` with a `Double` binding accept a decimal separator typed first. Typing `.5` used to drop the separator and store `5`.
+- Paginated lists request the next page again when a reload, replacement, or clear discards a next page in flight. The list used to stay on its loading row when the new first page was ready at once, for example from a cache.
 
 ## 1.2.0 (2026-12-04)
 

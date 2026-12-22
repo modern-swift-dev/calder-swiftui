@@ -124,6 +124,48 @@
             #expect(source.items.map(\.id) == [1])
         }
 
+        /// How the test replaces the first page while a next page is loading.
+        private enum FirstPageReplacement: CaseIterable {
+            case reload
+            case replaceAll
+        }
+
+        @Test(arguments: FirstPageReplacement.allCases)
+        private func `the list requests the next page again when a cached first page discards it`(replacement: FirstPageReplacement) async throws {
+            let server = PageServer(pages: [[Entry(id: 1)], [Entry(id: 2)]])
+            var discarded: CheckedContinuation<Void, Never>?
+            let source = PaginatedList.DataSource<Entry>(items: [])
+            await source.configureAndLoad {
+                server.page(0)
+            } nextPageLoader: { _ in
+                server.requests += 1
+                if server.requests == 1 {
+                    await withCheckedContinuation { discarded = $0 }
+                }
+                return server.page(1)
+            }
+
+            let window = makeWindow(rootView: PaginatedList.Continuous(dataSource: source) { entry in
+                Text(verbatim: "\(entry.wrappedValue.id)")
+            })
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { discarded != nil })
+
+            // The first page is ready at once, so the loading row never leaves the list.
+            switch replacement {
+                case .reload:
+                    await source.reload()
+                case .replaceAll:
+                    source.replaceAll(server.page(0))
+            }
+            discarded?.resume()
+            _ = await settles(content) { !source.hasNext }
+
+            #expect(server.requests == 2)
+            #expect(source.items.map(\.id) == [1, 2])
+        }
+
         /// A header of 100 rows, 4000 points tall, which pushes the end of the list off screen.
         private struct TallHeader: View {
             var body: some View {
