@@ -21,6 +21,7 @@
                 self.builder = builder
             }
 
+            /// The content at the leading edge and a ``PaginatedList/SelectionIndicator`` at the trailing edge.
             public var body: some View {
                 HStack(alignment: .center, spacing: .spacingSmall) {
                     builder()

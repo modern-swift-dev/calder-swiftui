@@ -37,6 +37,8 @@
                 self.placement = placement
             }
 
+            /// One toolbar item holding a menu whose label looks like a ``BarButtonStyle`` button. Filled and outlined
+            /// variants turn off the toolbar's shared background.
             @ToolbarContentBuilder public var body: some ToolbarContent {
                 ToolbarItem(placement: placement) {
                     Menu(content: {

@@ -36,6 +36,8 @@
             self.verticalSpacing = verticalSpacing
         }
 
+        /// Declares a horizontal stack, so orientation-dependent subviews such as `Divider` and `Spacer` behave as
+        /// they do in an `HStack`.
         public static var layoutProperties: LayoutProperties {
             var properties = LayoutProperties()
             properties.stackOrientation = .horizontal

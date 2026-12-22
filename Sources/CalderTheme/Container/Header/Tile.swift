@@ -104,6 +104,9 @@
                 .foregroundColor(variant.foregroundColor(theme: theme))
         }
 
+        /// A plain button showing the icon and label above the value and a chevron, on the variant's background.
+        ///
+        /// ``Variant-swift.enum/loading`` shows the label and value as redacted placeholders. The button stays enabled.
         public var body: some View {
             Button(
                 action: {

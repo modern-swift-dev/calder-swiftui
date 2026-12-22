@@ -61,6 +61,9 @@
                 self.viewFactory = viewFactory
             }
 
+            /// A `List` with one section per discriminator, titled with the discriminator as is, then a loading or
+            /// retry row while the data source has more pages. It loads the first page when it appears if the data
+            /// source has none.
             public var body: some View {
                 List {
                     ForEach(sections, id: \.discriminator) { section in

@@ -49,6 +49,7 @@
                 titleText = .localized(title)
             }
 
+            /// The title as a headline in the principal toolbar position, without the shared toolbar background.
             public var body: some ToolbarContent {
                 ToolbarItem(placement: .principal) {
                     titleText.text

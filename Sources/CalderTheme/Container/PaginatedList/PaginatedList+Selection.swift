@@ -219,6 +219,8 @@
                 }
             }
 
+            /// A ``PaginatedList/Continuous`` list in which each row is a button that toggles the item's selection and
+            /// shows a ``PaginatedList/SelectionIndicator``.
             public var body: some View {
                 PaginatedList.Continuous(
                     dataSource: model,

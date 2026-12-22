@@ -91,6 +91,9 @@
             cardBackground = nil
         }
 
+        /// The row. Rows created with a `title` draw a bordered, shadowed card. Rows created with view builders
+        /// use ``Theme/background1``, remove the list row insets, and use `compactDetailPositioning` outside
+        /// a regular horizontal size class.
         public var body: some View {
             if presentation == .card {
                 cardBody

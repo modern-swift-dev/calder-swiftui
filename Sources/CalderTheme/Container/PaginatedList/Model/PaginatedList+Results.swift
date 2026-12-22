@@ -56,9 +56,13 @@
 
             /// Coding keys for encoding and decoding the `Results` structure.
             public enum CodingKeys: String, CodingKey {
+                /// The `count` key: the total number of items across all pages.
                 case count
+                /// The `next` key: the URL of the next page.
                 case next
+                /// The `results` key: the items of this page.
                 case results
+                /// The `hasNext` key: optional when decoding, always written when encoding.
                 case hasNext
             }
         }

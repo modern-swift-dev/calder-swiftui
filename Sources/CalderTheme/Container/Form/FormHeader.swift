@@ -61,6 +61,8 @@
             self.mandatory = mandatory
         }
 
+        /// The title on a single line, followed by the required-field asterisk when ``mandatory`` is `true`. The
+        /// title keeps its casing inside a list section header.
         public var body: some View {
             HStack(spacing: 0) {
                 titleText.text

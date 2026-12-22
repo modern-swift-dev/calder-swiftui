@@ -97,6 +97,10 @@
             self.accessory = accessory
         }
 
+        /// The row. A compact horizontal size class stacks the name above the content and keeps the accessory at
+        /// the trailing edge. Otherwise the name, content, and accessory share one line.
+        ///
+        /// The row is at least 52 points high, on a regular material with the themed list cell style.
         public var body: some View {
             VStack(alignment: .leading, spacing: .xxs) {
                 if horizontalSizeClass == .compact {

@@ -5,12 +5,22 @@
         import Foundation
         import SwiftUI
 
+        /// A view controller that fills its view with a ``BarcodeScannerView`` and reports scanned codes through
+        /// ``callback``. It handles camera permission and shows a message when the camera can't be used.
+        ///
+        /// The app must declare `NSCameraUsageDescription` in its `Info.plist`. In SwiftUI, use `BarcodeScanner`.
+        /// Available on iOS.
         public class BarcodeScannerViewController: UIViewController {
 
+            /// The metadata object types to detect, or `nil` for every available barcode type.
             public let supportedTypes: [AVMetadataObject.ObjectType]?
 
             /// The configuration of the scanner view this controller creates.
             private let scannerModel: BarcodeScannerView.Model
+            /// Called on the main actor with a scanned code's string value and type. Does nothing by default.
+            ///
+            /// Detection is suspended before the call; call ``start()`` to scan the next code. When the scanner model has
+            /// a `repeatCooldown`, detection keeps running and this is called for every code.
             public var callback: (String, AVMetadataObject.ObjectType) -> Void = { _, _ in }
 
             /// The theme used by the message shown when the scanner cannot use the camera.
@@ -65,6 +75,9 @@
                 BarcodeScannerView.Model(backgroundColor: UIColor.black, scanRegionWidthRatio: 0.4)
             }
 
+            /// Returns `nil`: this controller can't be created from a storyboard or nib.
+            ///
+            /// - Parameter coder: Ignored.
             public required init?(coder: NSCoder) {
                 nil
             }

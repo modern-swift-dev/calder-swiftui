@@ -109,6 +109,7 @@
             captionText = caption.map(LocalizableText.localized)
         }
 
+        /// The title, subtitle, and caption stacked at the leading edge, each limited to two lines.
         public var body: some View {
             VStack(alignment: .leading, spacing: .xxxs) {
                 titleText.text

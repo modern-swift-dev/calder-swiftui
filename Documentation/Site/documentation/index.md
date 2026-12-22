@@ -11,9 +11,15 @@ Start with the package setup, then open the generated DocC reference for the pro
 
 ## [Getting started](/docs/calder-swiftui/documentation/getting-started/)
 
-Add Calder from its main branch and select package products.
+Add a Calder release and build a themed SwiftUI screen.
 
 [Read more →](/docs/calder-swiftui/documentation/getting-started/)
+
+## [Examples](/docs/calder-swiftui/examples/)
+
+Common tasks with each of the four libraries.
+
+[Read more →](/docs/calder-swiftui/examples/)
 
 ## [CalderStdLib API reference](/docs/calder-swiftui/api/calder-stdlib/documentation/calderstdlib/)
 

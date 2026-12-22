@@ -55,6 +55,8 @@
             self.content = content
         }
 
+        /// The content with 16 points of padding, as a list row without row or section separators and spacing
+        /// where the platform supports hiding them. ``mode`` sets the row insets.
         public var body: some View {
             content()
                 .padding(.spacingMedium)

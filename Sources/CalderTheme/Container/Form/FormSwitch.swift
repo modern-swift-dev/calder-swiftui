@@ -60,6 +60,7 @@
             _value = value
         }
 
+        /// A ``FormField`` row with the name and a toggle tinted with the theme's primary color.
         public var body: some View {
             FormField(
                 nameText: nameText,

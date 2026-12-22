@@ -181,6 +181,8 @@
                 return lowerBound ... Swift.max(lowerBound, max ?? Date.distantFuture)
             }
 
+            /// A ``FormFieldResponsive`` row holding the date picker: the name sits above the picker in a compact
+            /// horizontal size class and beside it otherwise. The picker uses the compact style, except on watchOS.
             public var body: some View {
                 // On compact width the name sits above the picker. The compact picker reserves a width that
                 // varies with the current date, so beside it the name could be squeezed into mid-word breaks.

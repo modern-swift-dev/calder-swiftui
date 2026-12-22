@@ -1,15 +1,15 @@
 ---
 title: "Calder for Swift"
-description: "Focused Swift utilities for Apple application code, split into nine modules."
+description: "Focused Swift utilities for Apple application code, split into four modules."
 ---
 
 Swift utilities for Apple apps
 
 # Take only the modules your app uses.
 
-Calder packages UI components, asynchronous helpers, logging, image loading, and Foundation extensions as separate Swift products.
+Calder packages themed SwiftUI components, SwiftUI and UIKit helpers, and small type extensions as separate Swift products.
 
-[Get started](/docs/calder-swiftui/documentation/getting-started/) · [View on GitHub ↗](https://github.com/modern-swift-dev/calder-swiftui)
+[Get started](/docs/calder-swiftui/documentation/getting-started/) · [Examples](/docs/calder-swiftui/examples/) · [View on GitHub ↗](https://github.com/modern-swift-dev/calder-swiftui)
 
 A SwiftUI view
 
@@ -24,9 +24,9 @@ struct ContentView: View {
 }
 ```
 
-## Nine products
+## Four products
 
-Choose a foundational module, an Apple UI module, or the shared XCTest helpers. Each product has its own DocC reference.
+Choose a foundational module or an Apple UI module. Each product has its own DocC reference.
 
 ## Apple platforms
 
@@ -42,12 +42,18 @@ Start here
 
 ## [Getting started](/docs/calder-swiftui/documentation/getting-started/)
 
-Add the main branch and select the Calder products your target imports.
+Add a Calder release and build a themed SwiftUI screen.
 
 [Read more →](/docs/calder-swiftui/documentation/getting-started/)
 
+## [Examples](/docs/calder-swiftui/examples/)
+
+Short examples for the four libraries.
+
+[Read more →](/docs/calder-swiftui/examples/)
+
 ## [API documentation](/docs/calder-swiftui/documentation/)
 
-Open the generated DocC reference for any of Calder's nine products.
+Open the generated DocC reference for any of Calder's four products.
 
 [Read more →](/docs/calder-swiftui/documentation/)

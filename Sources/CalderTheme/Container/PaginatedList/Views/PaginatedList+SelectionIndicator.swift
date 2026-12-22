@@ -16,6 +16,7 @@
                 self.selected = selected
             }
 
+            /// A filled checkmark circle in the primary color when selected, a faded empty circle otherwise.
             public var body: some View {
                 if selected {
                     Image(systemSymbol: .checkmarkCircleFill)

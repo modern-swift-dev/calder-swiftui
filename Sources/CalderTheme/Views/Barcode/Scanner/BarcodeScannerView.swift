@@ -239,12 +239,18 @@
                 buildConstraints()
             }
 
+            /// Stops the camera when the view is removed from its window.
+            ///
+            /// - Parameter newWindow: The window the view moves to, or `nil` when it leaves one.
             override public func willMove(toWindow newWindow: UIWindow?) {
                 if newWindow == nil {
                     stop()
                 }
             }
 
+            /// Stops the camera when the view is removed from its superview.
+            ///
+            /// - Parameter newSuperview: The view's new superview, or `nil` when it is removed.
             override public func willMove(toSuperview newSuperview: UIView?) {
                 if newSuperview == nil {
                     stop()

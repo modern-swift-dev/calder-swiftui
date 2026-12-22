@@ -176,16 +176,16 @@ The scanner's unavailable and camera-access-denied messages and Open Settings bu
 ``BarcodeGeneratorView``'s "Unable to generate barcode" message, come from the CalderTheme string
 catalog and use the environment's locale. Their English text is unchanged.
 
-``BarcodeScanner`` has a `torch` binding, off by default, that turns the torch on or off while the
+`BarcodeScanner` has a `torch` binding, off by default, that turns the torch on or off while the
 camera runs; a device without a torch ignores it. Existing scanners behave as before.
 
-``BarcodeScanner`` also has a `zoomFactor` binding. The default, `1`, is no zoom. Pinching the preview
+`BarcodeScanner` also has a `zoomFactor` binding. The default, `1`, is no zoom. Pinching the preview
 changes the zoom and writes the factor to the binding, clamped to the range the camera supports.
 
-``BarcodeScanner`` also has a continuous mode: create it with `onScan` and a `cooldown` to receive
+`BarcodeScanner` also has a continuous mode: create it with `onScan` and a `cooldown` to receive
 every code instead of one `result`. Single-result scanning is unchanged and still the default.
 
-``BarcodeScanner`` and ``BarcodeScannerViewController`` play a haptic and post a VoiceOver announcement of
+`BarcodeScanner` and `BarcodeScannerViewController` play a haptic and post a VoiceOver announcement of
 the code ("Scanned ...") each time they read a code. Both are on by default; pass `hapticFeedback: false` or
 `announcesScans: false` to `BarcodeScanner`, or set `providesHapticFeedback` or `announcesScannedCode` to
 `false` in the `BarcodeScannerView.Model`, to turn them off.

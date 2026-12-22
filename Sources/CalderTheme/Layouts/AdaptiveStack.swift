@@ -51,6 +51,8 @@
             self.content = content
         }
 
+        /// A vertical stack in a compact horizontal size class, and a horizontal stack otherwise, including when
+        /// the environment has no size class.
         public var body: some View {
             let layout = horizontalSizeClass == .compact
                 ? AnyLayout(VStackLayout(alignment: verticalAlignment, spacing: verticalSpacing))

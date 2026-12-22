@@ -42,6 +42,9 @@
 
         public extension WKHTTPCookieStore {
 
+            /// Returns every cookie in the store.
+            ///
+            /// - Returns: The cookies, in the order WebKit reports them.
             func getAllCookies() async -> [HTTPCookie] {
                 await withCheckedContinuation { continuation in
                     self.getAllCookies { cookies in
