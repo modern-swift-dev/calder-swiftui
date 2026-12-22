@@ -5,6 +5,7 @@
 ### Behaviour changes
 
 - `BarcodeScanner`, `BarcodeScannerViewController`, and `BarcodeScannerView` detect only barcode types by default, instead of every type the camera output offers, such as faces and bodies. Pass `supportedTypes`, or implement `supportedObjectTypes(_:)`, to choose the types.
+- The `CIImage` PNG conversions and writers produce 8 bits per channel instead of 16, so files are smaller. Images with more than 8 bits per channel lose the extra precision; use `CIContext` directly to keep it.
 
 ### Source-breaking changes
 

@@ -270,6 +270,18 @@
                 #expect(try isHeif(Data(contentsOf: url)), sourceLocation: sourceLocation)
             }
 
+            @Test func `PNGs have 8 bits per channel`() throws {
+                let image = try #require(createTestCIImage())
+                let url = try CIImage.writePNG(image: image)
+                defer { try? FileManager.default.removeItem(at: url) }
+
+                for data in try [#require(CIImage.toPNG(image: image)), Data(contentsOf: url)] {
+                    let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+                    let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+                    #expect(properties?[kCGImagePropertyDepth] as? Int == 8)
+                }
+            }
+
             // MARK: - writePNG Tests
 
             @Test func `write PNG from UI image`() throws {

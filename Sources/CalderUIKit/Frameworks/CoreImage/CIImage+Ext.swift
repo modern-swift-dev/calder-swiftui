@@ -175,7 +175,7 @@
                 }
             #endif
 
-            /// Converts a `CIImage` to PNG format.
+            /// Converts a `CIImage` to PNG format, with 8 bits per channel.
             /// - Parameter image: The input `CIImage`.
             /// - Returns: The PNG image data, or `nil` if conversion fails.
             static func toPNG(image: CIImage) -> Data? {
@@ -185,7 +185,7 @@
                     }
                     let context = CIContext()
                     defer { context.clearCaches() }
-                    return context.pngRepresentation(of: image, format: .RGBAf, colorSpace: colorSpace)
+                    return context.pngRepresentation(of: image, format: .RGBA8, colorSpace: colorSpace)
                 }
             }
 
@@ -236,7 +236,7 @@
                 }
             #endif
 
-            /// Writes a `CIImage` to a PNG file.
+            /// Writes a `CIImage` to a PNG file, with 8 bits per channel.
             /// - Parameters:
             ///   - image: The input `CIImage`.
             /// - Throws: ``WriteError/encodingFailed`` if the sRGB color space is unavailable, or an error if encoding or
@@ -251,7 +251,7 @@
                     let fileUrl = URL.applicativeCacheDirectory.appendingPathComponent("\(UUID().uuidString).png")
                     let context = CIContext()
                     defer { context.clearCaches() }
-                    try context.writePNGRepresentation(of: image, to: fileUrl, format: .RGBAf, colorSpace: colorSpace)
+                    try context.writePNGRepresentation(of: image, to: fileUrl, format: .RGBA8, colorSpace: colorSpace)
                     return fileUrl
                 }
             }
