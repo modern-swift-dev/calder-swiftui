@@ -42,7 +42,7 @@
         }
 
         private func grouped(
-            sectionOrder: (any SortComparator<String>)?
+            sectionOrder: any SortComparator<String>?
         ) -> PaginatedList.Grouped<SectionItem, Text> {
             let keys = ["Zebra", "apple", "Éclair", "item 10", "item 2", "Banana"]
             let source = PaginatedList.DataSource(items: keys.enumerated().map { SectionItem(id: $0.offset, key: $0.element) })

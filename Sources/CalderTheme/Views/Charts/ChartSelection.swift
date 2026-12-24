@@ -25,7 +25,7 @@
         /// - Parameter selection: The binding that receives the selected X value, or `nil` for no selection.
         /// - Returns: The chart, selectable when `selection` isn't `nil`.
         @ViewBuilder
-        func chartXSelection(optional selection: Binding<(some Plottable)?>?) -> some View {
+        func chartXSelection(optional selection: Binding<some Plottable?>?) -> some View {
             if let selection {
                 chartXSelection(value: selection)
             } else {
@@ -37,7 +37,7 @@
         /// - Parameter selection: The binding that receives the selected Y value, or `nil` for no selection.
         /// - Returns: The chart, selectable when `selection` isn't `nil`.
         @ViewBuilder
-        func chartYSelection(optional selection: Binding<(some Plottable)?>?) -> some View {
+        func chartYSelection(optional selection: Binding<some Plottable?>?) -> some View {
             if let selection {
                 chartYSelection(value: selection)
             } else {

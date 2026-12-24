@@ -153,7 +153,7 @@
             }
 
             /// The Delegate that receives scan events and provides supported object types.
-            public weak var delegate: (any BarcodeScannerViewDelegate)?
+            public weak var delegate: any BarcodeScannerViewDelegate?
 
             /// A boolean indicating whether the barcode scanning is currently suspended.
             public private(set) var isSuspended: Bool = false
@@ -192,7 +192,7 @@
             /// The controller that owns the running `AVCaptureSession`, or `nil` when the scanner is stopped.
             private var sessionController: BarcodeScannerSessionController<AVCaptureSession>?
             /// The camera the scanner drives, once it starts.
-            private var avDevice: (any BarcodeScannerCaptureDevice)?
+            private var avDevice: any BarcodeScannerCaptureDevice?
             /// The `AVCaptureVideoPreviewLayer` displaying the camera feed.
             private var avVideoPreviewLayer: AVCaptureVideoPreviewLayer?
 
@@ -575,7 +575,7 @@
                 deviceID: String,
                 metadataObjectsDelegate: any AVCaptureMetadataOutputObjectsDelegate,
                 metadataQueue: DispatchQueue,
-                typesProvider: (any BarcodeScannerViewDelegate)?
+                typesProvider: any BarcodeScannerViewDelegate?
             ) {
                 guard let device = AVCaptureDevice(uniqueID: deviceID) else {
                     return

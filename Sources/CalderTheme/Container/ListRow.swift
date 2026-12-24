@@ -226,7 +226,7 @@
             subtitle: String? = nil,
             caption: String? = nil,
             detail: String? = nil,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showChevron: Bool = true
         ) {
             content = { ListRowBody(title: title, subtitle: subtitle, caption: caption) }
@@ -260,7 +260,7 @@
             subtitle: LocalizedStringResource? = nil,
             caption: LocalizedStringResource? = nil,
             detail: LocalizedStringResource? = nil,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showChevron: Bool = true
         ) {
             content = { ListRowBody(title: title, subtitle: subtitle, caption: caption) }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 (2026-12-24)
+
+### Packaging, tooling, and documentation
+
+- Calder requires Swift 6.4, swift-markdown-ui 3.5.0, and swift-snapshot-testing 3.1.0.
+
 ## 1.3.0 (2026-12-21)
 
 ### Behaviour changes

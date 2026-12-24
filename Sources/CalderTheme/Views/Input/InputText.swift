@@ -180,7 +180,7 @@
             text: Binding<String>,
             placeholder: String,
             axis: Axis = .horizontal,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showBorder: Bool = false
         ) {
             self.init(text: text, standardPlaceholder: .verbatim(placeholder), axis: axis, background: background, showBorder: showBorder)
@@ -199,7 +199,7 @@
             text: Binding<String>,
             placeholder: LocalizedStringResource,
             axis: Axis = .horizontal,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showBorder: Bool = false
         ) {
             self.init(text: text, standardPlaceholder: .localized(placeholder), axis: axis, background: background, showBorder: showBorder)
@@ -218,7 +218,7 @@
             _ placeholder: LocalizedStringResource,
             text: Binding<String>,
             axis: Axis = .horizontal,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showBorder: Bool = false
         ) {
             self.init(text: text, placeholder: placeholder, axis: axis, background: background, showBorder: showBorder)
@@ -228,7 +228,7 @@
             text: Binding<String>,
             standardPlaceholder: LocalizableText,
             axis: Axis,
-            background: (any ShapeStyle)?,
+            background: any ShapeStyle?,
             showBorder: Bool
         ) {
             _text = text
@@ -250,7 +250,7 @@
             _ placeholder: String,
             text: Binding<String>,
             axis: Axis = .horizontal,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showBorder: Bool = false
         ) {
             self.init(text: text, placeholder: placeholder, axis: axis, background: background, showBorder: showBorder)
@@ -261,7 +261,7 @@
             verbatimPlaceholder: String,
             text: Binding<String>,
             axis: Axis = .horizontal,
-            background: (any ShapeStyle)? = nil,
+            background: any ShapeStyle? = nil,
             showBorder: Bool = false
         ) {
             _text = text

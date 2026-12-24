@@ -46,7 +46,7 @@
         @MainActor open class UserNotificationService: NSObject {
 
             /// The delegate for handling notification-related events.
-            public weak var delegate: (any UserNotificationServiceDelegate)?
+            public weak var delegate: any UserNotificationServiceDelegate?
 
             /// A boolean indicating whether the app has requested notification authorization from the user.
             public private(set) var hasRequestedAuthorization: Bool = false
@@ -118,7 +118,7 @@
                 didRegisterForRemoteNotifications()
             }
 
-            init(delegate: (any UserNotificationServiceDelegate)?) {
+            init(delegate: any UserNotificationServiceDelegate?) {
                 self.delegate = delegate
                 super.init()
             }

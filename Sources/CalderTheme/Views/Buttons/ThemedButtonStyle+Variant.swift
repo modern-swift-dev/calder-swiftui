@@ -12,19 +12,19 @@
             /// - Parameters:
             ///   - destructive: If `true`, applies a destructive color theme. Defaults to `false`.
             ///   - custom: An optional custom `ShapeStyle` to use for the background. If `nil`, the default primary color/gradient is used.
-            case primary(destructive: Bool = false, custom: (any ShapeStyle)? = nil)
+            case primary(destructive: Bool = false, custom: any ShapeStyle? = nil)
 
             /// A secondary button variant, typically for less prominent actions.
             /// - Parameters:
             ///   - destructive: If `true`, applies a destructive color theme. Defaults to `false`.
             ///   - custom: An optional custom `ShapeStyle` to use for the stroke. If `nil`, the default secondary color/gradient is used.
-            case secondary(destructive: Bool = false, custom: (any ShapeStyle)? = nil)
+            case secondary(destructive: Bool = false, custom: any ShapeStyle? = nil)
 
             /// A tertiary button variant, typically for least prominent actions, often without a solid background.
             /// - Parameters:
             ///   - destructive: If `true`, applies a destructive color theme. Defaults to `false`.
             ///   - custom: An optional custom `ShapeStyle` to use for the foreground. If `nil`, the default tertiary color/gradient is used.
-            case tertiary(destructive: Bool = false, custom: (any ShapeStyle)? = nil)
+            case tertiary(destructive: Bool = false, custom: any ShapeStyle? = nil)
 
             /// A pill-shaped button variant, often used for status indicators or tags.
             /// - Parameters:
@@ -36,13 +36,13 @@
             /// - Parameters:
             ///   - destructive: If `true`, applies a destructive color theme. Defaults to `false`.
             ///   - custom: An optional custom `ShapeStyle` to use for the foreground. If `nil`, the default link color/gradient is used.
-            case link(destructive: Bool = false, custom: (any ShapeStyle)? = nil)
+            case link(destructive: Bool = false, custom: any ShapeStyle? = nil)
 
             /// A round button variant, often used for icon-only actions.
             /// - Parameters:
             ///   - destructive: If `true`, applies a destructive color theme. Defaults to `false`.
             ///   - custom: An optional custom `ShapeStyle` to use for the background. If `nil`, the default round button color/gradient is used.
-            case round(destructive: Bool = false, custom: (any ShapeStyle)? = nil)
+            case round(destructive: Bool = false, custom: any ShapeStyle? = nil)
 
             /// The padding to apply to the button's content.
             @MainActor public var padding: EdgeInsets {

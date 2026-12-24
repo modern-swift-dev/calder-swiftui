@@ -11,7 +11,7 @@ Calder is split into four products. Add only the ones your target imports. At th
 
 ## 1. Check platform requirements
 
-Calder needs Swift 6.2 or later and supports iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2.
+Calder needs Swift 6.4 or later and supports iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2.
 
 ## 2. Add the package
 

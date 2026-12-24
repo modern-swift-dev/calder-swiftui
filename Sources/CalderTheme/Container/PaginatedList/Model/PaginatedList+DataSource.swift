@@ -55,7 +55,7 @@
             /// A failure keeps the loaded items and the current page, so calling ``next()``
             /// requests the failed page again. The error is cleared when a next-page request
             /// starts, and when the source reloads or is cleared. Cancellation does not set it.
-            public private(set) var nextPageError: (any Error)?
+            public private(set) var nextPageError: any Error?
 
             /// The error from the most recent failed refresh, if any.
             ///
@@ -65,7 +65,7 @@
             /// and stores the error here. The error is cleared when a reload starts, and when the
             /// source is replaced or cleared. Cancellation does not set it. A failed first load in any
             /// other state sets ``state`` to `.error` with the error's description instead.
-            public private(set) var refreshError: (any Error)?
+            public private(set) var refreshError: any Error?
 
             /// A value that changes whenever a list must request the next page again: after each loaded
             /// next page, and when a reload, replacement, or clear discards a request in flight.
