@@ -86,7 +86,7 @@
             fileprivate let longitudeDeltaDiffToleranceFactor: CLLocationDegrees
 
             /// The map view
-            private weak var map: (any MapClusteringMap)?
+            private weak var map: any MapClusteringMap?
 
             /// The Last Delta of the map
             fileprivate var lastLongitudeDeltaUsedForClustering: CLLocationDegrees = 0.0

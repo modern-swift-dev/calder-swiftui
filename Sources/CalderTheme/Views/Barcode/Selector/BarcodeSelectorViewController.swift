@@ -32,7 +32,7 @@
             public var highlightColor: UIColor = .systemBlue
 
             /// The delegate that receives barcode recognition events.
-            public weak var scanDelegate: (any BarcodeSelectorViewControllerDelegate)?
+            public weak var scanDelegate: any BarcodeSelectorViewControllerDelegate?
 
             /// Initializes a new `BarcodeSelectorViewController` instance.
             public init() {
