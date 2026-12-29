@@ -19,8 +19,17 @@
         /// The foreground color for the icon. If `nil`, defaults to `theme.text1`.
         public var foreground: Color?
 
-        /// The width and height of the frame.
-        public var size: CGFloat
+        /// The width and height of the frame, in points.
+        ///
+        /// A size you set is used unchanged. Without one, the size is 40 points at the default text size and the
+        /// frame grows with Dynamic Type.
+        public var size: CGFloat {
+            get { customSize ?? 40 }
+            set { customSize = newValue }
+        }
+
+        private var customSize: CGFloat?
+        @ScaledMetric private var defaultSize: CGFloat = 40
 
         /// The `Image` to display inside the frame.
         public var icon: Image
@@ -33,18 +42,19 @@
         ///   - icon: The image to display inside the frame.
         ///   - foreground: Optional color for the icon (defaults to `theme.text1`).
         ///   - background: Optional frame background color (defaults to `theme.background3`).
-        ///   - size: Width and height of the frame. Defaults to `40`.
+        ///   - size: Width and height of the frame, used unchanged. Defaults to `nil`, which gives 40 points at the
+        ///     default text size and grows with Dynamic Type.
         ///   - shape: The enclosing shape (e.g., `RoundedRectangle`, `Circle`). Defaults to `RoundedRectangle(cornerRadius: CGFloat.xxs)`.
         public init(
             icon: Image,
             foreground: Color? = nil,
             background: Color? = nil,
-            size: CGFloat = 40,
+            size: CGFloat? = nil,
             shape: any Shape = RoundedRectangle(cornerRadius: CGFloat.xxs)
         ) {
             self.foreground = foreground
             self.background = background
-            self.size = size
+            customSize = size
             self.icon = icon
             self.shape = shape
         }
@@ -54,24 +64,27 @@
         ///   - symbol: The symbol to display inside the frame.
         ///   - foreground: Optional color for the icon (defaults to `theme.text1`).
         ///   - background: Optional frame background color (defaults to `theme.background3`).
-        ///   - size: Width and height of the frame. Defaults to `40`.
+        ///   - size: Width and height of the frame, used unchanged. Defaults to `nil`, which gives 40 points at the
+        ///     default text size and grows with Dynamic Type.
         ///   - shape: The enclosing shape (e.g., `RoundedRectangle`, `Circle`). Defaults to `RoundedRectangle(cornerRadius: CGFloat.xxs)`.
         public init(
             symbol: SFSymbol,
             foreground: Color? = nil,
             background: Color? = nil,
-            size: CGFloat = 40,
+            size: CGFloat? = nil,
             shape: any Shape = RoundedRectangle(cornerRadius: CGFloat.xxs)
         ) {
             self.foreground = foreground
             self.background = background
-            self.size = size
+            customSize = size
             self.icon = Image(systemSymbol: symbol)
             self.shape = shape
         }
 
         /// The content and behavior of the `FramedIcon`.
         public var body: some View {
+            let size = customSize ?? defaultSize
+
             (background ?? theme.background3)
                 .opacity(0.5)
                 .frame(width: size, height: size)

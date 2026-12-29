@@ -241,6 +241,9 @@ one accessibility element, so UI tests find it by its combined label, such as "T
 The `.custom` variant of ``MessageBox`` draws its `background`, which used to be ignored in favour of the regular
 material. Review custom message boxes, and pass `Material.regular` to keep their previous appearance.
 
+A ``FramedIcon`` without a `size` and the icon of a ``ListRow`` created with a `title` grow with Dynamic Type. They
+keep their size at the default text size. Pass `size: 40` to keep a framed icon at 40 points at every text size.
+
 ### Charts
 
 Charts accept localized titles and axis labels in the same way as other components; category

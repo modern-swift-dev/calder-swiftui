@@ -116,6 +116,7 @@
                     text.text
                         .font(.body)
                         .foregroundStyle(theme.text1)
+                        .multilineTextAlignment(.center)
                 }
 
                 Spacer()

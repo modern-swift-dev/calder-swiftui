@@ -30,6 +30,7 @@
         }
 
         @Environment(\.theme) var theme
+        @ScaledMetric private var cardIconSize: CGFloat = 20
 
         /// The main content of the row, typically a title and optional subtitle, provided as a `ViewBuilder`.
         public let content: @Sendable @MainActor () -> BodyContentType
@@ -154,7 +155,7 @@
                 if let header = header() {
                     header
                         .scaledToFit()
-                        .frame(width: 20, height: 20)
+                        .frame(width: cardIconSize, height: cardIconSize)
                         .font(.body)
                         .foregroundStyle(theme.text2)
                         .accessibilityHidden(true)

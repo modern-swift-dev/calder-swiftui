@@ -149,15 +149,17 @@
             self.variant = variant
         }
 
-        /// The content and behavior of the `StatusPill`.
+        /// The label on a capsule. The corners stop growing when the label wraps, so they stay clear of its text.
         public var body: some View {
+            let shape = RoundedRectangle(cornerRadius: .spacingLarge)
+
             label.text
                 .padding(EdgeInsets(vertical: .xxs, horizontal: .spacingSmall))
                 .font(.caption)
                 .foregroundStyle(variant.foregroundColor(for: theme))
                 .background(variant.backgroundColor(for: theme))
-                .contentShape(Capsule())
-                .clipShape(Capsule())
+                .contentShape(shape)
+                .clipShape(shape)
         }
     }
 
