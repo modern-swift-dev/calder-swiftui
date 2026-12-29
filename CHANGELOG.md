@@ -132,6 +132,7 @@
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).
 - The README and the getting-started page explain why Calder can't be combined with the original `swift-snapshot-testing` and `swift-markdown-ui` packages, and how to use the forks instead (#277).
 - The documentation of the synchronous `reload()` of a paginated `DataSource` states that the returned task keeps the data source alive until the request ends. It used to say the opposite (#211).
+- The release documentation archive includes the iOS-only API, such as `BarcodeScanner`, `KeyboardObserver`, and the `UIView` extensions, next to the macOS API. It used to document macOS only. Building it needs the iOS platform (#278).
 
 ## 1.4.0 (2026-12-24)
 

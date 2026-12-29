@@ -69,7 +69,7 @@ Release documentation is a separate archive. Build it locally with:
 make documentation
 ```
 
-The command creates `.build/documentation/Calder-Documentation.zip`. Tagged GitHub releases attach that archive.
+The command creates `.build/documentation/Calder-Documentation.zip`, which documents the macOS and iOS API. Tagged GitHub releases attach that archive.
 
 ## Pagination
 

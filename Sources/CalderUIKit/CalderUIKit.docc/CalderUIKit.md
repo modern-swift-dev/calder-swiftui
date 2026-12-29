@@ -19,10 +19,10 @@ Platform guards keep APIs available only where their system frameworks exist.
 - ``LayoutConstraintMargin``
 - ``Pinnable``
 - ``MultiConstrainable``
-- ``AppKit/NSLayoutConstraint``
-- ``AppKit/NSLayoutDimension``
-- ``AppKit/NSLayoutXAxisAnchor``
-- ``AppKit/NSLayoutYAxisAnchor``
+- ``UIKit/NSLayoutConstraint``
+- ``UIKit/NSLayoutDimension``
+- ``UIKit/NSLayoutXAxisAnchor``
+- ``UIKit/NSLayoutYAxisAnchor``
 - ``Swift/Array``
 - ``Swift/Optional``
 

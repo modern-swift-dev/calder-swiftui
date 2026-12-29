@@ -47,6 +47,8 @@ make documentation
 
 The command builds the four DocC archives, one per library product, and writes `.build/documentation/Calder-Documentation.zip`. This archive is separate from the Pages site.
 
+Each archive documents the macOS and the iOS API together, so the script needs the iOS platform as well (`xcodebuild -downloadPlatform iOS`). It builds both, merges their symbol graphs with `jq`, and fails if a symbol that only one of them declares is missing. A catalog link to a type that AppKit declares on macOS and UIKit on iOS, such as `NSLayoutConstraint`, goes through `UIKit`.
+
 ## Publish a release
 
 CI doesn't build or test Calder, so run `make lint` and `make test` with Xcode 27.3 first. Then push a `MAJOR.MINOR.PATCH` tag without a `v` prefix, such as `1.0.0`, to run the release workflow in `.github/workflows/release.yml`. It runs `make documentation` and attaches `Calder-Documentation.zip` to the GitHub release for that tag. If the release does not exist yet, the workflow creates it with generated release notes.
