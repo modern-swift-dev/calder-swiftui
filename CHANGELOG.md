@@ -4,6 +4,7 @@
 
 ### Behaviour changes
 
+- `UIImage(data:thumbnailSize:)` returns `nil` when the longer side of the size is below one pixel, such as the size of a view before its layout. It used to decode and return the full-size image (#250).
 - The `CIImage` conversions and writers for PNG, JPEG, and HEIF keep the RGB colour space of the image, such as Display P3, instead of reducing its colours to sRGB. Images without an RGB colour space or a colour profile still become sRGB. Every JPEG conversion puts transparent areas on white; some used black (#249).
 - `UIImage.withColorMasked(_:_:)` and `withNoAlphaChannel()` return an image with the scale and pixel size of the original instead of the screen's scale. A 12-megapixel photo used to take about 1 GB of memory on a 3x screen (#247).
 - A vertical `UIImage.tintGradient(colors:vertical:)` runs from the top to the bottom, like gradients in UIKit and SwiftUI. It used to run from the bottom to the top; reverse `colors` to keep that. `UIImage.tint(_:)` returns an image with the scale and pixel size of the original instead of the screen's scale (#246).
@@ -29,6 +30,7 @@
 
 ### Fixes
 
+- `AVAsset.thumbnail(url:at:)` and `thumbnailData(url:at:)` return the frame at the requested time instead of a nearby keyframe, which could be seconds away. Cancelling the task stops loading and decoding the video and throws a `CancellationError` (#250).
 - The `CIImage` helpers that export a `UIImage` with metadata save rotated and mirrored photos upright, whatever orientation the metadata contains or omits. Without one the photo was saved sideways and its rotation was lost. These helpers and the HEIF ones also export a `UIImage` backed by a `CIImage`, such as the result of a filter, instead of failing (#248).
 - `UIImage.withColorMasked(_:_:)` changes only the pixels that match. In an image without an alpha channel, such as a JPEG, the others became translucent and took on the substitute colour, which also left a fringe on antialiased edges. Translucent pixels are compared by their own colour, and rotated images and SF Symbols keep their shape. `ColorRanges(_:_:)` matches the colour it was built from, also when a component isn't a whole number out of 255, as in `UIColor.orange` (#247).
 - `UIImage.tint(_:)` and `tintGradient(colors:vertical:)` keep the orientation and proportions of rotated and mirrored images, and the shape of SF Symbols, which came out stretched. `tintGradient` covers an image without an alpha channel, such as a JPEG, fully instead of using its brightness as a mask (#246).

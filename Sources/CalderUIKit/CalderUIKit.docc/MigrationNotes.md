@@ -173,6 +173,10 @@ The `CIImage` PNG, JPEG, and HEIF conversions and writers now encode in the RGB 
 
 The `UIImage` thumbnail helpers `init(data:thumbnailSize:)`, `resize(_:_:_:)`, `resizeToFit(_:_:)`, and `scaledCopy(_:_:)` are now also available on visionOS.
 
+`UIImage(data:thumbnailSize:)` now returns `nil` for a size whose longer side is below one pixel instead of decoding the full-size image. Create the thumbnail once the view has its size.
+
+`AVAsset.thumbnail(url:at:)` and `thumbnailData(url:at:)` now decode the exact frame, which takes longer than returning the nearest keyframe when the video has few of them. They throw a `CancellationError`, not a `ThumbnailError`, when the task is cancelled.
+
 ### Barcodes
 
 `BarcodeGenerator.qr` encodes payloads as UTF-8, so non-ASCII text such as "Café" produces a QR code. Code 128 and PDF417 barcodes still require ASCII payloads and return `nil` otherwise.

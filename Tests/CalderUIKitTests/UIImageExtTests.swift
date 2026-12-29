@@ -129,6 +129,21 @@
                 #expect(try #require(thumbnail.cgImage).height == 25)
             }
 
+            @Test(arguments: [CGSize.zero, CGSize(width: 0.5, height: 0.5), CGSize(width: -5, height: -5)])
+            func `init with a thumbnail size below one pixel returns nil`(size: CGSize) throws {
+                let data = try #require(createTestImage(size: CGSize(width: 200, height: 100)).pngData())
+
+                #expect(UIImage(data: data, thumbnailSize: size) == nil)
+            }
+
+            @Test func `init with a thumbnail size of one pixel returns one pixel`() throws {
+                let data = try #require(createTestImage(size: CGSize(width: 200, height: 200)).pngData())
+
+                let thumbnail = try #require(UIImage(data: data, thumbnailSize: CGSize(width: 1, height: 0)))
+
+                #expect(thumbnail.size == CGSize(width: 1, height: 1))
+            }
+
             @Test func `init with invalid data and thumbnail size returns nil`() {
                 #expect(UIImage(data: Data([0, 1, 2, 3]), thumbnailSize: CGSize(width: 50, height: 50)) == nil)
             }

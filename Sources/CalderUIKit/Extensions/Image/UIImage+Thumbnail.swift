@@ -13,8 +13,14 @@
             /// - Parameters:
             ///   - data: The encoded image data, such as PNG or JPEG.
             ///   - newSize: The size the thumbnail must fit in; only its longer side is used.
-            /// - Returns: `nil` if `data` isn't a decodable image.
+            /// - Returns: `nil` if `data` isn't a decodable image, or if the longer side of `newSize` is below one pixel,
+            ///   such as the size of a view before its layout.
             convenience init?(data: Data, thumbnailSize newSize: CGSize) {
+                let maxPixelSize = max(newSize.width, newSize.height)
+                // ImageIO ignores a limit below one pixel and decodes the image at its full size.
+                guard maxPixelSize >= 1 else {
+                    return nil
+                }
                 let data = data as CFData
                 guard let source = CGImageSourceCreateWithData(data, nil) else {
                     return nil
@@ -23,7 +29,7 @@
                 let options: [CFString: Any] = [
                     kCGImageSourceCreateThumbnailWithTransform: true,
                     kCGImageSourceCreateThumbnailFromImageAlways: true,
-                    kCGImageSourceThumbnailMaxPixelSize: max(newSize.width, newSize.height)
+                    kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
                 ]
 
                 guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
