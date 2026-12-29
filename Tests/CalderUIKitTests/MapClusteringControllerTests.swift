@@ -13,7 +13,6 @@
                 center: CLLocationCoordinate2D(latitude: 45, longitude: -73),
                 span: MKCoordinateSpan(latitudeDelta: 1, longitudeDelta: 1)
             )
-            var superview: UIView? = UIView()
 
             func addAnnotations(_ annotations: [any MKAnnotation]) {
                 for annotation in annotations where !self.annotations.contains(where: { $0 === annotation }) {
@@ -125,21 +124,6 @@
 
             #expect(controller.clusters().count == 1)
             #expect(Set(controller.clusterables(mode: .both).map(\.id)) == ["first", "second"])
-        }
-
-        @Test func `clustering a detached map calls completion once`() async {
-            let map = TestMap()
-            map.annotations = [Annotation(id: "first")]
-            map.superview = nil
-            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
-            var calls = 0
-
-            await withCheckedContinuation { continuation in
-                controller.clusterize { calls += 1 }
-                controller.clusterize { continuation.resume() }
-            }
-
-            #expect(calls == 1)
         }
 
         @Test func `clustering with nothing to cluster calls completion once`() async {
@@ -345,6 +329,115 @@
             await zoom(map, to: 10.1, controller)
 
             #expect(controller.clusters().isEmpty)
+        }
+
+        // MARK: - Selection and off-screen changes
+
+        /// Runs a test with a map view in a window, showing about one degree, and a controller for it.
+        private func withMapView(_ body: (MKMapView, MapClusteringController) async throws -> Void) async rethrows {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+            let map = MKMapView(frame: window.bounds)
+            window.addSubview(map)
+            window.isHidden = false
+            map.setRegion(
+                MKCoordinateRegion(
+                    center: CLLocationCoordinate2D(latitude: 45, longitude: -73),
+                    span: MKCoordinateSpan(latitudeDelta: 1, longitudeDelta: 1)
+                ),
+                animated: false
+            )
+            let controller = MapClusteringController(mapView: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0.001)
+            try await body(map, controller)
+            map.removeAnnotations(map.annotations)
+            map.removeFromSuperview()
+        }
+
+        private func clusterize(
+            _ controller: MapClusteringController,
+            new: [Annotation] = [],
+            removed: [Annotation] = [],
+            clusterOnlyIfMoreThan: Int = 20
+        ) async {
+            await withCheckedContinuation { continuation in
+                controller.clusterize(newAnnotations: new, removedAnnotations: removed, clusterOnlyIfMoreThan: clusterOnlyIfMoreThan) {
+                    continuation.resume()
+                }
+            }
+        }
+
+        @Test func `submitting a displayed annotation again keeps it selected`() async throws {
+            try await withMapView { map, controller in
+                let annotations = [Annotation(id: "first"), Annotation(id: "second", latitude: 45.3)]
+                await clusterize(controller, new: annotations)
+                map.selectAnnotation(annotations[0], animated: false)
+                try #require(map.selectedAnnotations.first === annotations[0])
+
+                await clusterize(controller, new: annotations)
+
+                #expect(map.selectedAnnotations.first === annotations[0])
+                #expect(map.annotations.count == 2)
+            }
+        }
+
+        @Test func `submitting another instance with the same id replaces the displayed one`() async {
+            await withMapView { map, controller in
+                await clusterize(controller, new: [Annotation(id: "first")])
+                let replacement = Annotation(id: "first", latitude: 45.1)
+
+                await clusterize(controller, new: [replacement])
+
+                #expect(map.annotations.count == 1)
+                #expect(map.annotations.first === replacement)
+            }
+        }
+
+        @Test func `a cluster with the same members stays selected`() async throws {
+            try await withMapView { map, controller in
+                let annotations = [Annotation(id: "first"), Annotation(id: "second", latitude: 45.001)]
+                await clusterize(controller, new: annotations, clusterOnlyIfMoreThan: 1)
+                let cluster = try #require(controller.clusters().first)
+                map.selectAnnotation(cluster, animated: false)
+                try #require(map.selectedAnnotations.first === cluster)
+
+                await clusterize(controller, clusterOnlyIfMoreThan: 1)
+                await clusterize(controller, new: annotations, clusterOnlyIfMoreThan: 1)
+                await clusterize(controller, new: [Annotation(id: "far", latitude: 45.4)], clusterOnlyIfMoreThan: 1)
+
+                #expect(map.selectedAnnotations.first === cluster)
+                #expect(controller.clusters().count == 1)
+                #expect(controller.clusterables().map(\.id) == ["far"])
+            }
+        }
+
+        @Test func `a cluster is replaced when its members change`() async throws {
+            try await withMapView { _, controller in
+                let annotations = ["first", "second", "third"].map { Annotation(id: $0) }
+                await clusterize(controller, new: annotations, clusterOnlyIfMoreThan: 1)
+                #expect(controller.clusters().map(\.annotationCount) == [3])
+
+                await clusterize(controller, removed: [annotations[2]], clusterOnlyIfMoreThan: 1)
+                #expect(controller.clusters().map(\.annotationCount) == [2])
+
+                let replacement = Annotation(id: "second")
+                await clusterize(controller, new: [replacement], clusterOnlyIfMoreThan: 1)
+                let members = try #require(controller.clusters().first).annotations
+                #expect(members.count == 2)
+                #expect(members.contains { $0 === replacement })
+            }
+        }
+
+        @Test func `changes submitted while the map is off screen are displayed when it returns`() async throws {
+            try await withMapView { map, controller in
+                let removed = Annotation(id: "removed")
+                await clusterize(controller, new: [removed, Annotation(id: "retained", latitude: 45.1)])
+                let window = try #require(map.superview)
+                map.removeFromSuperview()
+
+                await clusterize(controller, new: [Annotation(id: "added", latitude: 45.2)], removed: [removed])
+                window.addSubview(map)
+
+                #expect(Set(controller.clusterables().map(\.id)) == ["retained", "added"])
+            }
         }
     }
 #endif

@@ -9,6 +9,7 @@
 - Refreshing a `PaginatedList.Selection` keeps selected items that aren't in the new first page while the list has more pages, instead of deselecting them. They count towards the selection limit, and are deselected once the last page is loaded without them. Items removed explicitly are always deselected, even when they aren't loaded, and passing another `DataSource` keeps the selection (#210).
 - `InputDecimal` parses and displays numbers in the environment's locale, as `InputNumber` with a `Double` binding does. In `en_US`, "1,234" stores 1234 instead of 1.234; in `fr_FR`, 12.5 is displayed as "12,5" instead of "12.5". The field also accepts the decimal separator of the device's keyboard and the Arabic one. A comma is no longer a decimal separator in every locale (#195).
 - `AttributedTextView` draws its border when it isn't focused, as `TextView` does. Pass `displayTextViewBorder: false` to hide it (#201).
+- `MapClusteringController.clusterize(newAnnotations:...)` leaves an annotation that is already displayed on the map, instead of removing it and adding it again. If you change such an annotation's data, update its view, or post KVO changes for its `coordinate`, `title`, and `subtitle` (#218).
 - The `longitudeDeltaDiffToleranceFactor` of `MapClusteringController` is a fraction of the visible longitude span instead of degrees. With the default of `0.015`, a zoom re-clusters when it changes the span by more than 1.5% (#217).
 
 ### Deprecations
@@ -45,6 +46,8 @@
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 - `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
 - The inputs and text views show their `invalidMessage`, and give it to VoiceOver as the hint, only while `invalid` is `true`. An invalid `TextView` or `AttributedTextView` draws its error border even when `displayTextViewBorder` is `false` (#201).
+- Map clustering keeps the selected annotation or cluster selected, and its callout open, when it hasn't changed (#218).
+- `MapClusteringController` applies the changes submitted while the map has no superview, for example under a pushed screen. They used to be lost (#218).
 - `MapClusteringController.mapViewRegionDidChange(completion:)` clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, instead of always 20, so clusters of fewer annotations no longer break up at the first zoom (#217).
 - Map clusters break up as soon as the visible span crosses `minLongitudeDeltaToCluster`. At street level, they used to stay on screen (#217).
 - `boundingRect()` returns the narrower rectangle for overlays on both sides of the 180th meridian. It used to span the whole world, so `MKMapView.center(on:)` and `center(on:edges:)` showed longitude 0 instead of the overlays (#216).

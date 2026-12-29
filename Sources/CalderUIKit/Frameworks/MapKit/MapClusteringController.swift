@@ -254,6 +254,9 @@
 
             /// Performs the clustering logic on the map.
             /// Requests execute in submission order on the main actor, including their state updates.
+            ///
+            /// Annotations that are already displayed, and clusters whose members and coordinate haven't changed, stay
+            /// on the map untouched, so they stay selected. The map can be off screen.
             /// - Parameters:
             ///   - newAnnotations: An array of new `MapClusterable` annotations to add to the map. Defaults to an empty array.
             ///   - removedAnnotations: An array of `MapClusterable` annotations to remove from the map, matched by `id`. Defaults to an empty array.
@@ -261,7 +264,7 @@
             ///     It also applies when ``mapViewRegionDidChange(completion:)`` re-clusters after this call.
             ///   - completion: An optional closure called exactly once, on the main actor, after the clustering process
             ///     completes. It is also called when the request has nothing to do, such as when the map has been
-            ///     released or removed from its superview, or when there are no annotations to cluster.
+            ///     released, or when there are no annotations to cluster.
             public func clusterize(
                 newAnnotations: [any MapClusterable] = [any MapClusterable](),
                 removedAnnotations: [any MapClusterable] = [any MapClusterable](),
@@ -275,8 +278,7 @@
                         completion?()
                     }
 
-                    // Generic Validation, check if the map is still displayed
-                    guard let self, let map = self.map, map.superview != nil else {
+                    guard let self, let map = self.map else {
                         return
                     }
 
@@ -284,10 +286,8 @@
                     // Step 1 - Extract the current MapView state (Thread-bound to the main-thread)
                     // --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
                     var allClusterables = self.clusterables(mode: .both).hashMap { ($0.id, $0) }
-                    var allRemoved = [any MKAnnotation]()
-                    for cluster in self.clusters() {
-                        allRemoved.append(cluster)
-                    }
+                    let previousClusters = self.clusters()
+                    var allRemoved: [any MKAnnotation] = previousClusters
 
                     guard !allClusterables.isEmpty || !newAnnotations.isEmpty || !removedAnnotations.isEmpty else {
                         return
@@ -296,7 +296,6 @@
                     let longitudeDelta = map.region.span.longitudeDelta
                     let minDelta = self.minLongitudeDeltaToCluster
                     let radius = longitudeDelta * self.clusterSize
-                    let center = map.region.center
 
                     for removedAnnotation in removedAnnotations {
                         // The map removes annotations by identity, so remove the displayed instance with this ID too.
@@ -319,16 +318,19 @@
                             clusterables: &allClusterables,
                             removed: &allRemoved,
                             newClusters: &newClusters,
-                            center: center,
+                            previousClusters: previousClusters,
                             longitudeDelta: longitudeDelta,
                             minDelta: minDelta,
                             radius: radius
                         )
                     }
 
-                    map.removeAnnotations(allRemoved)
-                    map.addAnnotations(Array(allClusterables.values))
-                    map.addAnnotations(Array(newClusters))
+                    // Removing an annotation deselects it, even when it's added again, so only apply the differences.
+                    let annotations: [any MKAnnotation] = Array(allClusterables.values) + newClusters
+                    let kept = Set(annotations.map { ObjectIdentifier($0) })
+                    let displayed = Set(map.annotations.map { ObjectIdentifier($0) })
+                    map.removeAnnotations(allRemoved.filter { !kept.contains(ObjectIdentifier($0)) })
+                    map.addAnnotations(annotations.filter { !displayed.contains(ObjectIdentifier($0)) })
                     self.lastLongitudeDeltaUsedForClustering = longitudeDelta
                 }
             }
@@ -347,8 +349,8 @@
             /// - Parameters:
             ///   - clusterables: An in-out dictionary of `MapClusterable` annotations, which will be modified as annotations are moved into clusters.
             ///   - removed: An in-out array of `MKAnnotation` objects that will be removed from the map (includes original clustered annotations).
-            ///   - newClusters: An in-out array where newly formed `MapCluster` objects will be appended.
-            ///   - center: The center coordinate of the map region (currently unused in logic but kept for context).
+            ///   - newClusters: An in-out array where the resulting `MapCluster` objects will be appended.
+            ///   - previousClusters: The clusters on the map, reused when their members and coordinate haven't changed.
             ///   - longitudeDelta: The current longitude delta of the map region.
             ///   - minDelta: The minimum longitude delta at which clustering should occur.
             ///   - radius: The clustering radius in degrees.
@@ -356,7 +358,7 @@
                 clusterables: inout [String: any MapClusterable],
                 removed: inout [any MKAnnotation],
                 newClusters: inout [any MapCluster],
-                center _: CLLocationCoordinate2D,
+                previousClusters: [any MapCluster],
                 longitudeDelta: CLLocationDegrees,
                 minDelta: CLLocationDegrees,
                 radius: CLLocationDegrees
@@ -390,16 +392,27 @@
                 // Step 4: Filter out all candidate clusters with 1 annotation or less.
                 // Remove
 
-                candidateClusters.filter {
-                    $0.annotationCount > 1
-                }.forEach { candidateCluster in
+                let previousByMembers = Dictionary(previousClusters.map { (Self.members(of: $0), $0) }) { first, _ in first }
+                for candidateCluster in candidateClusters where candidateCluster.annotationCount > 1 {
                     for ann in candidateCluster.annotations {
                         clusterables.removeValue(forKey: ann.id)
                         removed.append(ann)
                     }
                     candidateCluster.update()
+
+                    if let previous = previousByMembers[Self.members(of: candidateCluster)] {
+                        previous.update()
+                        if previous.latitude == candidateCluster.latitude, previous.longitude == candidateCluster.longitude {
+                            newClusters.append(previous)
+                            continue
+                        }
+                    }
                     newClusters.append(candidateCluster)
                 }
+            }
+
+            private static func members(of cluster: any MapCluster) -> Set<ObjectIdentifier> {
+                Set(cluster.annotations.map { ObjectIdentifier($0) })
             }
         }
     #endif
