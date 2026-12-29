@@ -36,6 +36,7 @@
 - The number inputs accept edits they used to revert: shortening a number longer than `maxIntegerDigits`, and deleting a negative number in Hebrew, Arabic, and Persian. A number pasted with a line break around it is stored instead of setting the value to `nil`, and pasted text with several numbers is rejected (#196).
 - `InputNumber` and `InputDecimal` show the stored value when the binding stores another one, for example to clamp it, and reformat their text when they lose focus. Rejecting a character no longer moves the caret to the end of the number (#197).
 - `InputPassword` changes the password's visibility only from its eye button: in a `Form` or `List`, tapping anywhere else on the row used to reveal it. The field keeps the focus when the visibility changes, and the button has no border on macOS (#198).
+- Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 
 ### Packaging, tooling, and documentation
 

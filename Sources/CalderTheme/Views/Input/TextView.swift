@@ -138,6 +138,8 @@
                                     .font(.body)
                                     .foregroundStyle(theme.textFieldPlaceholder)
                                     .offset(x: .xxs, y: .xs)
+                                    // Touches start editing in the editor below.
+                                    .allowsHitTesting(false)
                                     // VoiceOver reads the placeholder as the editor's label.
                                     .accessibilityHidden(true)
                             }
