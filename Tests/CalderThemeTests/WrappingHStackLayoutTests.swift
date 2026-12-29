@@ -306,6 +306,16 @@
             #expect(frames[1]?.origin == CGPoint(x: 0, y: 35))
         }
 
+        @Test func `a spacer with a fixed width keeps it`() {
+            let frames = frames(width: 200) { recorder in
+                box(0, recorder)
+                Spacer().frame(width: 20)
+                box(1, recorder)
+            }
+
+            #expect(frames[1]?.origin == CGPoint(x: 60, y: 0))
+        }
+
         @Test func `a spacer without room doesn't take a row of its own`() {
             let frames = frames(width: 40) { recorder in
                 box(0, recorder)
