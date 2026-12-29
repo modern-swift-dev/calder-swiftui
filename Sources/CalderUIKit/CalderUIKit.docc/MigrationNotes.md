@@ -133,6 +133,8 @@ Pass `limit: 0` for no limit. The call throws `ImagePickerError.alreadyPresentin
 
 `UIView.setViewGradient(startLocation:startPoint:startColor:endLocation:endPoint:endColor:type:)` resolves dynamic colors with the view's traits, and again when its appearance changes, so you no longer need to call it again after a switch to dark mode. To keep a gradient in one appearance, pass colors from `resolvedColor(with:)`.
 
+`UIFont.scaledSystemFont(ofSize:weight:traits:compatibleWith:)` and `UIFont.scaledFont(base:traits:compatibleWith:)` now add `traits` to those of the font. They used to replace them, so semibold and heavier fonts lost their weight. Text that asked for both a weight and a trait becomes heavier and can take more room; ask for `.regular` to keep the previous look.
+
 ### Geometry and drawing
 
 The `CGRect` corner, mid-edge, and `center` helpers now account for the rectangle's origin. `topLeft` returns `(minX, minY)` instead of `.zero`, `topRight` and `bottomLeft` use `minY` and `minX`, and `center` returns `(midX, midY)` instead of `(minX, midY)`.

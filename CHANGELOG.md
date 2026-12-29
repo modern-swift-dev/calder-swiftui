@@ -68,6 +68,7 @@
 - `UIView.takeScreenshot()` shows the visible part of a scrolled view. The image used to be shifted by the scroll position, and blank once a view was scrolled by its own height (#265).
 - The gradient of `UIView.setViewGradient` follows the view's appearance, including an overridden style and a later switch to dark mode. It used to keep the colours of the appearance that was current at the call (#266).
 - Two nested cell classes with the same short name, such as `ProfileRow.Cell` and `SettingsRow.Cell`, work in one table. The second registration replaced the first, and dequeuing the first class crashed (#267).
+- `UIFont.scaledSystemFont` and `UIFont.scaledFont` add traits to the font instead of replacing the ones it has, so a bold font with `.traitItalic` is bold and italic. It used to become regular italic. System fonts keep every weight; the documentation describes the exceptions for monospaced and named fonts (#268).
 
 ### Packaging, tooling, and documentation
 
