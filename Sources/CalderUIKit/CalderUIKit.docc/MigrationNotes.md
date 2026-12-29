@@ -129,6 +129,8 @@ Pass `limit: 0` for no limit. The call throws `ImagePickerError.alreadyPresentin
 
 `UIView.takeScreenshot()` now has the size of the view's `bounds` instead of its `frame`, which differ only for a view with a `transform`. A view scaled by 2 gives an image with its original size and whole content, instead of one twice as large with the content in a corner. The image of a scrolled view shows what is on screen, so remove code that resets the scroll position first.
 
+`UIView.setViewGradient(startLocation:startPoint:startColor:endLocation:endPoint:endColor:type:)` resolves dynamic colors with the view's traits, and again when its appearance changes, so you no longer need to call it again after a switch to dark mode. To keep a gradient in one appearance, pass colors from `resolvedColor(with:)`.
+
 ### Geometry and drawing
 
 The `CGRect` corner, mid-edge, and `center` helpers now account for the rectangle's origin. `topLeft` returns `(minX, minY)` instead of `.zero`, `topRight` and `bottomLeft` use `minY` and `minX`, and `center` returns `(midX, midY)` instead of `(minX, midY)`.

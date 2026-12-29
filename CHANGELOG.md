@@ -65,6 +65,7 @@
 - `UIView.isLayoutRtL` reports the direction UIKit lays out the view in. In a right-to-left app it was `true` for every view, including media controls and views forced to left-to-right (#263).
 - `DelegatingSplitViewController` asks the visible child for the home indicator and screen-edge preferences after the display mode changes. They used to come from the child that was visible before. A collapsed split view with plain view controllers as columns asks the one on screen instead of the primary, and one with three columns asks the supplementary column when that is shown over the secondary (#264).
 - `UIView.takeScreenshot()` shows the visible part of a scrolled view. The image used to be shifted by the scroll position, and blank once a view was scrolled by its own height (#265).
+- The gradient of `UIView.setViewGradient` follows the view's appearance, including an overridden style and a later switch to dark mode. It used to keep the colours of the appearance that was current at the call (#266).
 
 ### Packaging, tooling, and documentation
 

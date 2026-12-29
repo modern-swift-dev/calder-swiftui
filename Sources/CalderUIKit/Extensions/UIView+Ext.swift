@@ -47,7 +47,8 @@
             ///
             /// The gradient is drawn by a single non-interactive subview inserted at index 0, whose
             /// `CAGradientLayer` resizes with the view's bounds. Calling this method again moves that subview back to
-            /// index 0 and reconfigures it instead of adding another one. The view's clipping is left unchanged; the gradient adopts
+            /// index 0 and reconfigures it instead of adding another one. Dynamic colors follow the view's appearance, such as
+            /// a switch to dark mode. The view's clipping is left unchanged; the gradient adopts
             /// the view's current corner radius, corner curve, and masked corners and clips only itself.
             /// - Parameters:
             ///   - startLocation: The normalized start location of the gradient (0.0 to 1.0). Defaults to 0.0.
@@ -80,11 +81,11 @@
                 gradientLayer.startPoint = startPoint
                 gradientLayer.endPoint = endPoint
                 gradientLayer.locations = [startLocation.asNumber, endLocation.asNumber]
-                gradientLayer.colors = [startColor.cgColor, endColor.cgColor]
                 gradientLayer.cornerRadius = layer.cornerRadius
                 gradientLayer.cornerCurve = layer.cornerCurve
                 gradientLayer.maskedCorners = layer.maskedCorners
                 gradientLayer.masksToBounds = true
+                gradientView.setColors([startColor, endColor], compatibleWith: traitCollection)
             }
         }
 

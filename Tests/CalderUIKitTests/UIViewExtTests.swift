@@ -113,6 +113,65 @@
                 #expect(view.clipsToBounds == false)
             }
 
+            /// White in light mode and black in dark mode.
+            private static let adaptive = UIColor { $0.userInterfaceStyle == .dark ? .black : .white }
+
+            /// The gradient's colors as white components, where 1 is white and 0 is black.
+            private func gradientWhites(of view: UIView) -> [CGFloat] {
+                let colors = (view.layer.sublayers?.first as? CAGradientLayer)?.colors as? [CGColor] ?? []
+                return colors.map { color in
+                    var white: CGFloat = -1
+                    UIColor(cgColor: color).getWhite(&white, alpha: nil)
+                    return white
+                }
+            }
+
+            @Test func `set view gradient uses the view's overridden appearance`() {
+                let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+                window.overrideUserInterfaceStyle = .light
+                window.isHidden = false
+                defer { window.isHidden = true }
+                let view = UIView(frame: window.bounds)
+                view.overrideUserInterfaceStyle = .dark
+                window.addSubview(view)
+                window.layoutIfNeeded()
+
+                view.setViewGradient(startColor: Self.adaptive, endColor: .white)
+                #expect(gradientWhites(of: view) == [0, 1])
+
+                // An override set right before the call reaches the gradient with the next update.
+                let other = UIView(frame: window.bounds)
+                window.addSubview(other)
+                window.layoutIfNeeded()
+                other.overrideUserInterfaceStyle = .dark
+                other.setViewGradient(startColor: Self.adaptive, endColor: .white)
+                window.layoutIfNeeded()
+                #expect(gradientWhites(of: other) == [0, 1])
+            }
+
+            @Test func `set view gradient follows a later switch of the appearance`() {
+                let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+                window.overrideUserInterfaceStyle = .light
+                let view = UIView(frame: window.bounds)
+                window.addSubview(view)
+                window.isHidden = false
+                defer { window.isHidden = true }
+                window.layoutIfNeeded()
+                view.setViewGradient(startColor: Self.adaptive, endColor: .black)
+                #expect(gradientWhites(of: view) == [1, 0])
+
+                window.overrideUserInterfaceStyle = .dark
+                window.updateTraitsIfNeeded()
+                #expect(gradientWhites(of: view) == [0, 0])
+
+                // Calling it again replaces the colors that follow the appearance.
+                view.setViewGradient(startColor: .white, endColor: Self.adaptive)
+                #expect(gradientWhites(of: view) == [1, 0])
+                window.overrideUserInterfaceStyle = .light
+                window.updateTraitsIfNeeded()
+                #expect(gradientWhites(of: view) == [1, 1])
+            }
+
             // MARK: - firstResponder Tests
 
             @Test func `first responder no first responder returns nil`() {
