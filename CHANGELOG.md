@@ -61,6 +61,7 @@
 - `UIContentSizeCategory.adjust(webView:)` also enlarges the text on iPad, where web pages load in desktop content mode and ignored it. In that mode it zooms the whole page, images included (#213).
 - `WKWebView.clearCaches()`, static and instance, removes the responses in the shared URL cache. They used to stay in the cache and could still be served after a sign-out (#212).
 - Child view controller transitions and fades can overlap: the child requested last stays, and is visible. Reversing a `transition` before it finished left an empty container, `fadeIn` during a `fadeOut` removed the child again, and a child moved to another parent was pulled out of it. `transition` also calls its completion when both children are the same, and a removed child gets its opacity back, so `addChildViewController` shows it again (#262).
+- `UIView.isLayoutRtL` reports the direction UIKit lays out the view in. In a right-to-left app it was `true` for every view, including media controls and views forced to left-to-right (#263).
 
 ### Packaging, tooling, and documentation
 

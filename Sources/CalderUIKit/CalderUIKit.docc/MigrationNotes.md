@@ -123,6 +123,8 @@ Pass `limit: 0` for no limit. The call throws `ImagePickerError.alreadyPresentin
 
 `UIScrollView.setupKeyboardAutoAdjustment(keepCentered:)` now applies the content insets synchronously when the keyboard notification arrives. It previously hopped to the main run loop's default mode, so the insets waited while the scroll view tracked a touch, such as during interactive keyboard dismissal. The returned `AnyCancellable` is active as soon as the method returns.
 
+`UIView.isLayoutRtL` is now the view's effective layout direction. In a right-to-left app it used to be `true` for every view; it's now `false` for views with the `.playback`, `.spatial`, or `.forceLeftToRight` semantic attribute, and for views whose traits override the direction. To read the direction of the app, use `UIApplication.shared.userInterfaceLayoutDirection`.
+
 ### Geometry and drawing
 
 The `CGRect` corner, mid-edge, and `center` helpers now account for the rectangle's origin. `topLeft` returns `(minX, minY)` instead of `.zero`, `topRight` and `bottomLeft` use `minY` and `minX`, and `center` returns `(midX, midY)` instead of `(minX, midY)`.

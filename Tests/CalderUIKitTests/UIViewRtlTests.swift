@@ -9,40 +9,52 @@
 
             // MARK: - isLayoutRtL Tests
 
-            @Test func `is layout rt L default is ltr`() {
-                let view = UIView()
-                // Most systems default to LTR
-                // The actual value depends on the system locale, but we can verify the property exists
-                let isRtl = view.isLayoutRtL
-                #expect(isRtl == true || isRtl == false)
+            @Test(arguments: [
+                (UISemanticContentAttribute.unspecified, true),
+                (.playback, false),
+                (.spatial, false),
+                (.forceLeftToRight, false),
+                (.forceRightToLeft, true)
+            ])
+            func `is layout RtL in a right to left hierarchy`(attribute: UISemanticContentAttribute, expected: Bool) {
+                let view = makeView(attribute: attribute, inheriting: .rightToLeft)
+
+                #expect(view.isLayoutRtL == expected)
+                #expect((view.effectiveUserInterfaceLayoutDirection == .rightToLeft) == expected)
             }
 
-            @Test func `is layout rt L respects semantic content attribute`() {
-                let view = UIView()
-                view.semanticContentAttribute = .forceLeftToRight
-                #expect(view.isLayoutRtL == false)
+            @Test(arguments: [
+                (UISemanticContentAttribute.unspecified, false),
+                (.playback, false),
+                (.spatial, false),
+                (.forceLeftToRight, false),
+                (.forceRightToLeft, true)
+            ])
+            func `is layout RtL in a left to right hierarchy`(attribute: UISemanticContentAttribute, expected: Bool) {
+                let view = makeView(attribute: attribute, inheriting: .leftToRight)
+
+                #expect(view.isLayoutRtL == expected)
+                #expect((view.effectiveUserInterfaceLayoutDirection == .rightToLeft) == expected)
             }
 
-            @Test func `is layout rt L force right to left`() {
-                let view = UIView()
-                view.semanticContentAttribute = .forceRightToLeft
-                #expect(view.isLayoutRtL == true)
+            @Test func `is layout RtL follows a direction overridden on the view`() {
+                let view = makeView(attribute: .unspecified, inheriting: .rightToLeft)
+
+                view.traitOverrides.layoutDirection = .leftToRight
+                view.updateTraitsIfNeeded()
+
+                #expect(!view.isLayoutRtL)
             }
 
-            @Test func `is layout rt L playback`() {
+            /// Returns a view with `attribute` whose superview has the layout direction `direction`.
+            private func makeView(attribute: UISemanticContentAttribute, inheriting direction: UITraitEnvironmentLayoutDirection) -> UIView {
+                let superview = UIView()
+                superview.traitOverrides.layoutDirection = direction
                 let view = UIView()
-                view.semanticContentAttribute = .playback
-                // Playback follows the user interface direction
-                let isRtl = view.isLayoutRtL
-                #expect(isRtl == true || isRtl == false)
-            }
-
-            @Test func `is layout rt L spatial`() {
-                let view = UIView()
-                view.semanticContentAttribute = .spatial
-                // Spatial follows the user interface direction
-                let isRtl = view.isLayoutRtL
-                #expect(isRtl == true || isRtl == false)
+                view.semanticContentAttribute = attribute
+                superview.addSubview(view)
+                superview.updateTraitsIfNeeded()
+                return view
             }
         }
     #endif

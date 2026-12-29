@@ -4,9 +4,13 @@
 
         public extension UIView {
 
-            /// A boolean indicating if the current view's layout direction is Right-to-Left (RTL).
+            /// Whether UIKit lays out the view's own content from right to left.
+            ///
+            /// This is the view's `effectiveUserInterfaceLayoutDirection`, so it takes the view's
+            /// `semanticContentAttribute` and its traits into account. For example, it's `false` for a view with the
+            /// `.playback` attribute in a right-to-left app.
             var isLayoutRtL: Bool {
-                UIView.userInterfaceLayoutDirection(for: semanticContentAttribute) == .rightToLeft || traitCollection.layoutDirection == .rightToLeft
+                effectiveUserInterfaceLayoutDirection == .rightToLeft
             }
         }
     #endif
