@@ -112,6 +112,10 @@ tertiary and link variants, which have neither an outline nor a fill. If you add
 it. A toggle created with `Toggle(sources:isOn:)` whose values are mixed shows a minus sign in
 ``CheckboxToggleButtonStyle`` and ``RadioButtonToggleButtonStyle``, and a dashed outline in ``ThemedToggleButtonStyle``.
 
+``ThemedButtonStyle`` and ``BarButtonStyle`` draw a button with the `.destructive` role in the theme's
+``ThemeDefinition/error`` color. They used to ignore the role. A themed variant with a `custom` style and the pill
+variant keep their colors. If you want a button to keep its normal colors, leave out the role or pass a `custom` style.
+
 ### Forms and inputs
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).

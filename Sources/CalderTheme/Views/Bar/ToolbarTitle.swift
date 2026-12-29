@@ -4,7 +4,7 @@
         import Foundation
         import SwiftUI
 
-        /// A custom `ToolbarContent` that displays a styled title in the navigation bar.
+        /// A custom `ToolbarContent` that displays a styled title in the navigation bar. VoiceOver announces it as a heading.
         public struct ToolbarTitle: ToolbarContent {
 
             @Environment(\.theme) var theme
@@ -55,6 +55,7 @@
                     titleText.text
                         .foregroundStyle(theme.text1)
                         .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 .disableSharedBackground()
             }

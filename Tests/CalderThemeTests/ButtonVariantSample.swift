@@ -16,8 +16,14 @@
         case barSecondary
         case barDestructive
 
-        @MainActor @ViewBuilder var button: some View {
-            let button = Button("Label") {}
+        static let bar: [ButtonVariantSample] = [.barTitle, .barRegular, .barPrimary, .barSecondary, .barDestructive]
+
+        @MainActor var button: some View {
+            button(action: {}, label: { Text(verbatim: "Label") })
+        }
+
+        @MainActor @ViewBuilder func button(role: ButtonRole? = nil, action: @escaping @MainActor () -> Void, label: () -> some View) -> some View {
+            let button = Button(role: role, action: action, label: label)
             switch self {
                 case .themedPrimary:
                     button.applyThemedStyle(variant: .primary())

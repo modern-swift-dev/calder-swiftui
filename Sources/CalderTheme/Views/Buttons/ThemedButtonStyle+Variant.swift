@@ -44,6 +44,24 @@
             ///   - custom: An optional custom `ShapeStyle` to use for the background. If `nil`, the default round button color/gradient is used.
             case round(destructive: Bool = false, custom: any ShapeStyle? = nil)
 
+            /// This variant with its destructive colors. A custom style takes precedence over them.
+            var destructive: Variant {
+                switch self {
+                    case let .primary(_, custom):
+                        .primary(destructive: true, custom: custom)
+                    case let .secondary(_, custom):
+                        .secondary(destructive: true, custom: custom)
+                    case let .tertiary(_, custom):
+                        .tertiary(destructive: true, custom: custom)
+                    case let .link(_, custom):
+                        .link(destructive: true, custom: custom)
+                    case let .round(_, custom):
+                        .round(destructive: true, custom: custom)
+                    case .pill:
+                        self
+                }
+            }
+
             /// The padding to apply to the button's content.
             @MainActor public var padding: EdgeInsets {
                 switch self {

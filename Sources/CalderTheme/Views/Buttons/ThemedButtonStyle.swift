@@ -6,6 +6,9 @@
 
     /// A custom `ButtonStyle` that applies a consistent theme to buttons based on various text styles and visual variants.
     ///
+    /// A button with the `.destructive` role looks like one whose variant is `destructive`, unless the variant has a
+    /// `custom` style or is a pill.
+    ///
     /// On tvOS, the focused button has a ring around its shape. On visionOS, a button highlights when
     /// a person looks at it.
     public struct ThemedButtonStyle: ButtonStyle {
@@ -29,10 +32,11 @@
         }
 
         /// Creates the visual representation of the button.
-        /// - Parameter configuration: The `ButtonStyle.Configuration` containing the button's label.
+        /// - Parameter configuration: The `ButtonStyle.Configuration` containing the button's label, role, and pressed state.
         /// - Returns: A `View` representing the button's appearance.
         public func makeBody(configuration: Configuration) -> some View {
-            configuration.label
+            let variant = configuration.role == .destructive ? variant.destructive : variant
+            return configuration.label
                 .padding(variant.padding)
                 .font(style.getFont(for: theme))
                 .foregroundStyle(

@@ -19,6 +19,8 @@
     ///
     /// ## Features
     /// - Theme-aware coloring for all variants
+    /// - Error color for buttons with the `.destructive` role: `.primary` looks like `.destructive`, and the other
+    ///   variants use it for their text and outline
     /// - Automatic opacity adjustment for pressed and disabled states
     /// - Variant-specific padding and typography
     /// - Background styles ranging from transparent to filled capsules
@@ -71,22 +73,22 @@
             }
 
             /// Returns the foreground (text) color for the button variant based on the current theme.
-            func foregroundColor(theme: Theme) -> Color {
+            func foregroundColor(theme: Theme, isDestructive: Bool) -> Color {
                 switch self {
                     case .regular,
                          .title:
-                        theme.text1
+                        isDestructive ? theme.legibleTextColor(theme.error) : theme.text1
                     case .primary:
                         theme.textOverPrimary
                     case .secondary:
-                        theme.primary
+                        isDestructive ? theme.error : theme.primary
                     case .destructive:
                         theme.textOverError
                 }
             }
 
             /// Returns the background view for the button variant based on the current theme.
-            @ViewBuilder func backgroundColor(theme: Theme) -> some View {
+            @ViewBuilder func backgroundColor(theme: Theme, isDestructive: Bool) -> some View {
                 switch self {
                     case .regular,
                          .title:
@@ -97,7 +99,7 @@
                     case .secondary:
                         Capsule()
                             .fill(theme.textOverPrimary)
-                            .stroke(theme.primary, lineWidth: 1)
+                            .stroke(isDestructive ? theme.error : theme.primary, lineWidth: 1)
                     case .destructive:
                         Capsule()
                             .fill(theme.error)
@@ -131,11 +133,16 @@
         /// Styles the label with the variant's padding, font, color, and background, at half opacity while pressed
         /// or disabled.
         ///
-        /// - Parameter configuration: The button's label and pressed state.
+        /// - Parameter configuration: The button's label, role, and pressed state.
         /// - Returns: The styled label.
         public func makeBody(configuration: Configuration) -> some View {
-            configuration.label
-                .modifier(BarButtonLabelModifier(variant: variant, isPressed: configuration.isPressed))
+            let isDestructive = configuration.role == .destructive
+            return configuration.label
+                .modifier(BarButtonLabelModifier(
+                    variant: isDestructive && variant == .primary ? .destructive : variant,
+                    isDestructive: isDestructive,
+                    isPressed: configuration.isPressed
+                ))
                 .modifier(ButtonHighlightModifier(shape: .capsule))
         }
     }
@@ -146,14 +153,17 @@
         @Environment(\.isEnabled) private var enabled
 
         let variant: BarButtonStyle.Variant
+        /// Whether the button has the destructive role. The filled variants have their own colors instead.
+        var isDestructive = false
         var isPressed = false
 
         func body(content: Content) -> some View {
             content
                 .padding(variant.padding)
                 .font(variant.font)
-                .foregroundStyle(variant.foregroundColor(theme: theme))
-                .background(variant.backgroundColor(theme: theme))
+                .foregroundStyle(variant.foregroundColor(theme: theme, isDestructive: isDestructive))
+                .background(variant.backgroundColor(theme: theme, isDestructive: isDestructive))
+                .contentShape(.rect)
                 .opacity(isPressed || !enabled ? 0.5 : 1)
         }
     }

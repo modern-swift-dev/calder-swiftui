@@ -25,6 +25,7 @@
 - On tvOS, a focused button with `ThemedButtonStyle` or `BarButtonStyle` has a ring around it, and on visionOS these buttons have the system's hover effect in their own shape. They used to give no sign of which button a person is on. `SegmentedControl` and `FormButton` use these styles, so they change too. If your app draws its own focus effect around these buttons, remove it (#257).
 - In dark mode, the text and outline of the secondary, tertiary, and link variants of `ThemedButtonStyle`, including destructive ones, are lighter than `primary` and `error`, with a contrast ratio of at least 4.5 on the default backgrounds, and 7 with Increase Contrast. It was as low as 2.4, and Increase Contrast had no effect. Colours of your own theme are lightened only when they are hard to read on its `background3`, and a `custom` style is used as it is. `FormButton` changes too; filled buttons don't (#258).
 - An off toggle with `ThemedToggleButtonStyle` has a thin outline in the theme's `text3` colour, except in the tertiary and link variants. In light mode the outlined and filled variants used to look like plain text, white on white (#259).
+- A button with `role: .destructive` is drawn in the error colour by `ThemedButtonStyle` and `BarButtonStyle`, which ignored the role. The themed variants look like their `destructive: true` version, unless they have a `custom` style; pills keep their colours. The `.primary` bar variant looks like `.destructive`, and the text and outline of the other bar variants change (#261).
 
 ### Source-breaking changes
 
@@ -106,6 +107,8 @@
 - `UserNotificationService.hasRequestedAuthorization` is `true` as soon as the user has answered the prompt, whatever the answer. After a refusal it used to stay `false` until the app became active again (#276).
 - A mixed toggle, such as "Select all" with some items selected, looks different from an off one: the checkbox and radio styles show a minus sign, and `ThemedToggleButtonStyle` draws a dashed outline. It was drawn as off, while VoiceOver announced it as mixed (#259).
 - `EnvironmentValues.darkTheme` and `lightTheme` return every colour for their own appearance. The default backgrounds, borders, and text colours followed the view's colour scheme instead, so a dark card on a light screen had a white background and black text. Adaptive colours of your own theme are fixed in the same way; fixed colours are unchanged (#260).
+- Clicking or tapping anywhere within the padding of a bar button activates it. In the `.regular` variant, the default of `ToolbarButton`, and in `.title`, only the text or symbol reacted (#261).
+- `ToolbarTitle` is a heading for VoiceOver, so the headings rotor finds it (#261).
 
 ### Packaging, tooling, and documentation
 
