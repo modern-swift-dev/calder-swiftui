@@ -272,25 +272,14 @@
             return ChartColumnsView(
                 categories: categories,
                 values: dataPoints.map { $0.value.formatted(.number.locale(locale)) },
-                axisLabels: [widestMark],
+                axisLabels: [ChartAxis.widestLabel(of: markValues(), locale: locale)],
                 axisTitleCount: ChartDescriptor.string(yAxisTitleText, locale: locale).isEmpty ? 0 : 1,
                 markCount: markValues().count,
-                showsLegend: showsLegend(for: categories)
+                showsLegend: categories.showLegend(at: dynamicTypeSize)
             ) { labels in
                 chart(labels, categories: categories)
             }
             .padding(.spacingLarge)
-        }
-
-        /// Whether the legend is shown: it would take most of the height at accessibility text sizes, and
-        /// can't tell bars apart when its colours repeat. The names are on the category axis in any case.
-        private func showsLegend(for categories: ChartCategoryNames) -> Bool {
-            !dynamicTypeSize.isAccessibilitySize && categories.haveDistinctColors
-        }
-
-        /// The widest of the numbers shown beside the value axis.
-        private var widestMark: String {
-            markValues().map { $0.formatted(.number.locale(locale)) }.max { $0.count < $1.count } ?? ""
         }
 
         /// The chart with the given column labels.
@@ -348,7 +337,7 @@
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }
             .chartYScale(domain: yDomain)
-            .chartLegend(showsLegend(for: categories) ? .visible : .hidden)
+            .chartLegend(categories.showLegend(at: dynamicTypeSize) ? .visible : .hidden)
             .chartLegend(position: .bottom, alignment: .center, spacing: .spacingSmall)
         }
 

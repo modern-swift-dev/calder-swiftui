@@ -1,5 +1,6 @@
 #if canImport(SwiftUI)
     import Foundation
+    import SwiftUI
 
     /// The category names of a chart, as its axis shows them.
     struct ChartCategoryNames {
@@ -20,9 +21,11 @@
             self.shortened = Set(shortened.values).count == all.count ? shortened : [:]
         }
 
-        /// Whether each category has its own colour in a legend: Swift Charts repeats its colours after seven.
-        var haveDistinctColors: Bool {
-            all.count <= 7
+        /// Whether the chart shows a legend: it would take most of the height at accessibility text sizes, and can't
+        /// tell bars apart when Swift Charts repeats its colours, after seven. The names are on the category axis in
+        /// any case.
+        func showLegend(at textSize: DynamicTypeSize) -> Bool {
+            !textSize.isAccessibilitySize && all.count <= 7
         }
 
         /// Whether it is reasonable to show one word per line: some names have several words, and none has more than three.

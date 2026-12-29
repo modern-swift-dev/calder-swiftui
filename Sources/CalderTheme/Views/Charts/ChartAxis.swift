@@ -68,6 +68,11 @@
             return (domain.lowerBound / step ... domain.upperBound / step).map { $0 * step }
         }
 
+        /// The widest of the numbers shown beside an axis.
+        static func widestLabel(of marks: [Int], locale: Locale) -> String {
+            marks.map { $0.formatted(.number.locale(locale)) }.max { $0.count < $1.count } ?? ""
+        }
+
         /// Rounds a positive step down to 1, 2, or 5 times a power of ten.
         private static func roundedDown(_ step: Int) -> Int {
             var magnitude = 1

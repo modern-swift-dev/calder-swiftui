@@ -298,7 +298,15 @@
                 guard !page.results.isEmpty else {
                     return
                 }
-                items = Self.upserting(page.results, into: items)
+                append(page.results)
+            }
+
+            /// Adds the items of a page, which can be empty, and updates everything that depends on them.
+            private func append(_ results: [DataType]) {
+                // An assignment counts as a change of the items, even without new ones.
+                if !results.isEmpty {
+                    items = Self.upserting(results, into: items)
+                }
                 updateRemovedIDs()
                 calculateViewState()
             }
@@ -604,11 +612,7 @@
                     if newPage.reportsTotal, let total = newPage.count {
                         count = total
                     }
-                    if !newPage.results.isEmpty {
-                        items = Self.upserting(newPage.results, into: items)
-                    }
-                    updateRemovedIDs()
-                    calculateViewState()
+                    append(newPage.results)
                 } catch {
                     guard requestId == currentRequestId, !Task.isCancelled else {
                         return
