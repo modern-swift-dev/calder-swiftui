@@ -110,6 +110,7 @@
 - `EnvironmentValues.darkTheme` and `lightTheme` return every colour for their own appearance. The default backgrounds, borders, and text colours followed the view's colour scheme instead, so a dark card on a light screen had a white background and black text. Adaptive colours of your own theme are fixed in the same way; fixed colours are unchanged (#260).
 - Clicking or tapping anywhere within the padding of a bar button activates it. In the `.regular` variant, the default of `ToolbarButton`, and in `.title`, only the text or symbol reacted (#261).
 - `ToolbarTitle` is a heading for VoiceOver, so the headings rotor finds it (#261).
+- A continuous barcode scanner reports every code in view, each with its own cooldown. It only read the first code of each frame, so a second code beside it was never reported (#221).
 
 ### Packaging, tooling, and documentation
 

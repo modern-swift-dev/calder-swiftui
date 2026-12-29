@@ -115,7 +115,8 @@ BarcodeScanner(state: .scanning, cooldown: .seconds(2)) { scanned in
 The scanner suppresses a repeat of the same value within `cooldown`, which defaults to 2 seconds
 and counts from when that value was last reported, so a code held in front of the camera isn't
 reported over and over, and the same item can be scanned again once the cooldown has passed.
-Different codes are always reported. With UIKit, set `BarcodeScannerView.Model.repeatCooldown`;
+Different codes are always reported, even when several are in view at once. With UIKit, set
+`BarcodeScannerView.Model.repeatCooldown`;
 `BarcodeScannerViewController` then calls its `callback` for every code and doesn't suspend detection.
 
 ### Give feedback when a code is read
@@ -230,5 +231,6 @@ and `Sendable`; its `supportedObjectTypes(_:)` requirement is `nonisolated` beca
 calls it on the session queue while configuring the session.
 
 The scanner's metadata output delivers to a background metadata queue: the nonisolated
-`metadataOutput(_:didOutput:from:)` hands each detected code to the main actor, which reports it
-to `onCodeScanned(_:type:rect:path:)`.
+`metadataOutput(_:didOutput:from:)` hands the detected codes to the main actor, which reports them
+to `onCodeScanned(_:type:rect:path:)`. Unless the scanner is continuous, only the first code of a
+frame is reported.

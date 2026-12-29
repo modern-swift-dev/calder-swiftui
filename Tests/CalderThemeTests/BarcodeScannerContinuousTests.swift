@@ -19,6 +19,55 @@
                 return view
             }
 
+            @Test func `continuous mode reports every code in view, each with its own cooldown`() async throws {
+                let clock = Clock()
+                let view = makeView(cooldown: .seconds(2), clock: clock)
+                let recorder = ScanRecorder()
+                view.delegate = recorder
+                view.feedback = recorder.feedback
+                view.attach(BarcodeScannerTorchTests.FakeCaptureDevice())
+
+                try await detect(["a", "b"], in: view)
+                #expect(recorder.codes == ["a", "b"])
+                #expect(recorder.hapticCount == 2)
+                #expect(recorder.announcements == ["Scanned a", "Scanned b"])
+
+                clock.now += .seconds(1)
+                try await detect(["a", "b", "c"], in: view)
+                #expect(recorder.codes == ["a", "b", "c"])
+
+                clock.now += .seconds(1)
+                try await detect(["a", "b", "c"], in: view)
+                #expect(recorder.codes == ["a", "b", "c", "a", "b"])
+                #expect(recorder.hapticCount == 5)
+            }
+
+            @Test func `single result mode reports one of the codes in view`() async throws {
+                let view = makeView(cooldown: nil, clock: Clock())
+                let recorder = ScanRecorder()
+                view.delegate = recorder
+                view.feedback = recorder.feedback
+                view.attach(BarcodeScannerTorchTests.FakeCaptureDevice())
+
+                try await detect(["a", "b"], in: view)
+                try await detect(["a", "b"], in: view)
+
+                #expect(recorder.codes == ["a"])
+                #expect(recorder.hapticCount == 1)
+            }
+
+            /// Passes a frame with `codes` to `view`, as its capture output would, and waits until the view has handled it.
+            private func detect(_ codes: [String], in view: BarcodeScannerView) async throws {
+                let output = AVCaptureMetadataOutput()
+                let objects = try codes.map { try DetectedCode.make($0) }
+                view.scanRegionImageView.tintColor = .clear
+                view.metadataOutput(output, didOutput: objects, from: AVCaptureConnection(inputPorts: [], output: output))
+                for _ in 0 ..< 100 where view.scanRegionImageView.tintColor == .clear {
+                    await Task.yield()
+                }
+                try #require(view.scanRegionImageView.tintColor != .clear)
+            }
+
             @Test func `single result mode is the default`() {
                 #expect(BarcodeScannerView.Model().repeatCooldown == nil)
             }

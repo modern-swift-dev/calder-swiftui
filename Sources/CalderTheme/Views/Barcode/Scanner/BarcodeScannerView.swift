@@ -384,14 +384,6 @@
                     os_log("%{private}@", log: .default, type: .error, String(describing: error))
                 }
             }
-
-            /// Starts driving `device`: applies the requested torch state to it.
-            /// - Parameter device: The camera the scanner just started.
-            func attach(_ device: any BarcodeScannerCaptureDevice) {
-                avDevice = device
-                applyTorch()
-                applyZoom()
-            }
         }
 
         // MARK: - Zoom
@@ -473,48 +465,7 @@
                 guard sessionController == nil, let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
                     return
                 }
-
-                let session = AVCaptureSession()
-                let controller = BarcodeScannerSessionController(session: session, queue: sessionQueue)
-                sessionController = controller
-
-                let layer = AVCaptureVideoPreviewLayer(session: session)
-                layer.bounds = bounds
-                layer.position = CGPoint(x: bounds.midX, y: bounds.midY)
-                layer.backgroundColor = model.backgroundColor.cgColor
-                layer.videoGravity = model.gravity
-                layer.frame = bounds
-                avVideoPreviewLayer = layer
                 attach(device)
-
-                let deviceID = device.uniqueID
-                let typesProvider = delegate
-                let metadataQueue = metadataQueue
-                controller.perform { [weak self] session in
-                    guard let self else {
-                        return
-                    }
-                    Self.configure(
-                        session,
-                        deviceID: deviceID,
-                        metadataObjectsDelegate: self,
-                        metadataQueue: metadataQueue,
-                        typesProvider: typesProvider
-                    )
-                    // The preview connection exists only once the input is added, so rotate it after configuration.
-                    Task { @MainActor in
-                        self.configureVideoOrientation()
-                        // Configuration resets the camera's zoom, so apply the requested zoom afterwards.
-                        self.applyZoom()
-                    }
-                }
-
-                self.layer.insertSublayer(layer, at: 0)
-                self.updateRectOfInterest()
-                observeInputFormatChanges()
-                observeRotation(of: device, previewLayer: layer)
-
-                controller.startRunning()
             }
 
             /// Rotates the preview whenever the rotation coordinator for `device` and `previewLayer` reports a new angle.
@@ -557,6 +508,59 @@
                 sessionController?.stopRunning()
                 sessionController = nil
                 avDevice = nil
+            }
+        }
+
+        extension BarcodeScannerView {
+            /// Starts driving `device`: shows its preview, applies the requested torch state and zoom to it, and starts a session.
+            /// - Parameter device: The camera to scan with.
+            func attach(_ device: any BarcodeScannerCaptureDevice) {
+                let session = AVCaptureSession()
+                let controller = BarcodeScannerSessionController(session: session, queue: sessionQueue)
+                sessionController = controller
+
+                let layer = AVCaptureVideoPreviewLayer(session: session)
+                layer.bounds = bounds
+                layer.position = CGPoint(x: bounds.midX, y: bounds.midY)
+                layer.backgroundColor = model.backgroundColor.cgColor
+                layer.videoGravity = model.gravity
+                layer.frame = bounds
+                avVideoPreviewLayer = layer
+                avDevice = device
+                applyTorch()
+                applyZoom()
+
+                self.layer.insertSublayer(layer, at: 0)
+                observeInputFormatChanges()
+
+                // The session can't capture from the camera a test attaches.
+                guard let device = device as? AVCaptureDevice else {
+                    return
+                }
+                let deviceID = device.uniqueID
+                let typesProvider = delegate
+                let metadataQueue = metadataQueue
+                controller.perform { [weak self] session in
+                    guard let self else {
+                        return
+                    }
+                    Self.configure(
+                        session,
+                        deviceID: deviceID,
+                        metadataObjectsDelegate: self,
+                        metadataQueue: metadataQueue,
+                        typesProvider: typesProvider
+                    )
+                    // The preview connection exists only once the input is added, so rotate it after configuration.
+                    Task { @MainActor in
+                        self.configureVideoOrientation()
+                        // Configuration resets the camera's zoom, so apply the requested zoom afterwards.
+                        self.applyZoom()
+                    }
+                }
+                updateRectOfInterest()
+                observeRotation(of: device, previewLayer: layer)
+                controller.startRunning()
             }
         }
 
@@ -640,18 +644,18 @@
                 return available.filter(barcodeTypes.contains)
             }
 
-            /// Returns the first machine-readable code with a string value, skipping other detected objects.
+            /// Returns the machine-readable codes with a string value, skipping other detected objects.
             /// - Parameter metadataObjects: The objects detected in a frame.
-            /// - Returns: The code and its string value, or `nil` when no object has one.
-            nonisolated static func firstReadableCode(
+            /// - Returns: The codes and their string values, in their original order.
+            nonisolated static func readableCodes(
                 in metadataObjects: [AVMetadataObject]
-            ) -> (object: AVMetadataMachineReadableCodeObject, value: String)? {
-                for case let object as AVMetadataMachineReadableCodeObject in metadataObjects {
-                    if let value = object.stringValue {
-                        return (object, value)
+            ) -> [(object: AVMetadataMachineReadableCodeObject, value: String)] {
+                metadataObjects.compactMap { metadataObject in
+                    guard let object = metadataObject as? AVMetadataMachineReadableCodeObject, let value = object.stringValue else {
+                        return nil
                     }
+                    return (object, value)
                 }
-                return nil
             }
 
             /// Returns the requested metadata object types that the output can detect, in their requested order.
@@ -759,7 +763,8 @@
         extension BarcodeScannerView: AVCaptureMetadataOutputObjectsDelegate {
             /// Called on the scanner's metadata queue when the capture output receives new metadata objects.
             ///
-            /// The first machine-readable code is reduced to sendable values and handed to the main actor.
+            /// The machine-readable codes are reduced to sendable values and handed to the main actor. A continuous scanner
+            /// handles each of them, and a single-result scanner only the first.
             /// - Parameters:
             ///   - output: The metadata output object that produced the new metadata objects.
             ///   - metadataObjects: An array of `AVMetadataObject` instances.
@@ -769,14 +774,18 @@
                 didOutput metadataObjects: [AVMetadataObject],
                 from _: AVCaptureConnection
             ) {
-                guard let (codeObject, code) = Self.firstReadableCode(in: metadataObjects) else {
+                let codes = Self.readableCodes(in: metadataObjects).map { (value: $0.value, type: $0.object.type, corners: $0.object.corners) }
+                guard !codes.isEmpty else {
                     return
                 }
 
-                let type = codeObject.type
-                let corners = codeObject.corners
                 Task { @MainActor [weak self] in
-                    self?.handleDetectedCode(code, type: type, corners: corners)
+                    guard let self else {
+                        return
+                    }
+                    for code in cooldown == nil ? codes.prefix(1) : codes[...] {
+                        handleDetectedCode(code.value, type: code.type, corners: code.corners)
+                    }
                 }
             }
 

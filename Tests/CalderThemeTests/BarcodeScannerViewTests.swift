@@ -146,22 +146,31 @@
                 #expect(types == [.qr, .ean13, .microQR])
             }
 
-            @Test func `the first readable code is found after other detected objects`() throws {
-                let face = try metadataObject(AVMetadataFaceObject.self)
-                let unreadable = try metadataObject(AVMetadataMachineReadableCodeObject.self)
-                let code = try metadataObject(ReadableCodeObject.self)
+            #if os(iOS)
+                @Test func `a code is reported after other detected objects`() async throws {
+                    let view = BarcodeScannerView(model: .init(crossHairImage: UIImage()))
+                    let recorder = ScanRecorder()
+                    view.delegate = recorder
+                    view.feedback = recorder.feedback
+                    view.attach(BarcodeScannerTorchTests.FakeCaptureDevice())
+                    let output = AVCaptureMetadataOutput()
+                    let connection = AVCaptureConnection(inputPorts: [], output: output)
+                    let face = try metadataObject(AVMetadataFaceObject.self)
+                    let unreadable = try metadataObject(AVMetadataMachineReadableCodeObject.self)
 
-                let found = try #require(BarcodeScannerView.firstReadableCode(in: [face, unreadable, code]))
+                    try view.metadataOutput(output, didOutput: [face, unreadable, DetectedCode.make("code")], from: connection)
+                    for _ in 0 ..< 100 where recorder.codes.isEmpty {
+                        await Task.yield()
+                    }
 
-                #expect(found.object === code)
-                #expect(found.value == "code")
-                #expect(BarcodeScannerView.firstReadableCode(in: [face, unreadable]) == nil)
-            }
+                    #expect(recorder.codes == ["code"])
+                }
 
-            /// Creates a metadata object, whose initializer AVFoundation hides from Swift.
-            private func metadataObject<Object: AVMetadataObject>(_ type: Object.Type) throws -> Object {
-                try #require((type as NSObject.Type).init() as? Object)
-            }
+                /// Creates a metadata object, whose initializer AVFoundation hides from Swift.
+                private func metadataObject<Object: AVMetadataObject>(_ type: Object.Type) throws -> Object {
+                    try #require((type as NSObject.Type).init() as? Object)
+                }
+            #endif
 
             @Test func `unsupported requested types are filtered out`() {
                 let types = BarcodeScannerView.supportedMetadataObjectTypes(
@@ -235,13 +244,6 @@
                 let value = BarcodeScannerView.removeUPCCheckDigitIfPresent("1234567890")
 
                 #expect(value == "1234567890")
-            }
-        }
-
-        /// A detected code with a string value.
-        private final class ReadableCodeObject: AVMetadataMachineReadableCodeObject {
-            override var stringValue: String? {
-                "code"
             }
         }
 
