@@ -71,11 +71,18 @@
                 UIColor(self).toRGBA("#")
             }
 
-            /// Used when requiring to display text on top of another color. This
-            /// will calculate the appropriate color that should have the correct
-            /// contrasting effect in order to be legible.
+            /// A legible color for text on top of this color: black or white, whichever has the higher WCAG 2.x
+            /// contrast ratio.
+            ///
+            /// If this color is dynamic, the text color is dynamic too: it follows the appearance and the color
+            /// scheme of the view that uses it. To choose the candidates or the environment, use
+            /// ``contrastingTextColor(light:dark:in:)``.
             var textColor: Color {
-                higherContrast(light: .white, dark: .black, in: EnvironmentValues())
+                let background = UIColor(self)
+                guard background.isDynamic else {
+                    return higherContrast(light: .white, dark: .black, in: EnvironmentValues())
+                }
+                return UIColor.derived(from: background) { background.contrastingTextColor() }.asSwiftUIColor
             }
 
             /// Returns a darker version of this color, blended towards black.

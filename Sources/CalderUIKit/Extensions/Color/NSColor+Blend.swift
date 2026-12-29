@@ -103,11 +103,16 @@
                 }
             }
 
+            /// Whether the color can have different components in different appearances.
+            package var isDynamic: Bool {
+                type == .catalog
+            }
+
             /// Returns the color `make` creates from `sources`, which it reads in the current drawing appearance.
             ///
             /// When a source is dynamic, the result is dynamic too and calls `make` for each appearance it is resolved in.
-            private static func derived(from sources: NSColor..., make: @escaping @Sendable () -> NSColor) -> NSColor {
-                guard sources.contains(where: { $0.type == .catalog }) else {
+            package static func derived(from sources: NSColor..., make: @escaping @Sendable () -> NSColor) -> NSColor {
+                guard sources.contains(where: \.isDynamic) else {
                     return make()
                 }
                 return NSColor(name: nil) { appearance in

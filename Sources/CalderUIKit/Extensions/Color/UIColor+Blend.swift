@@ -97,16 +97,27 @@
                 }
             }
 
+            /// Whether the color can have different components with different trait collections.
+            ///
+            /// This is always `false` on watchOS, which has no dynamic colors.
+            package var isDynamic: Bool {
+                #if os(watchOS)
+                    false
+                #else
+                    // A fixed color resolves to itself.
+                    resolvedColor(with: .current) !== self
+                #endif
+            }
+
             /// Returns the color `make` creates from `sources`, which it reads with the current trait collection.
             ///
             /// When a source is dynamic, the result is dynamic too and calls `make` for each trait collection it is
-            /// resolved with. watchOS has no dynamic colors.
-            private static func derived(from sources: UIColor..., make: @escaping @Sendable () -> UIColor) -> UIColor {
+            /// resolved with.
+            package static func derived(from sources: UIColor..., make: @escaping @Sendable () -> UIColor) -> UIColor {
                 #if os(watchOS)
                     return make()
                 #else
-                    // A fixed color resolves to itself.
-                    guard sources.contains(where: { $0.resolvedColor(with: .current) !== $0 }) else {
+                    guard sources.contains(where: \.isDynamic) else {
                         return make()
                     }
                     return UIColor { traits in

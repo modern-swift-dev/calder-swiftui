@@ -76,6 +76,52 @@
             Self.expect(dark.pixel(x: 10, y: dark.height - 1), gray: 26)
         }
 
+        // MARK: - Text color
+
+        @Test func `text color is legible in each appearance`() {
+            // White on dark gray and black on light gray.
+            Self.expect(Self.base.textColor, light: 0, dark: 1)
+            Self.expect(Color.adaptiveGray(light: 0.2, dark: 0.8).textColor, light: 1, dark: 0)
+        }
+
+        // The system background is dark in both color schemes on visionOS.
+        #if !os(visionOS)
+            @Test func `text color of a system background is legible in each appearance`() {
+                Self.expect(Color.systemBackground.textColor, light: 0, dark: 1)
+            }
+        #endif
+
+        @Test func `text color uses the color scheme of an overridden subtree`() throws {
+            let view = HStack(spacing: 0) {
+                Rectangle().fill(Self.base.textColor).environment(\.colorScheme, .light)
+                Rectangle().fill(Self.base.textColor).environment(\.colorScheme, .dark)
+            }
+            let bitmap = try #require(RenderedBitmap(rendering: view.frame(width: 20, height: 10)))
+
+            Self.expect(bitmap.pixel(x: 5, y: 5), gray: 0)
+            Self.expect(bitmap.pixel(x: 15, y: 5), gray: 255)
+        }
+
+        @Test func `a displayed text color follows an appearance switch`() async throws {
+            // The top half shows the background and the bottom half its text color.
+            let view = VStack(spacing: 0) {
+                Rectangle().fill(Self.base)
+                Rectangle().fill(Self.base.textColor)
+            }
+            let host = HostedView(view, size: CGSize(width: 20, height: 400))
+            defer { host.close() }
+
+            host.setAppearance(.light)
+            let light = try #require(await host.bitmap { $0.pixel(x: 10, y: 100).isClose(to: .gray(204), tolerance: 6) })
+            Self.expect(light.pixel(x: 10, y: 100), gray: 204)
+            Self.expect(light.pixel(x: 10, y: 300), gray: 0)
+
+            host.setAppearance(.dark)
+            let dark = try #require(await host.bitmap { $0.pixel(x: 10, y: 100).isClose(to: .gray(51), tolerance: 6) })
+            Self.expect(dark.pixel(x: 10, y: 100), gray: 51)
+            Self.expect(dark.pixel(x: 10, y: 300), gray: 255)
+        }
+
         // MARK: - Helpers
 
         private static func expect(_ color: Color, light: Float, dark: Float, sourceLocation: SourceLocation = #_sourceLocation) {

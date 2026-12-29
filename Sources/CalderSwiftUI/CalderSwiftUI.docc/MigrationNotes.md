@@ -17,6 +17,8 @@ the changes in each release across all Calder modules.
 
 `Color.contrastingTextColor(light:dark:)` now returns a `Color` instead of a `UIColor` or `NSColor`, so it matches `Color.textColor` and the rest of the `Color` API. It returns the `light` or `dark` argument unchanged and takes an `in:` environment that resolves the colors. Code that needs the platform color wraps the result: `UIColor(color.contrastingTextColor())` or `NSColor(color.contrastingTextColor())`. Code that used the result as a `Color` after `.asSwiftUIColor` or `Color(uiColor:)` can drop the conversion.
 
+`Color.textColor` follows the appearance when the color is dynamic. It used to read the color in light mode only, so it returned black for `Color.systemBackground` in dark mode. For a dynamic color the result is a dynamic color, no longer equal to `Color.black` or `Color.white`; for a fixed color it is still one of the two. `contrastingTextColor(light:dark:in:)` still picks one candidate for the environment you pass.
+
 ### Keyboard observation
 
 `KeyboardObserver` now uses the Observation framework instead of `@Published` properties. Views that read the observer through `@Environment(\.keyboardObserver)` now update when keyboard state changes. Prefer `@State` to own an observer and `@Environment` or a plain property to read one. The observer still conforms to `ObservableObject` and sends `objectWillChange` before each state change, so existing `@StateObject` and `@ObservedObject` call sites keep compiling and updating. Code that subscribed to the removed `$visible`, `$isHardwardKeyboard`, or `$keyboardSize` publishers must observe `objectWillChange` or use Observation instead.
