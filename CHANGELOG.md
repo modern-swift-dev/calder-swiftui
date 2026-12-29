@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Packaging, tooling, and documentation
+
+- The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).
+
 ## 1.4.0 (2026-12-24)
 
 ### Packaging, tooling, and documentation

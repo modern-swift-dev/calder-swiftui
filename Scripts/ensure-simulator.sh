@@ -4,6 +4,7 @@
 # Usage: Scripts/ensure-simulator.sh "<device name>" <platform> <runtime version>
 # Example: Scripts/ensure-simulator.sh "iPhone 17 Pro" iOS 27.3
 #
+# An existing simulator is reused only when its device type also matches, because a simulator can have any name.
 # The runtime must match the platform and support the device type, so device-specific runtimes are skipped.
 # A full version such as 27.3 must match exactly; a major version such as 27 picks the newest installed 27.x.
 set -euo pipefail
@@ -45,7 +46,9 @@ runtime="$(
 
 if udid="$(
   xcrun simctl list devices available --json |
-    jq -er --arg name "$name" --arg runtime "$runtime" 'first(.devices[$runtime][]? | select(.name == $name) | .udid)'
+    jq -er --arg name "$name" --arg runtime "$runtime" --arg type "$device_type" '
+      first(.devices[$runtime][]? | select(.name == $name and .deviceTypeIdentifier == $type) | .udid)
+    '
 )"; then
   echo "Using existing $name ($udid) on $runtime" >&2
 else
