@@ -1,4 +1,5 @@
-#if canImport(SwiftUI)
+// The expected sizes are those of iOS and macOS text.
+#if os(iOS) || os(macOS)
     import CalderTheme
     import Foundation
     import SwiftUI

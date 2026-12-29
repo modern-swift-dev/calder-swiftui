@@ -12,6 +12,9 @@
         /// The current theme, injected via Environment.
         @Environment(\.theme) var theme
 
+        /// The text size, used to leave out the legend at accessibility sizes.
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
         /// Represents a raw data point before processing for the Pareto chart.
         public struct RawDataPoint {
             /// The category name (X-axis).
@@ -282,6 +285,34 @@
 
         /// The chart drawn when there are data points.
         private var chartContent: some View {
+            let categories = ChartCategoryNames(dataPoints.map(\.name))
+            let titles = [leftYAxisTitleText, rightYAxisTitleText].map { ChartDescriptor.string($0, locale: locale) }
+            return ChartColumnsView(
+                categories: categories,
+                values: dataPoints.map { $0.value.formatted(.number.locale(locale)) },
+                axisLabels: [widestMark, percentValue(for: Double(axisMaximum), locale: locale)],
+                axisTitleCount: titles.count { !$0.isEmpty },
+                markCount: markValues().count,
+                showsLegend: showsLegend(for: categories)
+            ) { labels in
+                chart(labels, categories: categories)
+            }
+            .padding(.spacingLarge)
+        }
+
+        /// Whether the legend is shown: it would take most of the height at accessibility text sizes, and
+        /// can't tell bars apart when its colours repeat. The names are on the category axis in any case.
+        private func showsLegend(for categories: ChartCategoryNames) -> Bool {
+            !dynamicTypeSize.isAccessibilitySize && categories.haveDistinctColors
+        }
+
+        /// The widest of the numbers shown beside the left axis.
+        private var widestMark: String {
+            markValues().map { $0.formatted(.number.locale(locale)) }.max { $0.count < $1.count } ?? ""
+        }
+
+        /// The chart with the given column labels.
+        private func chart(_ labels: ChartColumnLabels, categories: ChartCategoryNames) -> some View {
             VStack(alignment: .leading, spacing: .spacingMedium) {
                 Chart {
                     // Bar Chart for Absolute Values
@@ -291,9 +322,11 @@
                             y: .value(leftYAxisTitleText.text, data.value)
                         )
                         .annotation(position: .top) {
-                            Text(data.value, format: .number)
-                                .font(.caption)
-                                .foregroundStyle(theme.text3)
+                            if labels.showsValues {
+                                Text(data.value, format: .number)
+                                    .font(.caption)
+                                    .foregroundStyle(theme.text3)
+                            }
                         }
                         .foregroundStyle(by: .value(xAxisLabelText.text, data.name))
                         .accessibilityLabel(Text(verbatim: data.name))
@@ -336,18 +369,7 @@
                         .foregroundStyle(theme.text3)
                 }
                 .chartXAxis {
-                    AxisMarks { value in
-                        AxisValueLabel {
-                            if let category = value.as(String.self) {
-                                Text(category)
-                                    .font(.caption)
-                                    .foregroundStyle(theme.text3)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                    .frame(width: 40, alignment: .leading)
-                            }
-                        }
-                    }
+                    labels.axis(categories, color: theme.text3)
                 }
                 .chartYAxis {
 
@@ -380,9 +402,8 @@
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }
             .chartYScale(domain: 0 ... axisMaximum)
-            .chartLegend(.visible)
+            .chartLegend(showsLegend(for: categories) ? .visible : .hidden)
             .chartLegend(position: .bottom, alignment: .center, spacing: .spacingSmall)
-            .padding(.spacingLarge)
         }
 
         /// The value VoiceOver reads for a category: its count and its cumulative percentage.
@@ -497,22 +518,30 @@
 
             static var snapshots: [PreviewSnapshot] {
                 PreviewSnapshot("default") {
-                    ParetoChart(
-                        title: "Downtime Reason Analysis",
-                        nbMarks: 4,
-                        xAxisLabel: "Category",
-                        leftYAxisTitle: "Occurrences",
-                        rightYAxisTitle: "Cumulative (%)",
-                        points: [
-                            ParetoChart.RawDataPoint(name: "Equipment", value: 330),
-                            ParetoChart.RawDataPoint(name: "Ingredient Shortage", value: 213),
-                            ParetoChart.RawDataPoint(name: "Maintenance", value: 122),
-                            ParetoChart.RawDataPoint(name: "Changeover", value: 30),
-                            ParetoChart.RawDataPoint(name: "Quality Control", value: 21),
-                            ParetoChart.RawDataPoint(name: "Other", value: 10)
-                        ]
-                    )
+                    chart
                 }
+
+                PreviewSnapshot("accessibility5") {
+                    chart.dynamicTypeSize(.accessibility5)
+                }
+            }
+
+            private static var chart: some View {
+                ParetoChart(
+                    title: "Downtime Reason Analysis",
+                    nbMarks: 4,
+                    xAxisLabel: "Category",
+                    leftYAxisTitle: "Occurrences",
+                    rightYAxisTitle: "Cumulative (%)",
+                    points: [
+                        ParetoChart.RawDataPoint(name: "Equipment", value: 330),
+                        ParetoChart.RawDataPoint(name: "Ingredient Shortage", value: 213),
+                        ParetoChart.RawDataPoint(name: "Maintenance", value: 122),
+                        ParetoChart.RawDataPoint(name: "Changeover", value: 30),
+                        ParetoChart.RawDataPoint(name: "Quality Control", value: 21),
+                        ParetoChart.RawDataPoint(name: "Other", value: 10)
+                    ]
+                )
             }
         }
     #endif

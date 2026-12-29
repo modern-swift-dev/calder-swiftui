@@ -233,6 +233,13 @@ counts and suffix with a catalog string, so translations can reorder them.
 Charts draw their axis labels next to the axes. Earlier versions gave the X-axis labels, and both labels
 of ``HorizontalBarChart``, to VoiceOver only. An empty label isn't drawn and takes no space.
 
+Bar and Pareto charts adapt their labels to the space available. Category names below the bars are drawn
+on one line, with one word per line, or turned by 90 degrees, in a smaller size when needed. Names with
+more than 24 characters can lose their middle when they are turned. The values above the bars are left out when they would overlap.
+Names of horizontal bars are above the bars, or beside them when the rows are low. Text in these charts
+grows up to the `xxLarge` text size. The legend is left out at accessibility text sizes, and with more
+than seven categories because its colors repeat. VoiceOver reads every name and value in all cases.
+
 Percentages in charts and in ``PercentBar``, ``PercentView``, and ``PercentageCircle`` have at most two
 fraction digits, both on screen and in VoiceOver. A value that isn't finite counts as zero. The `radius`
 of ``PercentView`` is the width and height of the view, while ``PercentageCircle`` takes a true radius.

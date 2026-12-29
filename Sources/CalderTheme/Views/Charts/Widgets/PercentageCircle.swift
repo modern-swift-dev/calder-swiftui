@@ -66,7 +66,7 @@
                 .font(.subheadline)
                 .foregroundStyle(theme.text1)
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(0.1)
                 .padding(.horizontal, width)
                 .frame(width: radius * 2.0, height: radius * 2.0)
                 .overlay(

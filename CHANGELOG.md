@@ -33,6 +33,9 @@
 - `ParetoChart` merges points that share a name into one category with the sum of their values, because a category has only one rank. It used to stack them and to draw a line point for each (#229).
 - The value axis marks of `VerticalBarChart` and `ParetoChart` are evenly spaced. They used to be uneven when the range didn't divide evenly, such as 0, 12, 24, 36, 48, and 50, and could print on top of each other. The percentage axis of `ParetoChart` has its own even marks, such as 0%, 20%, and 40% (#229).
 - Charts draw their axis labels, as documented: the X-axis label of `LineChart`, `VerticalBarChart`, and `ParetoChart`, and both axis labels of `HorizontalBarChart`. The labels only reached VoiceOver before. The plots are slightly smaller; pass an empty label to draw none, which takes no space (#232).
+- The category names of `VerticalBarChart` and `ParetoChart` use the width of their category and are centred under their bar. Names that don't fit are split into words, turned by 90 degrees, or drawn smaller instead of being cut to 40 points, and the values above the bars are left out when they would overlap. The legend is left out at accessibility text sizes and with more than seven categories, where its colours repeat (#233).
+- `HorizontalBarChart` draws category names between its grid lines instead of on them, and beside the bars when the rows are low (#233).
+- Text in the bar and Pareto charts grows up to the `xxLarge` text size, so that the plot stays usable at accessibility sizes. `PercentageCircle` shrinks its text to show the whole value at every text size (#233).
 
 ### Source-breaking changes
 

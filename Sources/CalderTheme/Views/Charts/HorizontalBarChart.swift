@@ -188,6 +188,20 @@
 
         /// The chart drawn when there are data points.
         private var chartContent: some View {
+            let categories = ChartCategoryNames(dataPoints.map(\.name))
+            return ChartRowsView(
+                count: categories.all.count,
+                hasAxisTitle: !ChartDescriptor.string(yAxisTitleText, locale: locale).isEmpty
+            ) { labels, rowHeight in
+                chart(labels, rowHeight: rowHeight, categories: categories)
+            }
+            // Larger text would leave too little room for the plot.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .padding(.spacingLarge)
+        }
+
+        /// The chart with the given row labels, in rows of the given height.
+        private func chart(_ labels: ChartRowLabels, rowHeight: CGFloat, categories: ChartCategoryNames) -> some View {
             let spokenValues = ChartSpokenValues(plottedPoints.map { (id: $0.id, position: $0.name, value: $0.value) }, locale: locale)
             return VStack(alignment: .leading, spacing: .spacingMedium) {
                 Chart {
@@ -197,6 +211,7 @@
                             x: .value(yAxisTitleText.text, data.value),
                             y: .value(xAxisLabelText.text, data.name)
                         )
+                        .offset(y: labels == .above ? 4 : 0)
                         .annotation(position: .trailing) {
                             Text(data.value, format: .number)
                                 .font(.caption)
@@ -210,12 +225,14 @@
                     }
                 }
                 .chartYSelection(optional: selection)
+                .chartYAxis {
+                    labels.axis(categories, rowHeight: rowHeight)
+                }
                 .chartVerticalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)
                 .chartHorizontalAxisLabel(yAxisTitleText, color: theme.text3, locale: locale)
                 .chartLegend(.hidden)
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }
-            .padding(.spacingLarge)
         }
 
         /// The opacity of a category's bar: dimmed while another category is selected.
@@ -268,19 +285,27 @@
 
             static var snapshots: [PreviewSnapshot] {
                 PreviewSnapshot("default") {
-                    HorizontalBarChart(
-                        xAxisLabel: "Category",
-                        leftYAxisTitle: "Occurrences",
-                        points: [
-                            HorizontalBarChart.DataPoint(name: "Equipment", value: 330),
-                            HorizontalBarChart.DataPoint(name: "Ingredient Shortage", value: 213),
-                            HorizontalBarChart.DataPoint(name: "Maintenance", value: 122),
-                            HorizontalBarChart.DataPoint(name: "Changeover", value: 30),
-                            HorizontalBarChart.DataPoint(name: "Quality Control", value: 21),
-                            HorizontalBarChart.DataPoint(name: "Other", value: 10)
-                        ]
-                    )
+                    chart
                 }
+
+                PreviewSnapshot("accessibility5") {
+                    chart.dynamicTypeSize(.accessibility5)
+                }
+            }
+
+            private static var chart: some View {
+                HorizontalBarChart(
+                    xAxisLabel: "Category",
+                    leftYAxisTitle: "Occurrences",
+                    points: [
+                        HorizontalBarChart.DataPoint(name: "Equipment", value: 330),
+                        HorizontalBarChart.DataPoint(name: "Ingredient Shortage", value: 213),
+                        HorizontalBarChart.DataPoint(name: "Maintenance", value: 122),
+                        HorizontalBarChart.DataPoint(name: "Changeover", value: 30),
+                        HorizontalBarChart.DataPoint(name: "Quality Control", value: 21),
+                        HorizontalBarChart.DataPoint(name: "Other", value: 10)
+                    ]
+                )
             }
         }
     #endif

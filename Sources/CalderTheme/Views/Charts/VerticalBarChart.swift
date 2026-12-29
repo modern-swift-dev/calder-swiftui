@@ -14,6 +14,9 @@
         /// The locale used to describe the chart's values to Audio Graphs.
         @Environment(\.locale) private var locale
 
+        /// The text size, used to leave out the legend at accessibility sizes.
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
         /// Represents a data point for the vertical bar chart.
         public struct DataPoint {
             /// The category name for the bar (X-axis).
@@ -265,6 +268,33 @@
 
         /// The chart drawn when there are data points.
         private var chartContent: some View {
+            let categories = ChartCategoryNames(dataPoints.map(\.name))
+            return ChartColumnsView(
+                categories: categories,
+                values: dataPoints.map { $0.value.formatted(.number.locale(locale)) },
+                axisLabels: [widestMark],
+                axisTitleCount: ChartDescriptor.string(yAxisTitleText, locale: locale).isEmpty ? 0 : 1,
+                markCount: markValues().count,
+                showsLegend: showsLegend(for: categories)
+            ) { labels in
+                chart(labels, categories: categories)
+            }
+            .padding(.spacingLarge)
+        }
+
+        /// Whether the legend is shown: it would take most of the height at accessibility text sizes, and
+        /// can't tell bars apart when its colours repeat. The names are on the category axis in any case.
+        private func showsLegend(for categories: ChartCategoryNames) -> Bool {
+            !dynamicTypeSize.isAccessibilitySize && categories.haveDistinctColors
+        }
+
+        /// The widest of the numbers shown beside the value axis.
+        private var widestMark: String {
+            markValues().map { $0.formatted(.number.locale(locale)) }.max { $0.count < $1.count } ?? ""
+        }
+
+        /// The chart with the given column labels.
+        private func chart(_ labels: ChartColumnLabels, categories: ChartCategoryNames) -> some View {
             let spokenValues = ChartSpokenValues(plottedPoints.map { (id: $0.id, position: $0.name, value: $0.value) }, locale: locale)
             return VStack(alignment: .leading, spacing: .spacingMedium) {
                 Chart {
@@ -275,9 +305,11 @@
                             y: .value(yAxisTitleText.text, data.value)
                         )
                         .annotation(position: .top) {
-                            Text(data.value, format: .number)
-                                .font(.caption)
-                                .foregroundStyle(theme.text3)
+                            if labels.showsValues {
+                                Text(data.value, format: .number)
+                                    .font(.caption)
+                                    .foregroundStyle(theme.text3)
+                            }
                         }
                         .foregroundStyle(by: .value(xAxisLabelText.text, data.name))
                         .opacity(opacity(forCategory: data.name))
@@ -295,18 +327,7 @@
                         .foregroundStyle(theme.text3)
                 }
                 .chartXAxis {
-                    AxisMarks { value in
-                        AxisValueLabel {
-                            if let category = value.as(String.self) {
-                                Text(category)
-                                    .font(.caption)
-                                    .foregroundStyle(theme.text3)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                    .frame(width: 40, alignment: .leading)
-                            }
-                        }
-                    }
+                    labels.axis(categories, color: theme.text3)
                 }
                 .chartYAxis {
 
@@ -327,9 +348,8 @@
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }
             .chartYScale(domain: yDomain)
-            .chartLegend(.visible)
+            .chartLegend(showsLegend(for: categories) ? .visible : .hidden)
             .chartLegend(position: .bottom, alignment: .center, spacing: .spacingSmall)
-            .padding(.spacingLarge)
         }
 
         /// The opacity of a category's bar: dimmed while another category is selected.
@@ -392,21 +412,39 @@
 
             static var snapshots: [PreviewSnapshot] {
                 PreviewSnapshot("default") {
+                    chart
+                }
+
+                PreviewSnapshot("accessibility5") {
+                    chart.dynamicTypeSize(.accessibility5)
+                }
+
+                PreviewSnapshot("twelve-categories") {
                     VerticalBarChart(
-                        title: "Downtime Reason Analysis",
+                        title: "Downtime by Machine",
                         nbMarks: 4,
-                        xAxisLabel: "Category",
+                        xAxisLabel: "Machine",
                         leftYAxisTitle: "Occurrences",
-                        points: [
-                            VerticalBarChart.DataPoint(name: "Equipment", value: 330),
-                            VerticalBarChart.DataPoint(name: "Ingredient Shortage", value: 213),
-                            VerticalBarChart.DataPoint(name: "Maintenance", value: 122),
-                            VerticalBarChart.DataPoint(name: "Changeover", value: 30),
-                            VerticalBarChart.DataPoint(name: "Quality Control", value: 21),
-                            VerticalBarChart.DataPoint(name: "Other", value: 10)
-                        ]
+                        points: (0 ..< 12).map { VerticalBarChart.DataPoint(name: "Machine line \($0)", value: 330 - 25 * $0) }
                     )
                 }
+            }
+
+            private static var chart: some View {
+                VerticalBarChart(
+                    title: "Downtime Reason Analysis",
+                    nbMarks: 4,
+                    xAxisLabel: "Category",
+                    leftYAxisTitle: "Occurrences",
+                    points: [
+                        VerticalBarChart.DataPoint(name: "Equipment", value: 330),
+                        VerticalBarChart.DataPoint(name: "Ingredient Shortage", value: 213),
+                        VerticalBarChart.DataPoint(name: "Maintenance", value: 122),
+                        VerticalBarChart.DataPoint(name: "Changeover", value: 30),
+                        VerticalBarChart.DataPoint(name: "Quality Control", value: 21),
+                        VerticalBarChart.DataPoint(name: "Other", value: 10)
+                    ]
+                )
             }
         }
     #endif
