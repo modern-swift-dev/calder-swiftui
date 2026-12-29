@@ -103,7 +103,8 @@ effects that you added yourself.
 
 In dark mode, the secondary, tertiary, and link variants of ``ThemedButtonStyle`` lighten ``ThemeDefinition/primary``
 or ``ThemeDefinition/error`` for their text and outline until it has a contrast ratio of at least 4.5 with
-``ThemeDefinition/background3``, or 7 with Increase Contrast. A color that is already light enough is used as it is.
+``ThemeDefinition/background3``, or 7 with Increase Contrast. On iOS, that color is lighter in a sheet or popover, so the text
+is too. A color that is already light enough is used as it is.
 Their gradient gets lighter towards the bottom instead of darker. To choose the color yourself, pass it as the
 variant's `custom` style, for example `.tertiary(custom: theme.primary)`.
 
