@@ -41,6 +41,26 @@
             #expect(view.sections.map(\.discriminator) == ["item 10", "Éclair", "item 2", "Banana", "Zebra", "apple"])
         }
 
+        @Test func `grouping a large section takes linear time`() {
+            let small = groupingTime(itemCount: 1000)
+            let large = groupingTime(itemCount: 10000)
+
+            // Linear time takes about 10 times as long, quadratic time about 100 times.
+            #expect(large < small * 40)
+        }
+
+        /// The shortest of several measurements, which excludes most interruptions by other work.
+        private func groupingTime(itemCount: Int) -> Duration {
+            let source = PaginatedList.DataSource(items: (0 ..< itemCount).map { SectionItem(id: $0, key: "All") })
+            let view = PaginatedList.Grouped(dataSource: source, groupBy: { $0.wrappedValue.key }, viewFactory: { Text($0.wrappedValue.key) })
+            let clock = ContinuousClock()
+            return (0 ..< 5).map { _ in
+                clock.measure {
+                    #expect(view.sections.map(\.values.count) == [itemCount])
+                }
+            }.min() ?? .zero
+        }
+
         private func grouped(
             sectionOrder: any SortComparator<String>?
         ) -> PaginatedList.Grouped<SectionItem, Text> {

@@ -164,12 +164,8 @@
             var results = OrderedDictionary<String, CollectionGroup<Self.Element>>()
             for item in self {
                 let discriminator = callback(item)
-                var currentGroup = results[discriminator] ?? .init(discriminator: discriminator, values: [])
-                if currentGroup.discriminator != discriminator {
-                    currentGroup = .init(discriminator: discriminator, values: [])
-                }
-                currentGroup.values.append(item)
-                results[discriminator] = currentGroup
+                // Appending in place keeps the array uniquely referenced, so it isn't copied for each item.
+                results[discriminator, default: .init(discriminator: discriminator, values: [])].values.append(item)
             }
 
             return Array(results.values).sorted { lhs, rhs in

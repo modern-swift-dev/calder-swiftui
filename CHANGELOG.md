@@ -24,6 +24,7 @@
 - A next-page loader that throws `CancellationError` while its task isn't cancelled sets `nextPageError`, so the list offers a retry instead of showing a spinner (#205).
 - Loading a page that fills the screen of a `PaginatedList` no longer requests the following page and then cancels that request (#205).
 - When `configureAndLoad` fails or is cancelled, a paginated `DataSource` keeps loading the next pages of the items it shows with their own loader. It used to pass the old page to the new next-page loader, which mixed the results of two queries. `reload()` tries the new query again (#206).
+- `PaginatedList.Grouped` groups its items in linear instead of quadratic time, so a section with thousands of items no longer causes a hitch at every page load or edit (#208).
 
 ### Packaging, tooling, and documentation
 
