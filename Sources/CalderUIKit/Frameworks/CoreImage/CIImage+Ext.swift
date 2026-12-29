@@ -31,7 +31,13 @@
                 }
 
                 /// Returns a Core Image version of `uiImage` with its orientation applied, or `nil` when it has no image data.
-                private static func upright(_ uiImage: UIImage) -> CIImage? {
+                ///
+                /// The properties are `metadata`, or those of the image itself when it is `nil`, without an
+                /// orientation: the pixels are upright, so a viewer must not rotate them again.
+                private static func upright(_ uiImage: UIImage, metadata: NSDictionary? = nil) -> CIImage? {
+                    guard let image = uiImage.ciImage ?? CIImage(image: uiImage) else {
+                        return nil
+                    }
                     let orientation: CGImagePropertyOrientation = switch uiImage.imageOrientation {
                         case .up: .up
                         case .upMirrored: .upMirrored
@@ -43,7 +49,16 @@
                         case .rightMirrored: .rightMirrored
                         @unknown default: .up
                     }
-                    return CIImage(image: uiImage)?.oriented(orientation)
+                    var properties: [AnyHashable: Any] = image.properties
+                    if let metadata = metadata as? [AnyHashable: Any] {
+                        properties = metadata
+                    }
+                    properties[kCGImagePropertyOrientation as String] = nil
+                    if var tiff = properties[kCGImagePropertyTIFFDictionary as String] as? [AnyHashable: Any] {
+                        tiff[kCGImagePropertyTIFFOrientation as String] = nil
+                        properties[kCGImagePropertyTIFFDictionary as String] = tiff
+                    }
+                    return image.oriented(orientation).settingProperties(properties)
                 }
             #endif
 
@@ -93,15 +108,13 @@
                 /// Writes a `UIImage` with metadata to a HEIF file.
                 /// - Parameters:
                 ///   - image: The input `UIImage`.
-                ///   - metadata: The image metadata as an `NSDictionary`.
+                ///   - metadata: The image metadata as an `NSDictionary`. An orientation in it is ignored: the orientation
+                ///     of `image` is applied to the pixels.
                 /// - Throws: ``WriteError/encodingFailed`` if the image has no image data or can't be encoded as HEIF,
                 ///   or an error if writing the file fails.
                 /// - Returns: The `URL` of the written HEIF file.
                 static func writeHeif(image: UIImage, metadata: NSDictionary) throws -> URL {
-                    guard let image = CIImage(image: image, options: [
-                        .applyOrientationProperty: true,
-                        .properties: metadata
-                    ]) else {
+                    guard let image = upright(image, metadata: metadata) else {
                         throw WriteError.encodingFailed
                     }
                     return try writeHeif(image: image)
@@ -162,13 +175,11 @@
                 /// Converts a `UIImage` with metadata to PNG format.
                 /// - Parameters:
                 ///   - image: The input `UIImage`.
-                ///   - metadata: The image metadata as an `NSDictionary`.
+                ///   - metadata: The image metadata as an `NSDictionary`. An orientation in it is ignored: the orientation
+                ///     of `image` is applied to the pixels.
                 /// - Returns: The PNG image data, or `nil` if conversion fails.
                 static func toPNG(image: UIImage, metadata: NSDictionary) -> Data? {
-                    guard let image = CIImage(image: image, options: [
-                        .applyOrientationProperty: true,
-                        .properties: metadata
-                    ]) else {
+                    guard let image = upright(image, metadata: metadata) else {
                         return nil
                     }
                     return toPNG(image: image)
@@ -222,14 +233,12 @@
                 /// Writes a `UIImage` with metadata to a PNG file.
                 /// - Parameters:
                 ///   - image: The input `UIImage`.
-                ///   - metadata: The image metadata as an `NSDictionary`.
+                ///   - metadata: The image metadata as an `NSDictionary`. An orientation in it is ignored: the orientation
+                ///     of `image` is applied to the pixels.
                 /// - Throws: ``WriteError/encodingFailed`` if the image has no image data, or an error if writing fails.
                 /// - Returns: The `URL` of the written PNG file.
                 static func writePNG(image: UIImage, metadata: NSDictionary) throws -> URL {
-                    guard let image = CIImage(image: image, options: [
-                        .applyOrientationProperty: true,
-                        .properties: metadata
-                    ]) else {
+                    guard let image = upright(image, metadata: metadata) else {
                         throw WriteError.encodingFailed
                     }
                     return try writePNG(image: image)
@@ -285,14 +294,12 @@
                 /// Converts a `UIImage` with metadata to JPEG format.
                 /// - Parameters:
                 ///   - image: The input `UIImage`.
-                ///   - metadata: The image metadata as an `NSDictionary`.
+                ///   - metadata: The image metadata as an `NSDictionary`. An orientation in it is ignored: the orientation
+                ///     of `image` is applied to the pixels.
                 ///   - compression: The compression quality (0.0 to 1.0). Defaults to 0.9.
                 /// - Returns: The JPEG image data, or `nil` if conversion fails.
                 static func toJpeg(image: UIImage, metadata: NSDictionary, compression: CGFloat = 0.9) -> Data? {
-                    guard let image = CIImage(image: image, options: [
-                        .applyOrientationProperty: true,
-                        .properties: metadata
-                    ]) else {
+                    guard let image = upright(image, metadata: metadata) else {
                         return nil
                     }
                     return toJpeg(image: image, compression: compression)
@@ -353,15 +360,13 @@
                 /// Writes a `UIImage` with metadata to a JPEG file.
                 /// - Parameters:
                 ///   - image: The input `UIImage`.
-                ///   - metadata: The image metadata as an `NSDictionary`.
+                ///   - metadata: The image metadata as an `NSDictionary`. An orientation in it is ignored: the orientation
+                ///     of `image` is applied to the pixels.
                 ///   - compression: The compression quality (0.0 to 1.0). Defaults to 0.9.
                 /// - Throws: ``WriteError/encodingFailed`` if the image has no image data, or an error if writing fails.
                 /// - Returns: The `URL` of the written JPEG file.
                 static func writeJpeg(image: UIImage, metadata: NSDictionary, compression: CGFloat = 0.9) throws -> URL {
-                    guard let image = CIImage(image: image, options: [
-                        .applyOrientationProperty: true,
-                        .properties: metadata
-                    ]) else {
+                    guard let image = upright(image, metadata: metadata) else {
                         throw WriteError.encodingFailed
                     }
                     return try writeJpeg(image: image, compression: compression)
