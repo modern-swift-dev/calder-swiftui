@@ -161,7 +161,7 @@ Notification callbacks complete even when the service's weak delegate has been r
 
 `UIContentSizeCategory.adjust(webView:)` now scales web text with the category. It sets `-webkit-text-size-adjust` to the body text style's size for the category relative to its size at `large`, such as `124%` for `extraExtraLarge`, instead of always `100%`.
 
-The static `WKWebView.clearCaches()` clears the default website data store, the shared cookie storage, and the shared URL cache. It no longer clears a newly created non-persistent data store, which had no effect. To clear the data of a web view that uses its own data store, call the new instance method `clearCaches()` on that web view.
+The static `WKWebView.clearCaches()` clears the default website data store, the shared cookie storage, and the shared URL cache. It no longer clears a newly created non-persistent data store, which had no effect. To clear the data of a web view that uses its own data store, call the new instance method `clearCaches()` on that web view. Both methods now really remove the responses in the shared URL cache, and return only once they are gone; `URLSession.shared` opens new connections afterwards.
 
 ### Capture devices
 

@@ -12,7 +12,7 @@
             /// ``clearCaches()`` on such a web view instead.
             static func clearCaches() async {
                 await WKWebsiteDataStore.default().clear()
-                clearSharedCaches()
+                await clearSharedCaches()
             }
 
             /// Clears the data store this web view uses, the shared cookie storage, and the shared URL cache.
@@ -21,13 +21,16 @@
             /// store unless the configuration supplied another one.
             @MainActor func clearCaches() async {
                 await configuration.websiteDataStore.clear()
-                Self.clearSharedCaches()
+                await Self.clearSharedCaches()
             }
 
-            private static func clearSharedCaches() {
-                let date = Date(timeIntervalSince1970: 0.0)
-                HTTPCookieStorage.shared.removeCookies(since: date)
-                URLCache.shared.removeCachedResponses(since: date)
+            private static func clearSharedCaches() async {
+                HTTPCookieStorage.shared.removeCookies(since: Date(timeIntervalSince1970: 0.0))
+                // `removeCachedResponses(since:)` leaves responses in the cache, whatever the date.
+                URLCache.shared.removeAllCachedResponses()
+                // The cache empties its file in the background, and a lookup before that brings the response back.
+                // Flushing the session waits for it.
+                await URLSession.shared.flush()
             }
         }
 
