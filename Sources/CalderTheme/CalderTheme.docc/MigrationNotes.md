@@ -103,6 +103,11 @@ or ``ThemeDefinition/error`` for their text and outline until it has a contrast 
 Their gradient gets lighter towards the bottom instead of darker. To choose the color yourself, pass it as the
 variant's `custom` style, for example `.tertiary(custom: theme.primary)`.
 
+``ThemedToggleButtonStyle`` draws an outline in the theme's `text3` color around toggles that are off, except in the
+tertiary and link variants, which have neither an outline nor a fill. If you added your own border to make these toggles visible in light mode, remove
+it. A toggle created with `Toggle(sources:isOn:)` whose values are mixed shows a minus sign in
+``CheckboxToggleButtonStyle`` and ``RadioButtonToggleButtonStyle``, and a dashed outline in ``ThemedToggleButtonStyle``.
+
 ### Forms and inputs
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).

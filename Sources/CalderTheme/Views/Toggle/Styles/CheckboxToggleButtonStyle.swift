@@ -9,7 +9,9 @@
     /// The checkbox is filled when the toggle is on, and outlined when off.
     /// - Leading placement and full-width layout can be configured.
     ///
-    /// VoiceOver announces the control as a toggle with its on or off value.
+    /// When some of the values the toggle stands for are on and others are off, the icon is a minus sign.
+    ///
+    /// VoiceOver announces the control as a toggle with its on, off, or mixed value.
     public struct CheckboxToggleButtonStyle: ToggleStyle {
         /// Injected theme for color and font styles.
         @Environment(\.theme) private var theme
@@ -38,44 +40,56 @@
         /// - Parameter configuration: Provides the toggle’s isOn binding and label view.
         /// - Returns: A view representing the styled toggle button.
         public func makeBody(configuration: Configuration) -> some View {
-            Button {
+            let state = ToggleState(configuration)
+            return Button {
                 if isEnabled {
                     configuration.isOn.toggle()
                 }
             } label: {
                 HStack(spacing: .xs) {
                     if leading {
-                        Image(systemSymbol: configuration.isOn ? .checkmarkSquareFill : .square)
+                        Image(systemSymbol: symbol(for: state))
                             .imageScale(.large)
-                            .foregroundColor(configuration.isOn ? theme.primary : theme.text2)
+                            .foregroundColor(state != .off ? theme.primary : theme.text2)
                     }
 
                     configuration.label
-                        .foregroundColor(configuration.isOn ? theme.text1 : theme.text2)
+                        .foregroundColor(state != .off ? theme.text1 : theme.text2)
 
                     if fullWidth {
                         Spacer()
                     }
 
                     if !leading {
-                        Image(systemSymbol: configuration.isOn ? .checkmarkSquareFill : .square)
+                        Image(systemSymbol: symbol(for: state))
                             .imageScale(.large)
-                            .foregroundColor(configuration.isOn ? theme.primary : theme.text2)
+                            .foregroundColor(state != .off ? theme.primary : theme.text2)
                     }
                 }
                 .padding(ThemedToggleButtonStyle.Variant.primary.padding)
                 .font(style.getFont(for: theme))
-                .foregroundStyle(configuration.isOn ? theme.text1 : theme.text2)
-                .background(configuration.isOn ? theme.primary.opacity(0.05) : Color.clear)
+                .foregroundStyle(state != .off ? theme.text1 : theme.text2)
+                .background(state != .off ? theme.primary.opacity(0.05) : Color.clear)
                 .contentShape(RoundedRectangle(cornerRadius: .xxs))
                 .clipShape(RoundedRectangle(cornerRadius: .xxs))
                 .overlay(
                     RoundedRectangle(cornerRadius: .xxs)
-                        .stroke(configuration.isOn ? theme.primary : Color.clear, lineWidth: 2)
+                        .stroke(state != .off ? theme.primary : Color.clear, lineWidth: 2)
                 )
             }
             .buttonStyle(.plain)
             .toggleAccessibility(isOn: configuration.isOn)
+        }
+
+        private func symbol(for state: ToggleState) -> SFSymbol {
+            switch state {
+                case .off:
+                    .square
+                case .on:
+                    .checkmarkSquareFill
+                case .mixed:
+                    .minusSquareFill
+            }
         }
     }
 

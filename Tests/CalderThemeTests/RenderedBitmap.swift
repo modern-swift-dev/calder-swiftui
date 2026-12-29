@@ -110,6 +110,14 @@
             self.bytes = bytes
         }
 
+        /// Whether both bitmaps have the same size and every channel of every pixel differs by at most `tolerance`.
+        ///
+        /// Two renderings of the same view can differ slightly in an antialiased pixel, so prefer this to `==`.
+        func isClose(to other: RenderedBitmap, tolerance: Int = 3) -> Bool {
+            width == other.width && height == other.height
+                && zip(bytes, other.bytes).allSatisfy { abs(Int($0) - Int($1)) <= tolerance }
+        }
+
         /// The pixel at column `x` and row `y`, where row 0 is the top row of the image.
         func pixel(x: Int, y: Int) -> Pixel {
             precondition((0 ..< width).contains(x) && (0 ..< height).contains(y), "Pixel (\(x), \(y)) is out of bounds")

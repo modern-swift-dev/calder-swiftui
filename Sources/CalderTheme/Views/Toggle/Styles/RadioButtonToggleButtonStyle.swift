@@ -8,7 +8,9 @@
     /// A toggle style that renders a radio button icon alongside the label.
     /// The radio button is filled when on, and hollow when off.
     ///
-    /// VoiceOver announces the control as a toggle with its on or off value.
+    /// When some of the values the toggle stands for are on and others are off, the icon is a minus sign.
+    ///
+    /// VoiceOver announces the control as a toggle with its on, off, or mixed value.
     public struct RadioButtonToggleButtonStyle: ToggleStyle {
         /// Injected theme for colors and fonts.
         @Environment(\.theme) private var theme
@@ -33,18 +35,19 @@
         /// - Parameter configuration: Provides toggle state and label.
         /// - Returns: A styled Toggle view with a radio button.
         public func makeBody(configuration: Configuration) -> some View {
-            Button {
+            let state = ToggleState(configuration)
+            return Button {
                 if isEnabled {
                     configuration.isOn.toggle()
                 }
             } label: {
                 HStack(spacing: .xs) {
-                    Image(systemSymbol: configuration.isOn ? .checkmarkCircleFill : .circle)
+                    Image(systemSymbol: symbol(for: state))
                         .imageScale(.large)
-                        .foregroundColor(configuration.isOn ? theme.primary : theme.text2)
+                        .foregroundColor(state != .off ? theme.primary : theme.text2)
 
                     configuration.label
-                        .foregroundColor(configuration.isOn ? theme.text1 : theme.text2)
+                        .foregroundColor(state != .off ? theme.text1 : theme.text2)
 
                     if fullWidth {
                         Spacer()
@@ -52,17 +55,28 @@
                 }
                 .padding(ThemedToggleButtonStyle.Variant.primary.padding)
                 .font(style.getFont(for: theme))
-                .foregroundColor(configuration.isOn ? theme.text1 : theme.text2)
-                .background(configuration.isOn ? theme.primary.opacity(0.05) : theme.transparent)
+                .foregroundColor(state != .off ? theme.text1 : theme.text2)
+                .background(state != .off ? theme.primary.opacity(0.05) : theme.transparent)
                 .contentShape(RoundedRectangle(cornerRadius: .xxs))
                 .clipShape(RoundedRectangle(cornerRadius: .xxs))
                 .overlay(
                     RoundedRectangle(cornerRadius: .xxs)
-                        .stroke(configuration.isOn ? theme.primary : theme.transparent, lineWidth: 2)
+                        .stroke(state != .off ? theme.primary : theme.transparent, lineWidth: 2)
                 )
             }
             .buttonStyle(.plain)
             .toggleAccessibility(isOn: configuration.isOn)
+        }
+
+        private func symbol(for state: ToggleState) -> SFSymbol {
+            switch state {
+                case .off:
+                    .circle
+                case .on:
+                    .checkmarkCircleFill
+                case .mixed:
+                    .minusCircleFill
+            }
         }
     }
 

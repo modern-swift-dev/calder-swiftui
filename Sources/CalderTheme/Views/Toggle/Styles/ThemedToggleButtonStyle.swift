@@ -4,7 +4,10 @@
 
     /// A customizable toggle style supporting multiple visual variants (primary, secondary, tertiary, pill, link, round).
     ///
-    /// VoiceOver announces the control as a toggle with its on or off value.
+    /// While the toggle is off, every variant except the tertiary and link ones has a thin outline. When some of the
+    /// values the toggle stands for are on and others are off, every variant has a dashed outline in the accent color.
+    ///
+    /// VoiceOver announces the control as a toggle with its on, off, or mixed value.
     public struct ThemedToggleButtonStyle: ToggleStyle {
         /// Injected theme for color and font definitions.
         @Environment(\.theme) private var theme
@@ -32,7 +35,8 @@
         /// - Parameter configuration: Provides the toggle’s state and label view.
         /// - Returns: A styled Toggle button view.
         public func makeBody(configuration: Configuration) -> some View {
-            Button {
+            let state = ToggleState(configuration)
+            return Button {
                 if isEnabled {
                     configuration.isOn.toggle()
                 }
@@ -43,7 +47,7 @@
                     .foregroundStyle(
                         variant.foregroundShapeStyle(
                             theme: theme,
-                            isOn: configuration.isOn,
+                            state: state,
                             enabled: isEnabled
                         )
                     )
@@ -52,7 +56,7 @@
                     .background(
                         variant.backgroundView(
                             theme: theme,
-                            isOn: configuration.isOn,
+                            state: state,
                             enabled: isEnabled
                         )
                     )

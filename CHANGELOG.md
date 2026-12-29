@@ -24,6 +24,7 @@
 - `KeyboardObserver.isHardwareKeyboard` tells whether a hardware keyboard is connected, using `GCKeyboard` of the Game Controller framework, instead of guessing it from the height of the visible keyboard. It can be `true` while no keyboard is on screen, and hiding the keyboard no longer resets it (#275).
 - On tvOS, a focused button with `ThemedButtonStyle` or `BarButtonStyle` has a ring around it, and on visionOS these buttons have the system's hover effect in their own shape. They used to give no sign of which button a person is on. `SegmentedControl` and `FormButton` use these styles, so they change too. If your app draws its own focus effect around these buttons, remove it (#257).
 - In dark mode, the text and outline of the secondary, tertiary, and link variants of `ThemedButtonStyle`, including destructive ones, are lighter than `primary` and `error`, with a contrast ratio of at least 4.5 on the default backgrounds, and 7 with Increase Contrast. It was as low as 2.4, and Increase Contrast had no effect. Colours of your own theme are lightened only when they are hard to read on its `background3`, and a `custom` style is used as it is. `FormButton` changes too; filled buttons don't (#258).
+- An off toggle with `ThemedToggleButtonStyle` has a thin outline in the theme's `text3` colour, except in the tertiary and link variants. In light mode the outlined and filled variants used to look like plain text, white on white (#259).
 
 ### Source-breaking changes
 
@@ -103,6 +104,7 @@
 - `KeyboardObserver` counts a frame change of a local keyboard on screen as shown, so an observer created while the keyboard is up catches up at the next frame change (#275).
 - `KeyboardObserver.isHardwareKeyboard` is `true` on iPhone too when a hardware keyboard is connected (#275).
 - `UserNotificationService.hasRequestedAuthorization` is `true` as soon as the user has answered the prompt, whatever the answer. After a refusal it used to stay `false` until the app became active again (#276).
+- A mixed toggle, such as "Select all" with some items selected, looks different from an off one: the checkbox and radio styles show a minus sign, and `ThemedToggleButtonStyle` draws a dashed outline. It was drawn as off, while VoiceOver announced it as mixed (#259).
 
 ### Packaging, tooling, and documentation
 

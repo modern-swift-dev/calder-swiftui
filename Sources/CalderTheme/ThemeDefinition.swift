@@ -78,7 +78,7 @@
             light: .secondaryLabel,
             dark: .secondaryLabel
         )
-        /// Low-emphasis text, such as captions, and input borders. Defaults to the tertiary label color.
+        /// Low-emphasis text, such as captions, and the borders of inputs and off toggles. Defaults to the tertiary label color.
         public var text3: ThemeColor = .init(
             light: .tertiaryLabel,
             dark: .tertiaryLabel
