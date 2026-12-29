@@ -105,6 +105,7 @@
 - `KeyboardObserver.isHardwareKeyboard` is `true` on iPhone too when a hardware keyboard is connected (#275).
 - `UserNotificationService.hasRequestedAuthorization` is `true` as soon as the user has answered the prompt, whatever the answer. After a refusal it used to stay `false` until the app became active again (#276).
 - A mixed toggle, such as "Select all" with some items selected, looks different from an off one: the checkbox and radio styles show a minus sign, and `ThemedToggleButtonStyle` draws a dashed outline. It was drawn as off, while VoiceOver announced it as mixed (#259).
+- `EnvironmentValues.darkTheme` and `lightTheme` return every colour for their own appearance. The default backgrounds, borders, and text colours followed the view's colour scheme instead, so a dark card on a light screen had a white background and black text. Adaptive colours of your own theme are fixed in the same way; fixed colours are unchanged (#260).
 
 ### Packaging, tooling, and documentation
 

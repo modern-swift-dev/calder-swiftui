@@ -90,6 +90,10 @@ definition.background3 = ThemeColor(light: Color(nsColor: .textBackgroundColor))
 definition.textField = ThemeColor(light: Color(nsColor: .textBackgroundColor))
 ```
 
+The colors of ``SwiftUICore/EnvironmentValues/darkTheme`` and ``SwiftUICore/EnvironmentValues/lightTheme`` keep their
+appearance. Colors that adapt to the color scheme, such as the default `background1` and `text1`, used to follow
+the view's color scheme. If you set `.environment(\.colorScheme, .dark)` only to work around that, you can remove it.
+
 ### Buttons and toggles
 
 On tvOS, ``ThemedButtonStyle`` and ``BarButtonStyle`` draw a ring in the theme's `text1` color around the

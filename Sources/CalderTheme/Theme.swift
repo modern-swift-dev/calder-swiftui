@@ -37,6 +37,10 @@
         /// The dynamic content size for the font
         private let dynamicTypeSize: DynamicTypeSize
 
+        /// The environment that adaptive colors are resolved in, with this theme's color scheme, or `nil` to let them
+        /// follow the view that uses them.
+        private let resolutionEnvironment: EnvironmentValues?
+
         // MARK: - Initializer
 
         /// Initializes a `Theme` instance with a given theme definition, color scheme, and contrast setting.
@@ -50,133 +54,157 @@
             self.scheme = scheme
             self.contrast = contrast
             self.dynamicTypeSize = dynamicTypeSize
+            resolutionEnvironment = nil
+        }
+
+        /// Creates the theme of `environment` for `scheme`, whose colors don't follow the view that uses them.
+        fileprivate init(environment: EnvironmentValues, fixedScheme scheme: ColorScheme) {
+            definition = environment.themeDefinition
+            self.scheme = scheme
+            contrast = environment.colorSchemeContrast
+            dynamicTypeSize = environment.dynamicTypeSize
+            var environment = environment
+            environment.colorScheme = scheme
+            resolutionEnvironment = environment
         }
 
         // MARK: - Colors
 
+        private func color(_ themeColor: ThemeColor) -> Color {
+            let color = themeColor.getColor(scheme: scheme, contrast: contrast)
+            guard let environment = resolutionEnvironment else {
+                return color
+            }
+            var invertedEnvironment = environment
+            invertedEnvironment.colorScheme = scheme.inverted
+            let resolved = color.resolve(in: environment)
+            // A color that is the same in both schemes doesn't need fixing, so it stays the one of the definition.
+            return resolved == color.resolve(in: invertedEnvironment) ? color : Color(resolved)
+        }
+
         /// The accent color, from ``ThemeDefinition/primary``.
         public var primary: Color {
-            definition.primary.getColor(scheme: scheme, contrast: contrast)
+            color(definition.primary)
         }
 
         /// The color of text and symbols drawn over ``primary``.
         public var textOverPrimary: Color {
-            definition.textOverPrimary.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverPrimary)
         }
 
         /// The second accent color, from ``ThemeDefinition/secondary``.
         public var secondary: Color {
-            definition.secondary.getColor(scheme: scheme, contrast: contrast)
+            color(definition.secondary)
         }
 
         /// The color of text and symbols drawn over ``secondary``.
         public var textOverSecondary: Color {
-            definition.textOverSecondary.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverSecondary)
         }
 
         /// The base background color, from ``ThemeDefinition/background1``.
         public var background1: Color {
-            definition.background1.getColor(scheme: scheme, contrast: contrast)
+            color(definition.background1)
         }
 
         /// The second-level background color, from ``ThemeDefinition/background2``.
         public var background2: Color {
-            definition.background2.getColor(scheme: scheme, contrast: contrast)
+            color(definition.background2)
         }
 
         /// The third-level background color, from ``ThemeDefinition/background3``.
         public var background3: Color {
-            definition.background3.getColor(scheme: scheme, contrast: contrast)
+            color(definition.background3)
         }
 
         /// The color of high-emphasis text, from ``ThemeDefinition/text1``.
         public var text1: Color {
-            definition.text1.getColor(scheme: scheme, contrast: contrast)
+            color(definition.text1)
         }
 
         /// The color of secondary text, from ``ThemeDefinition/text2``.
         public var text2: Color {
-            definition.text2.getColor(scheme: scheme, contrast: contrast)
+            color(definition.text2)
         }
 
         /// The color of low-emphasis text and input borders, from ``ThemeDefinition/text3``.
         public var text3: Color {
-            definition.text3.getColor(scheme: scheme, contrast: contrast)
+            color(definition.text3)
         }
 
         /// The text field background color, from ``ThemeDefinition/textField``.
         public var textField: Color {
-            definition.textField.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textField)
         }
 
         /// The color for text being edited, from ``ThemeDefinition/textFieldEdit``.
         public var textFieldEdit: Color {
-            definition.textFieldEdit.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textFieldEdit)
         }
 
         /// The placeholder text color, from ``ThemeDefinition/textFieldPlaceholder``.
         public var textFieldPlaceholder: Color {
-            definition.textFieldPlaceholder.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textFieldPlaceholder)
         }
 
         /// The success status color, from ``ThemeDefinition/success``.
         public var success: Color {
-            definition.success.getColor(scheme: scheme, contrast: contrast)
+            color(definition.success)
         }
 
         /// The color of text and symbols drawn over ``success``.
         public var textOverSuccess: Color {
-            definition.textOverSuccess.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverSuccess)
         }
 
         /// The in-progress status color, from ``ThemeDefinition/inProgress``.
         public var inProgress: Color {
-            definition.inProgress.getColor(scheme: scheme, contrast: contrast)
+            color(definition.inProgress)
         }
 
         /// The color of text and symbols drawn over ``inProgress``.
         public var textOverInProgress: Color {
-            definition.textOverInProgress.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverInProgress)
         }
 
         /// The warning status color, from ``ThemeDefinition/warning``.
         public var warning: Color {
-            definition.warning.getColor(scheme: scheme, contrast: contrast)
+            color(definition.warning)
         }
 
         /// The color of text and symbols drawn over ``warning``.
         public var textOverWarning: Color {
-            definition.textOverWarning.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverWarning)
         }
 
         /// The error and destructive-action color, from ``ThemeDefinition/error``.
         public var error: Color {
-            definition.error.getColor(scheme: scheme, contrast: contrast)
+            color(definition.error)
         }
 
         /// The color of text and symbols drawn over ``error``.
         public var textOverError: Color {
-            definition.textOverError.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverError)
         }
 
         /// The informational status color, from ``ThemeDefinition/info``.
         public var info: Color {
-            definition.info.getColor(scheme: scheme, contrast: contrast)
+            color(definition.info)
         }
 
         /// The color of text and symbols drawn over ``info``.
         public var textOverInfo: Color {
-            definition.textOverInfo.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverInfo)
         }
 
         /// The color for inactive elements, from ``ThemeDefinition/inactive``.
         public var inactive: Color {
-            definition.inactive.getColor(scheme: scheme, contrast: contrast)
+            color(definition.inactive)
         }
 
         /// The color of text and symbols drawn over ``inactive``.
         public var textOverInactive: Color {
-            definition.textOverInactive.getColor(scheme: scheme, contrast: contrast)
+            color(definition.textOverInactive)
         }
 
         /// `Color.clear`, whatever the theme definition.
@@ -211,12 +239,12 @@
 
         /// The border color for the current scheme and contrast.
         public var border: Color {
-            definition.border.getColor(scheme: scheme, contrast: contrast)
+            color(definition.border)
         }
 
         /// The shadow color for the current scheme and contrast.
         public var shadow: Color {
-            definition.shadow.getColor(scheme: scheme, contrast: contrast)
+            color(definition.shadow)
         }
     }
 
@@ -248,13 +276,19 @@
         }
 
         /// The computed `Theme` object, based on the `themeDefinition`, dark color scheme, and current contrast setting.
+        ///
+        /// Its colors keep their dark value in a view with a light color scheme, also those that adapt to the
+        /// color scheme, such as the default ``Theme/background1`` and ``Theme/text1``.
         var darkTheme: Theme {
-            .init(definition: themeDefinition, scheme: .dark, contrast: colorSchemeContrast, dynamicTypeSize: dynamicTypeSize)
+            .init(environment: self, fixedScheme: .dark)
         }
 
         /// The computed `Theme` object, based on the `themeDefinition`, light color scheme, and current contrast setting.
+        ///
+        /// Its colors keep their light value in a view with a dark color scheme, also those that adapt to the
+        /// color scheme, such as the default ``Theme/background1`` and ``Theme/text1``.
         var lightTheme: Theme {
-            .init(definition: themeDefinition, scheme: .light, contrast: colorSchemeContrast, dynamicTypeSize: dynamicTypeSize)
+            .init(environment: self, fixedScheme: .light)
         }
     }
 
