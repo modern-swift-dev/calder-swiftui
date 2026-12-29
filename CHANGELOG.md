@@ -88,6 +88,7 @@
 - With a `limit` other than 1, the photo picker of `pickImages(source:limit:)` numbers the selected photos, and the images are returned in that order, as documented. They used to come in the picker's default order (#269).
 - The keyboard adjustment of `UIScrollView` adds exactly the height the keyboard covers. The inset was too small in an iPad window that doesn't start at the top of the screen, counted the bottom safe area twice, and grew each time the adjustment was cancelled with the keyboard up and set up again. Insets you change after the setup are kept, including the top one with `keepCentered` (#270).
 - `UIScrollView.scrollToSubview(_:)` shows the whole field when it has an input accessory view. Scrolling up could leave the field off screen, and scrolling down went too far (#270).
+- `reload(at:animated:duration:options:completion:)` of `UITableView` and `UICollectionView` calls its `completion` when `animated` is `false` too, before it returns, and then reloads the given rows or items without an animation (#271).
 
 ### Packaging, tooling, and documentation
 

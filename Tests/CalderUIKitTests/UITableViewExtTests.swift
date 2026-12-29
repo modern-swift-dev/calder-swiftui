@@ -378,6 +378,46 @@
                 #expect(tableView.cellForRow(at: IndexPath(row: 1, section: 0))?.textLabel?.text == "B")
             }
 
+            @Test(arguments: [[], [IndexPath(row: 0, section: 0)]], [true, false])
+            func `reload calls its completion once`(rows: [IndexPath], animated: Bool) async throws {
+                let (tableView, dataSource) = makeScrollableTableView()
+                let window = UIWindow(frame: tableView.bounds)
+                window.addSubview(tableView)
+                window.isHidden = false
+                defer { window.isHidden = true }
+
+                var completions = 0
+                tableView.reload(at: rows, animated: animated, duration: 0.01) { _ in completions += 1 }
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                while completions == 0, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                await Task.yield()
+
+                #expect(completions == 1)
+                withExtendedLifetime(dataSource) {}
+            }
+
+            @Test(arguments: [[], [IndexPath(row: 0, section: 0)]])
+            func `reload not animated adds no animations`(rows: [IndexPath]) {
+                let (tableView, dataSource) = makeScrollableTableView()
+                let window = UIWindow(frame: tableView.bounds)
+                window.addSubview(tableView)
+                window.isHidden = false
+                defer { window.isHidden = true }
+                tableView.layoutIfNeeded()
+
+                tableView.reload(at: rows, animated: false)
+                tableView.layoutIfNeeded()
+
+                #expect(animationCount(in: tableView.layer) == 0)
+                withExtendedLifetime(dataSource) {}
+            }
+
+            private func animationCount(in layer: CALayer) -> Int {
+                (layer.animationKeys() ?? []).count + (layer.sublayers ?? []).map(animationCount).reduce(0, +)
+            }
+
             /// A laid-out table with 100 rows, taller than its 480 point frame.
             private func makeScrollableTableView(trailingEmptySection: Bool = false) -> (UITableView, SimpleTableDataSource) {
                 let tableView = UITableView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))

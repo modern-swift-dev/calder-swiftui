@@ -95,6 +95,8 @@ Transitions and fades of child view controllers can overlap, and the child reque
 
 `UITableView.registerReusableCell(type:)` and `dequeueReusableCell(type:for:)` now use the full class name, `String(reflecting: type)`, as the reuse identifier, so nested classes with the same short name no longer replace each other. If you dequeue these cells with the short name yourself, for example `dequeueReusableCell(withIdentifier: "Cell", for: indexPath)`, UIKit no longer finds them: call `dequeueReusableCell(type:for:)`, or register the class with your own identifier. Cells you register yourself aren't affected.
 
+The `reload(at:animated:duration:options:completion:)` methods of `UITableView` and `UICollectionView` now call `completion` with `true` when `animated` is `false`, before they return. It used to be ignored, so remove code that does the same work after such a call.
+
 ### Image picking
 
 `UIViewController.openImagePicker(sender:allowEditing:canPickFromLibrary:buttonFileText:buttonCameraText:buttonCancelText:)` was removed. Its replacement, `pickImages(source:limit:)`, is `async throws` and returns the images directly, so the presenting view controller no longer conforms to `UIImagePickerControllerDelegate` and `UINavigationControllerDelegate`. The photo library now uses `PHPickerViewController`, which needs no photo-library permission and supports picking several images; the camera still uses `UIImagePickerController` and needs an `NSCameraUsageDescription`. The old method also showed an action sheet to choose between the camera and the library; the new one takes the source as an argument, so show your own choice first, and the editing option is gone.

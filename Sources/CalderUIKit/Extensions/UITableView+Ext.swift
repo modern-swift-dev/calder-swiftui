@@ -56,7 +56,9 @@
             ///   - animated: A boolean indicating whether to animate the reload. Defaults to `true`.
             ///   - duration: The duration of the reload animation. Defaults to 0.3 seconds.
             ///   - options: The animation options for the reload. Defaults to `.transitionCrossDissolve`.
-            ///   - completion: An optional completion handler to call after the animation finishes.
+            ///   - completion: An optional completion handler, called once. An animated reload calls it after the
+            ///     animation, with whether the animation finished; one without animation calls it with `true` before
+            ///     this method returns.
             func reload(
                 at indexPath: [IndexPath] = [],
                 animated: Bool = true,
@@ -65,11 +67,14 @@
                 completion: ((Bool) -> Void)? = nil
             ) {
                 guard animated else {
-                    if !indexPath.isEmpty {
-                        reloadRows(at: indexPath, with: .automatic)
-                    } else {
-                        reloadData()
+                    UIView.performWithoutAnimation {
+                        if !indexPath.isEmpty {
+                            reloadRows(at: indexPath, with: .none)
+                        } else {
+                            reloadData()
+                        }
                     }
+                    completion?(true)
                     return
                 }
 

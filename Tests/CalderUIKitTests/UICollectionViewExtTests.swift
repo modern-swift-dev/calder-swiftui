@@ -313,6 +313,46 @@
                 #expect(collectionView.cellForItem(at: IndexPath(item: 1, section: 0))?.accessibilityLabel == "B")
             }
 
+            @Test(arguments: [[], [IndexPath(item: 0, section: 0)]], [true, false])
+            func `reload calls its completion once`(items: [IndexPath], animated: Bool) async throws {
+                let (collectionView, dataSource) = makeScrollableCollectionView()
+                let window = UIWindow(frame: collectionView.bounds)
+                window.addSubview(collectionView)
+                window.isHidden = false
+                defer { window.isHidden = true }
+
+                var completions = 0
+                collectionView.reload(at: items, animated: animated, duration: 0.01) { _ in completions += 1 }
+                let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+                while completions == 0, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                await Task.yield()
+
+                #expect(completions == 1)
+                withExtendedLifetime(dataSource) {}
+            }
+
+            @Test(arguments: [[], [IndexPath(item: 0, section: 0)]])
+            func `reload not animated adds no animations`(items: [IndexPath]) {
+                let (collectionView, dataSource) = makeScrollableCollectionView()
+                let window = UIWindow(frame: collectionView.bounds)
+                window.addSubview(collectionView)
+                window.isHidden = false
+                defer { window.isHidden = true }
+                collectionView.layoutIfNeeded()
+
+                collectionView.reload(at: items, animated: false)
+                collectionView.layoutIfNeeded()
+
+                #expect(animationCount(in: collectionView.layer) == 0)
+                withExtendedLifetime(dataSource) {}
+            }
+
+            private func animationCount(in layer: CALayer) -> Int {
+                (layer.animationKeys() ?? []).count + (layer.sublayers ?? []).map(animationCount).reduce(0, +)
+            }
+
             /// A laid-out collection with 100 items, taller than its 480 point frame.
             private func makeScrollableCollectionView(trailingEmptySection: Bool = false) -> (UICollectionView, SimpleCollectionDataSource) {
                 let collectionView = createCollectionView()
