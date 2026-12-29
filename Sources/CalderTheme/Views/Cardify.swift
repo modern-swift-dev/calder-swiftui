@@ -5,7 +5,9 @@
     import SwiftUI
 
     /// A view modifier that wraps any view in a styled “card”:
-    /// applies the theme’s background, rounds its corners, and adds a subtle shadow.
+    /// places it on a thin or thick material, rounds its corners, and adds the theme's border and a subtle shadow.
+    ///
+    /// The background is always a material, so the theme's background colors don't affect it.
     ///
     /// `Cardify` provides a consistent visual presentation for content blocks,
     /// making them stand out and organizing information within the UI.
@@ -53,12 +55,12 @@
     }
 
     /// Applies a card-like style around the view:
-    /// uses `Cardify` to add background, rounded corners, and shadow.
+    /// uses `Cardify` to add a material background, rounded corners, a border, and a shadow.
     public extension View {
         /// Applies a card-like style to the view.
         ///
-        /// This modifier wraps the view in a styled "card," adding the theme's
-        /// background, rounded corners, and a subtle shadow, as defined by `Cardify`.
+        /// This modifier wraps the view in a styled "card," adding a material
+        /// background, rounded corners, a border, and a subtle shadow, as defined by `Cardify`.
         /// - Returns: A view with the card-like style applied.
         func cardify(
             horizontalPadding: CGFloat = .spacingMedium,

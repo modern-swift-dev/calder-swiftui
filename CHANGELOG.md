@@ -42,6 +42,7 @@
 - `ListRow` no longer sets the accessibility identifiers `list-row-header`, `list-row-body`, `list-row-detail-view`, and `list-row-accessory-view`, which replaced the identifiers set inside the row. Give the content, header, and detail your own identifiers to find them in UI tests (#239).
 - The default size of `FramedIcon` and the icon of a card-style `ListRow` grow with Dynamic Type. Pass a `size` to `FramedIcon` to keep it fixed (#241).
 - At accessibility text sizes, `FormField` and `FormSwitch` put the name above the content instead of breaking it in the middle of a word, and `FormHeader` shows its whole title on several lines instead of cutting it off (#242).
+- `FramedIcon` draws a background passed by the caller at full opacity instead of half, which also weakened the contrast of the icon. The default background looks the same. Pass `background.opacity(0.5)` to keep the previous look (#243).
 
 ### Source-breaking changes
 
@@ -161,6 +162,7 @@
 ### Packaging, tooling, and documentation
 
 - The documentation of `MapClusteringController` says that `clusterSize` is a fraction of the visible longitude span, not degrees, and that `clusterables(mode: .clustered)` returns the annotations inside the clusters, not the clusters (#217).
+- The documentation of `Header` explains that list spacing is set on the `List`: the header never removed it, and no longer applies modifiers that had no effect. The documentation of `Cardify` describes the material it draws, instead of a theme background (#243).
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).
 - The README and the getting-started page explain why Calder can't be combined with the original `swift-snapshot-testing` and `swift-markdown-ui` packages, and how to use the forks instead (#277).
 - The documentation of the synchronous `reload()` of a paginated `DataSource` states that the returned task keeps the data source alive until the request ends. It used to say the opposite (#211).

@@ -246,6 +246,8 @@ material. Review custom message boxes, and pass `Material.regular` to keep their
 
 A ``FramedIcon`` without a `size` and the icon of a ``ListRow`` created with a `title` grow with Dynamic Type. They
 keep their size at the default text size. Pass `size: 40` to keep a framed icon at 40 points at every text size.
+A `background` passed to ``FramedIcon`` is drawn at full opacity instead of half: pass `color.opacity(0.5)` to keep
+the previous look. The default background is unchanged.
 
 ### Charts
 

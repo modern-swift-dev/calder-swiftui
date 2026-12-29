@@ -11,6 +11,18 @@
     ///
     /// This view provides a consistent way to display titles, subtitles, and other
     /// content at the top of a screen or section, adhering to the app's theme.
+    ///
+    /// A row can't change the spacing of the list around it. To remove the space below the header, set the spacing
+    /// on the `List` itself, on the platforms that support it:
+    ///
+    /// ```swift
+    /// List {
+    ///     Header(mode: .insetGrouped) { Text("Orders") }
+    ///     Section { rows }
+    /// }
+    /// .listRowSpacing(0)
+    /// .listSectionSpacing(0)
+    /// ```
     public struct Header<Content: View>: View {
 
         /// Defines the visual and layout mode for the `Header`.
@@ -55,8 +67,8 @@
             self.content = content
         }
 
-        /// The content with 16 points of padding, as a list row without row or section separators and spacing
-        /// where the platform supports hiding them. ``mode`` sets the row insets.
+        /// The content with 16 points of padding, as a list row without row or section separators where the
+        /// platform supports hiding them. ``mode`` sets the row insets.
         public var body: some View {
             content()
                 .padding(.spacingMedium)
@@ -64,10 +76,6 @@
             #if !os(watchOS) && !os(tvOS)
                 .listRowSeparator(.hidden)
                 .listSectionSeparator(.hidden)
-            #endif
-            #if !os(macOS) && !os(watchOS) && !os(tvOS)
-            .listRowSpacing(0)
-            .listSectionSpacing(.zero)
             #endif
         }
     }

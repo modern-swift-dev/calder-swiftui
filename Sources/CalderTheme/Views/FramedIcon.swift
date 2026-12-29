@@ -13,7 +13,7 @@
     public struct FramedIcon: View {
 
         @Environment(\.theme) var theme
-        /// The background color for the frame. If `nil`, defaults to `theme.background3`.
+        /// The background color for the frame. If `nil`, defaults to `theme.background3` at half opacity.
         public var background: Color?
 
         /// The foreground color for the icon. If `nil`, defaults to `theme.text1`.
@@ -41,7 +41,7 @@
         /// - Parameters:
         ///   - icon: The image to display inside the frame.
         ///   - foreground: Optional color for the icon (defaults to `theme.text1`).
-        ///   - background: Optional frame background color (defaults to `theme.background3`).
+        ///   - background: Optional frame background color (defaults to `theme.background3` at half opacity).
         ///   - size: Width and height of the frame, used unchanged. Defaults to `nil`, which gives 40 points at the
         ///     default text size and grows with Dynamic Type.
         ///   - shape: The enclosing shape (e.g., `RoundedRectangle`, `Circle`). Defaults to `RoundedRectangle(cornerRadius: CGFloat.xxs)`.
@@ -63,7 +63,7 @@
         /// - Parameters:
         ///   - symbol: The symbol to display inside the frame.
         ///   - foreground: Optional color for the icon (defaults to `theme.text1`).
-        ///   - background: Optional frame background color (defaults to `theme.background3`).
+        ///   - background: Optional frame background color (defaults to `theme.background3` at half opacity).
         ///   - size: Width and height of the frame, used unchanged. Defaults to `nil`, which gives 40 points at the
         ///     default text size and grows with Dynamic Type.
         ///   - shape: The enclosing shape (e.g., `RoundedRectangle`, `Circle`). Defaults to `RoundedRectangle(cornerRadius: CGFloat.xxs)`.
@@ -85,8 +85,7 @@
         public var body: some View {
             let size = customSize ?? defaultSize
 
-            (background ?? theme.background3)
-                .opacity(0.5)
+            (background ?? theme.background3.opacity(0.5))
                 .frame(width: size, height: size)
                 .contentShape(AnyShape(shape))
                 .clipShape(AnyShape(shape))
