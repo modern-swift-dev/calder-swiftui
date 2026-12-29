@@ -30,6 +30,8 @@
 - After it reports a code, `BarcodeScanner` stays paused until the result is reset to `nil`, as documented, also when it leaves the screen and comes back. It used to resume and could overwrite the result. `BarcodeScannerViewController` likewise waits for `start()` after it calls its `callback`, instead of scanning again as soon as it reappears (#222).
 - `BarcodeSelector` and `BarcodeSelectorViewController` ask for camera access when it's undetermined, as the scanner does, instead of telling people to allow it in Settings, where the app has no camera switch yet. After `stop()`, `BarcodeSelectorViewController` stays stopped until `start()`, also when it leaves the screen and comes back (#225).
 - `PercentageCircle`, `PercentView`, and `ParetoChart` show and announce percentages with at most two fraction digits, such as "33.33%" instead of "33.333333%", like `PercentBar`. `PercentageCircle` keeps its text on one line and shrinks it when it doesn't fit (#228).
+- `ParetoChart` merges points that share a name into one category with the sum of their values, because a category has only one rank. It used to stack them and to draw a line point for each (#229).
+- The value axis marks of `VerticalBarChart` and `ParetoChart` are evenly spaced. They used to be uneven when the range didn't divide evenly, such as 0, 12, 24, 36, 48, and 50, and could print on top of each other. The percentage axis of `ParetoChart` has its own even marks, such as 0%, 20%, and 40% (#229).
 
 ### Source-breaking changes
 
@@ -129,6 +131,7 @@
 - The VoiceOver Audio Graph of every chart follows the chart's data, labels, and locale. It used to keep describing the first data set after a reload, filter, or locale change (#227).
 - The Audio Graph of `LineChart` includes the time when several points fall on the same day, instead of giving them all the same date (#227).
 - `PercentageCircle` and `PercentView` treat a value that isn't finite, such as 0/0, as zero in the text, the ring, and the accessibility value. `PercentageCircle` used to show "NaN%" inside a full ring (#228).
+- The value axis of `VerticalBarChart` fits points that share a name, which are stacked. The bars used to run through the title (#229).
 
 ### Packaging, tooling, and documentation
 

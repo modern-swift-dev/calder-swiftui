@@ -22,8 +22,7 @@
             /// Creates a category and its absolute value for a Pareto chart.
             ///
             /// A Pareto chart plots shares of a total, so negative values are clamped to zero.
-            /// Each point keeps its own identity, but points that share a name share a category
-            /// on the X-axis, so give each category a unique name.
+            /// Points that share a name are merged into one category with the sum of their values.
             /// - Parameters:
             ///   - name: The category label.
             ///   - value: The absolute value for the category. Negative values are treated as zero.
@@ -35,7 +34,7 @@
 
         /// Represents a processed data point with cumulative percentage for the Pareto chart.
         struct DataPoint: Identifiable {
-            /// The position of the point in the sorted data, unique even when names repeat.
+            /// The rank of the category in the sorted data.
             var id: Int
             /// The category name (X-axis).
             var name: String
@@ -47,7 +46,8 @@
             var cumulated: Double
         }
 
-        /// The requested number of intervals on the Y-axis. Values below one use one interval.
+        /// The requested number of intervals on each Y-axis. The marks are evenly spaced, so an axis can have
+        /// more intervals when its range doesn't divide evenly. Values below one use one interval.
         public var nbMarks: Int
 
         private var titleText: LocalizableText
@@ -174,13 +174,14 @@
         /// Initializes the Pareto chart with given raw data points.
         ///
         /// The points are plotted in descending order of value, as a Pareto chart requires.
-        /// Points with equal values keep their input order, and points may share a name.
+        /// Points that share a name are merged into one category with the sum of their values, and categories
+        /// with equal values keep their input order.
         /// Bar values and the percentage axis are formatted for the environment's locale.
         /// The chart provides an Audio Graphs descriptor, and VoiceOver reads the cumulative line
         /// as percentages.
         /// - Parameters:
         ///   - title: The title of the chart, displayed unchanged.
-        ///   - nbMarks: The number of marks on the Y-axis. Defaults to 5.
+        ///   - nbMarks: The requested number of intervals on each Y-axis. Defaults to 5.
         ///   - xAxisLabel: The label for the X-axis, displayed unchanged.
         ///   - leftYAxisTitle: The label for the left Y-axis, displayed unchanged.
         ///   - rightYAxisTitle: The label for the right Y-axis, displayed unchanged.
@@ -211,13 +212,14 @@
         ///
         /// SwiftUI looks up each label in its bundle and table using the environment's locale.
         /// The points are plotted in descending order of value, as a Pareto chart requires.
-        /// Points with equal values keep their input order, and points may share a name.
+        /// Points that share a name are merged into one category with the sum of their values, and categories
+        /// with equal values keep their input order.
         /// Bar values and the percentage axis are formatted for the environment's locale.
         /// The chart provides an Audio Graphs descriptor, and VoiceOver reads the cumulative line
         /// as percentages.
         /// - Parameters:
         ///   - title: The localized title of the chart.
-        ///   - nbMarks: The number of marks on the Y-axis. Defaults to 5.
+        ///   - nbMarks: The requested number of intervals on each Y-axis. Defaults to 5.
         ///   - xAxisLabel: The localized label for the X-axis.
         ///   - leftYAxisTitle: The localized label for the left Y-axis.
         ///   - rightYAxisTitle: The localized label for the right Y-axis.
@@ -371,20 +373,18 @@
                     // Right Y-Axis Markings (Percentage Scale)
                     AxisMarks(
                         position: .trailing,
-                        values: markValues()
+                        values: percentMarkValues
                     ) { value in
-                        AxisValueLabel(percentValue(for: value.as(Int.self) ?? 0, locale: locale))
+                        AxisValueLabel(percentValue(for: value.as(Double.self) ?? 0, locale: locale))
                             .font(.caption)
                             .foregroundStyle(theme.text3)
                         AxisTick()
-                            .foregroundStyle(theme.background3.opacity(0.25))
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
                             .foregroundStyle(theme.background3.opacity(0.25))
                     }
                 }
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }
-            .chartYScale(domain: 0 ... max(1, maxValue))
+            .chartYScale(domain: 0 ... axisMaximum)
             .chartLegend(.visible)
             .chartLegend(position: .bottom, alignment: .center, spacing: .spacingSmall)
             .padding(.spacingLarge)
@@ -393,16 +393,17 @@
         /// Computes evenly spaced Y-axis values for the left axis.
         /// - Returns: An array of `Int` values representing axis marks.
         func markValues() -> [Int] {
-            guard maxValue > 0 else {
-                return [0]
-            }
-            let step = max(1, maxValue / max(1, nbMarks))
-            var values: [Int] = []
-            for x in stride(from: 0, to: maxValue, by: step) {
-                values.append(x)
-            }
-            values.append(maxValue)
-            return values
+            ChartAxis.marks(in: 0 ... max(0, maxValue), intervals: nbMarks)
+        }
+
+        /// The top of the Y-axes: the left axis reads it as ``maxValue`` and the right axis as 100%.
+        private var axisMaximum: Int {
+            max(1, maxValue)
+        }
+
+        /// The positions of evenly spaced percentages on the right axis, from 0% to 100%.
+        private var percentMarkValues: [Double] {
+            ChartAxis.marks(in: 0 ... 100, intervals: nbMarks).map { Double($0) / 100 * Double(axisMaximum) }
         }
 
         /// The Audio Graphs description of the chart: one bar per category in plotted order, with the
@@ -416,7 +417,7 @@
             let valueTitle = ChartDescriptor.string(leftYAxisTitleText, locale: locale)
             let shareTitle = ChartDescriptor.string(rightYAxisTitleText, locale: locale)
             let points = dataPoints.map { (name: $0.name, value: Double($0.value), share: $0.share) }
-            let range = 0 ... Double(max(1, maxValue))
+            let range = 0 ... Double(axisMaximum)
             let gridlines = markValues().map(Double.init)
             return ChartDescriptor {
                 AXChartDescriptor(
@@ -449,23 +450,29 @@
         ///   - value: The value of the axis mark.
         ///   - locale: The locale used to format the percentage.
         /// - Returns: A string representing the percentage.
-        func percentValue(for value: Int, locale: Locale) -> String {
-            (maxValue > 0 ? Double(value) / Double(maxValue) : 0).formatted(.chartPercent(locale: locale))
+        func percentValue(for value: Double, locale: Locale) -> String {
+            (value / Double(axisMaximum)).formatted(.chartPercent(locale: locale))
         }
     }
 
     extension [ParetoChart.RawDataPoint] {
         /// Calculates the maximum value for Y-axis scaling, rounded up proportionally to the data.
         var maxValue: Int {
-            ChartAxis.niceMaximum(for: map(\.value).max() ?? 0)
+            ChartAxis.domain(ofStacked: map { (name: $0.name, value: $0.value) }).upperBound
         }
 
-        /// Sorts the points by descending value and computes their cumulative percentage.
+        /// One point per name, in order of first appearance, with the sum of the values of that name.
+        private var mergedByName: Self {
+            let totals = Dictionary(map { ($0.name, $0.value) }, uniquingKeysWith: ChartAxis.saturatedSum)
+            return ChartDescriptor.categories(map(\.name)).map { .init(name: $0, value: totals[$0] ?? 0) }
+        }
+
+        /// Merges the points by name, sorts them by descending value, and computes their cumulative percentage.
         /// The `cumulated` value is scaled to `maxValue` for display on the secondary Y-axis.
         var computedPoints: [ParetoChart.DataPoint] {
             let total = map(\.value).reduce(0, +)
             var cumulativeSum = 0
-            return sorted { $0.value > $1.value }.enumerated().map { index, point in
+            return mergedByName.sorted { $0.value > $1.value }.enumerated().map { index, point in
                 cumulativeSum += point.value
                 let share = total == 0 ? 0 : Double(cumulativeSum) / Double(total)
                 return .init(

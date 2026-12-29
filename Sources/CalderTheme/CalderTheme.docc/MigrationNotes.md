@@ -248,15 +248,17 @@ To let people select from a chart, pass a `selection` binding: the selected cate
 binding highlights the selection. Charts without a binding are drawn as before.
 
 Create Pareto chart categories with ``ParetoChart/RawDataPoint/init(name:value:)`` and pass
-them to the chart initializer. The chart plots categories in descending order of value, keeping
-the input order for ties, and clamps negative values to zero.
+them to the chart initializer. The chart merges points that share a name into one category with
+the sum of their values, plots categories in descending order of value, keeping the input order for
+ties, and clamps negative values to zero. ``VerticalBarChart`` stacks points that share a name.
 
 Vertical bar and Pareto charts support all-zero data with a zero axis mark. Their
-value axis maximum rounds the largest value up to the next multiple of its own order of
+value axis maximum rounds the highest bar up to the next multiple of its own order of
 magnitude, so `7` stays `7`, `15` becomes `20`, and `330` becomes `400`.
-``VerticalBarChart`` plots negative values below zero: its axis starts at the most negative value
-rounded down in the same way, such as `-50` for `-42`, and has a mark at that minimum.
-Tick counts below one use one interval, and tick spacing is always positive. Pareto
+``VerticalBarChart`` plots negative values below zero: its axis starts at the lowest bar
+rounded down in the same way, such as `-50` for `-42`. Axis marks are evenly spaced and include zero.
+When the range doesn't divide into the requested number of intervals, the spacing is rounded down to
+1, 2, or 5 times a power of ten, so there can be more marks. Tick counts below one use one interval. Pareto
 percentages remain finite when all category values are zero.
 
 ### Markdown

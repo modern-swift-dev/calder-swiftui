@@ -31,7 +31,8 @@
             }
         }
 
-        /// The requested number of intervals on the Y-axis. Values below one use one interval.
+        /// The requested number of intervals on the Y-axis. The marks are evenly spaced, so the axis can have
+        /// more intervals when the range doesn't divide evenly. Values below one use one interval.
         public var nbMarks: Int
 
         private var titleText: LocalizableText
@@ -117,9 +118,12 @@
         }
 
         /// The maximum value for scaling the Y-axis.
+        ///
+        /// It starts as the highest bar, rounded up proportionally to the data. Points that share a name
+        /// are stacked, so they count as one bar.
         public var maxValue: Int
 
-        /// The minimum value for scaling the Y-axis: `0`, or the most negative value rounded down
+        /// The minimum value for scaling the Y-axis: `0`, or the lowest bar rounded down
         /// to the next multiple of its own order of magnitude.
         let minValue: Int
 
@@ -158,10 +162,10 @@
         /// The chart provides an Audio Graphs descriptor with its title, axes, and values.
         /// - Parameters:
         ///   - title: The title of the chart, displayed unchanged.
-        ///   - nbMarks: The number of marks on the Y-axis. Defaults to 5.
+        ///   - nbMarks: The requested number of intervals on the Y-axis. Defaults to 5.
         ///   - xAxisLabel: The label for the X-axis, displayed unchanged.
         ///   - leftYAxisTitle: The label for the Y-axis, displayed unchanged.
-        ///   - points: An array of `VerticalBarChart.DataPoint` to display.
+        ///   - points: An array of `VerticalBarChart.DataPoint` to display. Points that share a name are stacked.
         ///   - selection: A binding to the selected category, or `nil` (the default) for a chart that people
         ///     can't select from. The chart writes the category people select along the X-axis and dims the other bars
         ///     while a category is selected.
@@ -194,10 +198,10 @@
         /// The chart provides an Audio Graphs descriptor with its title, axes, and values.
         /// - Parameters:
         ///   - title: The localized title of the chart.
-        ///   - nbMarks: The number of marks on the Y-axis. Defaults to 5.
+        ///   - nbMarks: The requested number of intervals on the Y-axis. Defaults to 5.
         ///   - xAxisLabel: The localized label for the X-axis.
         ///   - leftYAxisTitle: The localized label for the Y-axis.
-        ///   - points: An array of `VerticalBarChart.DataPoint` to display.
+        ///   - points: An array of `VerticalBarChart.DataPoint` to display. Points that share a name are stacked.
         ///   - selection: A binding to the selected category, or `nil` (the default) for a chart that people
         ///     can't select from. The chart writes the category people select along the X-axis and dims the other bars
         ///     while a category is selected.
@@ -238,8 +242,9 @@
             self.nbMarks = nbMarks
             self.xAxisLabelText = xAxisLabelText
             self.yAxisTitleText = yAxisTitleText
-            maxValue = points.maxValue
-            minValue = points.minValue
+            let domain = ChartAxis.domain(ofStacked: points.map { (name: $0.name, value: $0.value) })
+            maxValue = domain.upperBound
+            minValue = domain.lowerBound
             dataPoints = points
         }
 
@@ -365,36 +370,12 @@
             }
         }
 
-        /// Computes evenly spaced Y-axis values from zero to ``maxValue``, preceded by ``minValue``
-        /// when the data has negative values.
+        /// Computes evenly spaced Y-axis values that include zero, from ``minValue`` to ``maxValue``.
         /// - Returns: An array of `Int` values for axis marks.
         func markValues() -> [Int] {
-            let negativeMarks = minValue < 0 ? [minValue] : []
-            guard maxValue > 0 else {
-                return negativeMarks + [0]
-            }
-            let step = max(1, maxValue / max(1, nbMarks))
-            var values = negativeMarks
-            for x in stride(from: 0, to: maxValue, by: step) {
-                values.append(x)
-            }
-            values.append(maxValue)
-            return values
+            ChartAxis.marks(in: minValue ... max(0, maxValue), intervals: nbMarks)
         }
 
-    }
-
-    extension [VerticalBarChart.DataPoint] {
-        /// Calculates the maximum value for Y-axis scaling, rounded up proportionally to the data.
-        var maxValue: Int {
-            ChartAxis.niceMaximum(for: map(\.value).max() ?? 0)
-        }
-
-        /// Calculates the minimum value for Y-axis scaling: `0`, or the most negative value
-        /// rounded down proportionally to the data.
-        var minValue: Int {
-            -ChartAxis.niceMaximum(for: -Swift.max(map(\.value).min() ?? 0, -Int.max))
-        }
     }
 
 #endif

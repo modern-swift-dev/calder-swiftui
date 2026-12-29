@@ -61,15 +61,21 @@
             #expect(computed.map(\.cumulated) == [0])
         }
 
-        @Test func `duplicate names keep distinct identities`() {
-            let points: [ParetoChart.RawDataPoint] = [
+        @Test func `points that share a name become one category`() throws {
+            let chart = ParetoChart(title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "", points: [
+                .init(name: "Equipment", value: 30),
                 .init(name: "Other", value: 20),
-                .init(name: "Other", value: 10)
-            ]
+                .init(name: "Changeover", value: 10),
+                .init(name: "Other", value: 20)
+            ])
 
-            let ids = points.computedPoints.map(\.id)
+            let descriptor = chart.chartDescriptor(locale: Self.english).makeChartDescriptor()
 
-            #expect(Set(ids).count == 2)
+            #expect(chart.maxValue == 40)
+            let points = try #require(descriptor.series.first).dataPoints
+            #expect(points.map(\.xValue.__category) == ["Other", "Equipment", "Changeover"])
+            #expect(points.map { $0.yValue?.__number } == [40, 30, 10])
+            #expect(points.map { $0.__additionalValues.map(\.__number) } == [[0.5], [0.875], [1]])
         }
     }
 #endif
