@@ -163,6 +163,8 @@ Notification callbacks complete even when the service's weak delegate has been r
 
 The static `WKWebView.clearCaches()` clears the default website data store, the shared cookie storage, and the shared URL cache. It no longer clears a newly created non-persistent data store, which had no effect. To clear the data of a web view that uses its own data store, call the new instance method `clearCaches()` on that web view. Both methods now really remove the responses in the shared URL cache, and return only once they are gone; `URLSession.shared` opens new connections afterwards.
 
+`SelfSizingWebView` takes its height from the page's document instead of its scroll view's content size, so it also shrinks with its content, and `lastContentSize` can be shorter than `scrollView.contentSize`. To measure the document, it adds a user script and a message handler, in their own content world, to the configuration's `userContentController`. If you call `removeAllUserScripts()` on that controller, the view goes back to the scroll view's content size for the pages it loads next, and no longer shrinks. A page whose height grows with the view's, such as one with a `100vh` block and a footer, settles after a few updates; the part that doesn't fit scrolls inside the view.
+
 ### Capture devices
 
 The `AVCaptureDevice` access helpers `requestAccessFor(type:)`, `requestAccessForVideo()`, and `requestPermissionForAudio()` are now also available on macOS, in addition to iOS. A macOS app still needs the matching usage description in its `Info.plist` and the camera or microphone entitlement when sandboxed.

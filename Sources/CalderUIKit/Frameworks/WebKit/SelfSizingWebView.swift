@@ -8,6 +8,13 @@
         /// A self-sizing webview that will invalidate it's intrinsic content size
         /// to the content.
         ///
+        /// The height follows the page's document up and down. A page that grows with the view, such as one with a
+        /// `100vh` block and a footer, settles after a few updates, and the part that doesn't fit scrolls.
+        ///
+        /// To measure the document, the view adds a user script and a message handler to the configuration's
+        /// `userContentController`, in their own content world. Without that script, for example after
+        /// `removeAllUserScripts()`, the view has its scroll view's content height, which doesn't shrink.
+        ///
         /// Subclasses can override `intrinsicContentSize`, for example to cap the height.
         open class SelfSizingWebView: WKWebView {
 
@@ -18,6 +25,13 @@
                     setNeedsUpdateConstraints()
                     setNeedsLayout()
                     contentSizeChanged(lastContentSize)
+                }
+            }
+
+            /// The height of the page's document in CSS pixels, or `nil` when the page doesn't report one.
+            var documentHeight: CGFloat? {
+                didSet {
+                    contentSizeDidChange()
                 }
             }
 
@@ -54,9 +68,16 @@
                 contentSizeObservation = scrollView.observe(\.contentSize, options: .new) { [weak self] _, _ in
                     // UIKit changes scroll view content sizes on the main thread.
                     MainActor.assumeIsolated {
-                        self?.contentSizeDidChange()
+                        guard let self else {
+                            return
+                        }
+                        self.contentSizeDidChange()
+                        if self.documentHeight != nil {
+                            DocumentHeightReporter.measure(in: self)
+                        }
                     }
                 }
+                DocumentHeightReporter.install(in: configuration.userContentController)
             }
 
             /// Applies content size changes at most once every half second, ending with the latest size.
@@ -73,7 +94,10 @@
             }
 
             private func applyContentSize() {
-                let size = scrollView.contentSize
+                var size = scrollView.contentSize
+                if let documentHeight {
+                    size.height = documentHeight * scrollView.zoomScale
+                }
                 if size != lastContentSize {
                     lastContentSize = size
                 }
