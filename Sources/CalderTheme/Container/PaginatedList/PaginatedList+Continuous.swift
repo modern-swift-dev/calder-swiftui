@@ -231,7 +231,7 @@
                     PaginatedList.Continuous(dataSource: model) { data in
                         ListRow<ListRowBody, Never, Never>(content: {
                             ListRowBody(title: data.title.wrappedValue, subtitle: data.subtitle.wrappedValue, caption: nil)
-                        }, accessory: Image(systemSymbol: .chevronRight))
+                        }, accessory: Image(systemSymbol: .chevronForward))
                     }
                     #if !os(macOS) && !os(watchOS) && !os(tvOS)
                     .listStyle(.insetGrouped)

@@ -38,6 +38,9 @@
         public let header: @Sendable @MainActor () -> HeaderContentType?
 
         /// An optional accessory icon displayed at the end of the row (e.g., a chevron).
+        ///
+        /// The icon isn't mirrored in right-to-left layouts, so use a directional symbol such as `chevron.forward`
+        /// for an icon that should follow the layout direction.
         public let accessory: Image?
 
         @Environment(\.horizontalSizeClass) var horizontalSizeClass
@@ -51,7 +54,8 @@
         ///   - content: A `ViewBuilder` for the main content of the row.
         ///   - header: An optional `ViewBuilder` for the leading header view. Defaults to `nil`.
         ///   - detail: An optional `ViewBuilder` for the detail view. Defaults to `nil`.
-        ///   - accessory: An optional `Image` to use as an accessory icon. Defaults to `nil`.
+        ///   - accessory: An optional `Image` to use as an accessory icon. Defaults to `nil`. It isn't mirrored in
+        ///     right-to-left layouts: pass a directional symbol, such as `chevron.forward`, when it should be.
         ///   - compactDetailPositioning: The position of the detail view in compact size classes. Defaults to `.trailing`.
         public init(
             content: @escaping @Sendable @MainActor () -> BodyContentType,
@@ -74,7 +78,8 @@
         ///   - content: A `ViewBuilder` for the main content of the row.
         ///   - header: An optional `ViewBuilder` for the leading header view. Defaults to `nil`.
         ///   - detail: An optional `ViewBuilder` for the detail view. Defaults to `nil`.
-        ///   - symbol: The `SFSymbol` to use as the accessory icon.
+        ///   - symbol: The `SFSymbol` to use as the accessory icon. It isn't mirrored in right-to-left layouts: pass
+        ///     a directional symbol, such as `chevronForward`, when it should be.
         ///   - compactDetailPositioning: The position of the detail view in compact size classes. Defaults to `.trailing`.
         public init(
             content: @escaping @Sendable @MainActor () -> BodyContentType,
@@ -134,7 +139,6 @@
                     accessory
                         .symbolRenderingMode(.monochrome)
                         .renderingMode(.template)
-                        .flipsForRightToLeftLayoutDirection(true)
                         .imageScale(.small)
                         .foregroundStyle(theme.text3)
                         .accessibilityIdentifier("list-row-accessory-view")
@@ -203,7 +207,7 @@
                 }
             }
             self.detail = { detail.map { Text($0) } }
-            accessory = showChevron ? Image(systemSymbol: .chevronRight) : nil
+            accessory = showChevron ? Image(systemSymbol: .chevronForward) : nil
             compactDetailPositioning = .trailing
             presentation = .card
             cardBackground = background.map { AnyShapeStyle($0) }
@@ -237,7 +241,7 @@
                 }
             }
             self.detail = { detail.map { Text($0) } }
-            accessory = showChevron ? Image(systemSymbol: .chevronRight) : nil
+            accessory = showChevron ? Image(systemSymbol: .chevronForward) : nil
             compactDetailPositioning = .trailing
             presentation = .card
             cardBackground = background.map { AnyShapeStyle($0) }

@@ -123,9 +123,9 @@
 
             private var rows: some View {
                 Section {
-                    ListRow<_, Never, Never>(content: { ListRowBody(title: "Title", subtitle: "Subtitle", caption: "Caption") }, symbol: .chevronRight)
-                    ListRow<_, Never, Never>(content: { ListRowBody(title: "Title", subtitle: "Subtitle", caption: "Caption") }, symbol: .chevronRight)
-                    ListRow<_, Never, Never>(content: { ListRowBody(title: "Title", subtitle: "Subtitle", caption: "Caption") }, symbol: .chevronRight)
+                    ListRow<_, Never, Never>(content: { ListRowBody(title: "Title", subtitle: "Subtitle", caption: "Caption") }, symbol: .chevronForward)
+                    ListRow<_, Never, Never>(content: { ListRowBody(title: "Title", subtitle: "Subtitle", caption: "Caption") }, symbol: .chevronForward)
+                    ListRow<_, Never, Never>(content: { ListRowBody(title: "Title", subtitle: "Subtitle", caption: "Caption") }, symbol: .chevronForward)
                 }
             }
 

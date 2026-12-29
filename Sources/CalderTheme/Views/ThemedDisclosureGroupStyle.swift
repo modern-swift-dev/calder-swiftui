@@ -10,8 +10,8 @@
         /// with a rotating chevron indicator for expand/collapse.
         ///
         /// This style applies specific theming to the disclosure group's label and indicator,
-        /// ensuring consistency with the application's overall design. The chevron rotates 90 degrees
-        /// when the group is expanded, providing a clear visual cue to the user.
+        /// ensuring consistency with the application's overall design. The chevron points away from the label
+        /// and rotates 90 degrees to point down when the group is expanded, providing a clear visual cue to the user.
         ///
         /// The decorative chevron is hidden from assistive technologies; VoiceOver reads the label and
         /// the group's expanded or collapsed state.
@@ -42,7 +42,7 @@
 
                             Spacer()
 
-                            Image(systemSymbol: .chevronRight)
+                            Image(systemSymbol: .chevronForward)
                                 .font(.subheadline)
                                 .rotationEffect(configuration.isExpanded ? .degrees(90) : .zero)
                                 .accessibilityHidden(true)

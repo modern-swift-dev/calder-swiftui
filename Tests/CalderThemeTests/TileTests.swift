@@ -43,7 +43,7 @@
         }
 
         /// A 20 by 20 image that is opaque only in its five leftmost columns.
-        private static func leftBarImage() throws -> Image {
+        static func leftBarImage() throws -> Image {
             let context = try #require(CGContext(
                 data: nil,
                 width: 20,

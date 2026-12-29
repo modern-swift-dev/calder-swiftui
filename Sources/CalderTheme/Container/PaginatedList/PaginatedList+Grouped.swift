@@ -205,7 +205,7 @@
                                     subtitle: data.subtitle.wrappedValue,
                                     caption: nil
                                 )
-                            }, accessory: Image(systemSymbol: .chevronRight))
+                            }, accessory: Image(systemSymbol: .chevronForward))
                         }
                     )
                     #if !os(macOS) && !os(watchOS) && !os(tvOS)

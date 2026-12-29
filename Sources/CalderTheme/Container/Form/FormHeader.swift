@@ -91,7 +91,7 @@
                 NavigationStack {
                     List {
                         Section {
-                            FormFieldResponsive(name: "Test", accessory: Image(systemSymbol: .chevronRight)) { _ in
+                            FormFieldResponsive(name: "Test", accessory: Image(systemSymbol: .chevronForward)) { _ in
                                 Text(verbatim: "Value1")
                             }
                         } header: {

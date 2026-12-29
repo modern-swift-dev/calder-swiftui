@@ -223,6 +223,13 @@ Out-of-range configurations are clamped instead of trapping: `InputNumber` limit
 to `1...18` so accepted numbers always fit in `Int64`, `InputDecimal` treats a negative fraction
 digit limit as `0`, and `FormDatePicker` allows only its minimum date when the maximum is earlier.
 
+### Rows and state views
+
+The accessory image of a ``ListRow`` built from view builders and of ``FormFieldResponsive`` is no longer mirrored
+in right-to-left layouts, as in ``Tile``. A checkmark or a question mark used to be drawn reversed. An accessory
+that should follow the layout direction needs a directional symbol: replace `chevron.right` with
+`chevron.forward`, or `.chevronRight` with `.chevronForward`.
+
 ### Charts
 
 Charts accept localized titles and axis labels in the same way as other components; category

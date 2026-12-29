@@ -45,6 +45,9 @@
         /// `UserInterfaceSizeClass` for adaptive layout.
         public let content: @MainActor @Sendable (UserInterfaceSizeClass?) -> Content
         /// An optional accessory image (e.g., an SF Symbol) to display at the end of the field.
+        ///
+        /// The image isn't mirrored in right-to-left layouts, so use a directional symbol such as `chevron.forward`
+        /// for an image that should follow the layout direction.
         public let accessory: Image?
 
         @Environment(\.horizontalSizeClass) var horizontalSizeClass
@@ -54,7 +57,9 @@
         /// - Parameters:
         ///   - name: The label text for the form field, displayed unchanged.
         ///   - mandatory: A boolean value indicating if the field is required. Defaults to `false`.
-        ///   - accessory: An optional `Image` to display as an accessory. Defaults to `nil`.
+        ///   - accessory: An optional `Image` to display as an accessory. Defaults to `nil`. It isn't mirrored in
+        ///                right-to-left layouts: pass a directional symbol, such as `chevron.forward`, when it
+        ///                should be.
         ///   - content: A `ViewBuilder` that provides the content (e.g., a `Text` view, an `InputText`)
         ///              to be displayed alongside the field name. The `UserInterfaceSizeClass`
         ///              is passed to the content closure for adaptive layout.
@@ -74,7 +79,9 @@
         /// - Parameters:
         ///   - name: The localized label for the form field.
         ///   - mandatory: A boolean value indicating if the field is required. Defaults to `false`.
-        ///   - accessory: An optional `Image` to display as an accessory. Defaults to `nil`.
+        ///   - accessory: An optional `Image` to display as an accessory. Defaults to `nil`. It isn't mirrored in
+        ///                right-to-left layouts: pass a directional symbol, such as `chevron.forward`, when it
+        ///                should be.
         ///   - content: A `ViewBuilder` that provides the content (e.g., a `Text` view, an `InputText`)
         ///              to be displayed alongside the field name. The `UserInterfaceSizeClass`
         ///              is passed to the content closure for adaptive layout.
@@ -134,7 +141,6 @@
                 accessory
                     .symbolRenderingMode(.monochrome)
                     .renderingMode(.template)
-                    .flipsForRightToLeftLayoutDirection(true)
                     .imageScale(.small)
                     .foregroundStyle(theme.text2)
             }
@@ -161,11 +167,13 @@
         /// - Parameters:
         ///   - name: The label text for the form field, displayed unchanged.
         ///   - mandatory: A boolean value indicating if the field is required. Defaults to `false`.
-        ///   - accessory: An optional `Image` to display as an accessory. Defaults to a right chevron.
+        ///   - accessory: An `Image` to display as an accessory. Defaults to a chevron that points to the trailing
+        ///                edge. Another image isn't mirrored in right-to-left layouts: pass a directional symbol,
+        ///                such as `chevron.forward`, when it should be.
         init(
             name: String,
             mandatory: Bool = false,
-            accessory: Image = Image(systemSymbol: .chevronRight)
+            accessory: Image = Image(systemSymbol: .chevronForward)
         ) {
             self.init(nameText: .verbatim(name), mandatory: mandatory, accessory: accessory) { _ in EmptyView() }
         }
@@ -177,11 +185,13 @@
         /// - Parameters:
         ///   - name: The localized label for the form field.
         ///   - mandatory: A boolean value indicating if the field is required. Defaults to `false`.
-        ///   - accessory: An optional `Image` to display as an accessory. Defaults to a right chevron.
+        ///   - accessory: An `Image` to display as an accessory. Defaults to a chevron that points to the trailing
+        ///                edge. Another image isn't mirrored in right-to-left layouts: pass a directional symbol,
+        ///                such as `chevron.forward`, when it should be.
         init(
             name: LocalizedStringResource,
             mandatory: Bool = false,
-            accessory: Image = Image(systemSymbol: .chevronRight)
+            accessory: Image = Image(systemSymbol: .chevronForward)
         ) {
             self.init(nameText: .localized(name), mandatory: mandatory, accessory: accessory) { _ in EmptyView() }
         }
@@ -210,7 +220,7 @@
                             FormFieldResponsive(
                                 name: "Test",
                                 mandatory: mandatory,
-                                accessory: Image(systemSymbol: .chevronRight)
+                                accessory: Image(systemSymbol: .chevronForward)
                             ) { _ in
                                 Text(verbatim: mandatory ? "Value2" : "Value1")
                             }
