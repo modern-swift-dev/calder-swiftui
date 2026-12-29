@@ -97,6 +97,11 @@ definition.textField = ThemeColor(light: Color(nsColor: .textBackgroundColor))
 `InputPassword` hides its text by default. Pass `isSecuredEntry: false` to start with the
 password revealed.
 
+A sign-up form that applies `.textContentType(.newPassword)` to `InputPassword` should pass
+`contentType: .newPassword` to its initializer instead: the modifier doesn't apply while the password is
+visible. In a `Form` or `List`, only the eye button changes the visibility, no longer the whole row. The
+button uses the borderless style, so it has no bezel on macOS.
+
 Invalid `InputText` and `InputPassword` fields draw their error border even when
 `displayTextViewBorder` is `false`, and VoiceOver reads the invalid message as the field's hint.
 

@@ -48,6 +48,15 @@
             }
         }
 
+        /// Activates the element with the given label in a window that is already on screen.
+        /// - Returns: `true` if the element exists and handled the activation.
+        static func activate(_ label: String, in window: UIWindow) -> Bool {
+            enableAccessibility()
+            var objects: [NSObject] = []
+            collect(window, into: &objects)
+            return objects.first { $0.accessibilityLabel == label }?.accessibilityActivate() ?? false
+        }
+
         private static func withObjects<Value>(of view: some View, _ body: ([NSObject]) -> Value) -> Value {
             enableAccessibility()
             let controller = UIHostingController(rootView: view)

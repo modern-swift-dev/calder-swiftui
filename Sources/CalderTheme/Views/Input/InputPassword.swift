@@ -3,6 +3,13 @@
     import CalderUIKit
     import SFSafeSymbols
     import SwiftUI
+    #if os(macOS)
+        import AppKit
+    #elseif os(watchOS)
+        import WatchKit
+    #else
+        import UIKit
+    #endif
 
     /// A SwiftUI view for secure password input with a toggle to reveal/hide the text.
     ///
@@ -10,6 +17,23 @@
     /// switch between obscured and plain text visibility. It also supports leading accessories
     /// and displays validation messages.
     public struct InputPassword: View {
+
+        #if os(macOS)
+            /// The platform's type for the meaning of a text field's content.
+            public typealias ContentType = NSTextContentType
+        #elseif os(watchOS)
+            /// The platform's type for the meaning of a text field's content.
+            public typealias ContentType = WKTextContentType
+        #else
+            /// The platform's type for the meaning of a text field's content.
+            public typealias ContentType = UITextContentType
+        #endif
+
+        /// The two fields the view switches between.
+        private enum Field {
+            case secured
+            case revealed
+        }
 
         /// The theme of the environment.
         @Environment(\.theme) private var theme
@@ -87,6 +111,12 @@
         /// Focus state for the text field, allowing programmatic control of focus.
         @FocusState public var focused: Bool
 
+        /// The field with focus, used to move the focus to the other field when it replaces this one.
+        @FocusState private var focusedField: Field?
+
+        /// The content type of the field.
+        private let contentType: ContentType
+
         /// The horizontal size class of the environment.
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -103,6 +133,9 @@
         ///   - invalidMessage: An optional error message, also read by VoiceOver as the field's hint. Defaults to `nil`.
         ///   - isSecuredEntry: Whether the field initially hides its text. Defaults to `true`.
         ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text field. Defaults to `true`.
+        ///   - contentType: The content type the system uses to suggest passwords, whether or not the text is visible.
+        ///     Pass `.newPassword` where people choose a password. Defaults to `.password`. Don't set it with
+        ///     `textContentType(_:)`, which doesn't apply while the text is visible.
         public init(
             text: Binding<String>,
             placeholder: String = "",
@@ -110,7 +143,8 @@
             invalid: Bool = false,
             invalidMessage: String? = nil,
             isSecuredEntry: Bool = true,
-            displayTextViewBorder: Bool = true
+            displayTextViewBorder: Bool = true,
+            contentType: ContentType = .password
         ) {
             self.init(
                 text: text,
@@ -119,7 +153,8 @@
                 invalid: invalid,
                 invalidMessageText: invalidMessage.map(LocalizableText.verbatim),
                 isSecuredEntry: isSecuredEntry,
-                displayTextViewBorder: displayTextViewBorder
+                displayTextViewBorder: displayTextViewBorder,
+                contentType: contentType
             )
         }
 
@@ -137,6 +172,9 @@
         ///   - invalidMessage: An optional localized error message, also read by VoiceOver as the field's hint. Defaults to `nil`.
         ///   - isSecuredEntry: Whether the field initially hides its text. Defaults to `true`.
         ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text field. Defaults to `true`.
+        ///   - contentType: The content type the system uses to suggest passwords, whether or not the text is visible.
+        ///     Pass `.newPassword` where people choose a password. Defaults to `.password`. Don't set it with
+        ///     `textContentType(_:)`, which doesn't apply while the text is visible.
         public init(
             text: Binding<String>,
             placeholder: LocalizedStringResource,
@@ -144,7 +182,8 @@
             invalid: Bool = false,
             invalidMessage: LocalizedStringResource? = nil,
             isSecuredEntry: Bool = true,
-            displayTextViewBorder: Bool = true
+            displayTextViewBorder: Bool = true,
+            contentType: ContentType = .password
         ) {
             self.init(
                 text: text,
@@ -153,7 +192,8 @@
                 invalid: invalid,
                 invalidMessageText: invalidMessage.map(LocalizableText.localized),
                 isSecuredEntry: isSecuredEntry,
-                displayTextViewBorder: displayTextViewBorder
+                displayTextViewBorder: displayTextViewBorder,
+                contentType: contentType
             )
         }
 
@@ -164,7 +204,8 @@
             invalid: Bool,
             invalidMessageText: LocalizableText?,
             isSecuredEntry: Bool,
-            displayTextViewBorder: Bool
+            displayTextViewBorder: Bool,
+            contentType: ContentType
         ) {
             _text = text
             self.placeholderText = placeholderText
@@ -172,6 +213,7 @@
             self.invalid = invalid
             self.invalidMessageText = invalidMessageText
             self.displayTextViewBorder = displayTextViewBorder
+            self.contentType = contentType
             _isSecuredEntry = .init(initialValue: isSecuredEntry)
         }
 
@@ -190,19 +232,19 @@
 
                     Group {
                         if isSecuredEntry {
-                            SecureField(text: $text) {
-                                placeholderText.text
-                            }
+                            securedField
+                                .focused($focusedField, equals: .secured)
                         } else {
                             // Keep revealed passwords out of autocorrection and the keyboard's learned words.
                             TextField(text: $text) {
                                 placeholderText.text
                             }
-                            .textContentType(.password)
+                            .textContentType(contentType)
                             .autocorrectionDisabled()
                             #if !os(macOS)
                                 .textInputAutocapitalization(.never)
                             #endif
+                                .focused($focusedField, equals: .revealed)
                         }
                     }
                     .font(.body)
@@ -212,7 +254,11 @@
                     .accessibilityHint(invalidMessageText?.text ?? Text(verbatim: ""))
 
                     Button(action: {
+                        let isEditing = focusedField != nil
                         isSecuredEntry.toggle()
+                        if isEditing {
+                            focusedField = isSecuredEntry ? .secured : .revealed
+                        }
                     }, label: {
                         Image(systemSymbol: isSecuredEntry ? .eye : .eyeSlash)
                             .renderingMode(.template).scaledToFit()
@@ -220,6 +266,8 @@
                             .frame(width: 24, height: 24)
                             .foregroundColor(iconColor)
                     })
+                    // With the automatic style, a list makes the button the action of its whole row, and macOS draws a bezel.
+                    .buttonStyle(.borderless)
                     .accessibilityLabel(Text(revealButtonAccessibilityLabel))
                 }
                 .padding(.vertical, .spacingSmall)
@@ -248,6 +296,18 @@
                             .accessibilityHidden(true)
                     }
                 }
+            }
+        }
+
+        @ViewBuilder private var securedField: some View {
+            let field = SecureField(text: $text) {
+                placeholderText.text
+            }
+            if contentType == .password {
+                // The system treats secure fields as passwords, and a caller's `textContentType(_:)` still applies.
+                field
+            } else {
+                field.textContentType(contentType)
             }
         }
 

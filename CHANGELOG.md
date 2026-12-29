@@ -12,6 +12,7 @@
 ### Additions
 
 - `PaginatedList.DataSource.configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` configures the loaders and loads the first page only when the source has no page. Call it in a view's `task` to keep the loaded pages when people navigate back to the list; `configureAndLoad` always reloads (#207).
+- `InputPassword` takes a `contentType`, `.password` by default, that applies whether or not the password is visible. Pass `.newPassword` on sign-up forms (#198).
 
 ### Fixes
 
@@ -34,6 +35,7 @@
 - `InputNumber` with a `Double` binding uses the environment's locale from its first appearance, reformats its text when that locale changes, and accepts pasted numbers with grouping separators, such as "1,234" in `en_US` (#195).
 - The number inputs accept edits they used to revert: shortening a number longer than `maxIntegerDigits`, and deleting a negative number in Hebrew, Arabic, and Persian. A number pasted with a line break around it is stored instead of setting the value to `nil`, and pasted text with several numbers is rejected (#196).
 - `InputNumber` and `InputDecimal` show the stored value when the binding stores another one, for example to clamp it, and reformat their text when they lose focus. Rejecting a character no longer moves the caret to the end of the number (#197).
+- `InputPassword` changes the password's visibility only from its eye button: in a `Form` or `List`, tapping anywhere else on the row used to reveal it. The field keeps the focus when the visibility changes, and the button has no border on macOS (#198).
 
 ### Packaging, tooling, and documentation
 
