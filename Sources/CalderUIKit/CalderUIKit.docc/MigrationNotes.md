@@ -165,6 +165,8 @@ The `CIImage` helpers that accept a `UIImage` and metadata now apply the orienta
 
 The `CIImage` PNG conversions and writers produce 8 bits per channel instead of 16. To keep the extra precision of a deeper image, render it with `CIContext` directly.
 
+The `CIImage` PNG, JPEG, and HEIF conversions and writers now encode in the RGB color space of the image instead of always in sRGB, so a Display P3 photo gives a Display P3 file. Images without an RGB color space or a color profile, including most results of Core Image filters, are still encoded in sRGB. To encode in another color space, use `CIContext` directly. JPEG conversions of data and of `CIImage` now put transparent areas on white instead of black, like those of `UIImage`. `UIImage.resize(_:_:_:)` and `resizeToFit(_:_:)` still reduce colors to sRGB.
+
 `UIColor.asImage(_:)`, `asSquare(_:)`, `asCircle(_:)`, and `asOval(_:)` now render with `UIGraphicsImageRenderer`, so the images use the renderer format's scale (the main screen scale) instead of scale 1 and a zero size returns an empty image instead of asserting. `asOval(_:centered:)` is now `asOval(_:)`: the `centered` parameter was removed because the default `true` centred the path on the origin and drew only its bottom-right quarter. The oval now fills the whole image. `UIImage.tintGradient(colors:vertical:)` keeps the source image's scale and returns an empty image for an empty size.
 
 `UIImage.resizeToFit(_:_:)` now resizes images without a `CGImage`, such as those created from a `CIImage`, instead of silently returning the receiver. Like `resize(_:_:_:)`, it ignores the `orientation` argument for those images.

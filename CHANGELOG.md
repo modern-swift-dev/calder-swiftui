@@ -4,6 +4,7 @@
 
 ### Behaviour changes
 
+- The `CIImage` conversions and writers for PNG, JPEG, and HEIF keep the RGB colour space of the image, such as Display P3, instead of reducing its colours to sRGB. Images without an RGB colour space or a colour profile still become sRGB. Every JPEG conversion puts transparent areas on white; some used black (#249).
 - `UIImage.withColorMasked(_:_:)` and `withNoAlphaChannel()` return an image with the scale and pixel size of the original instead of the screen's scale. A 12-megapixel photo used to take about 1 GB of memory on a 3x screen (#247).
 - A vertical `UIImage.tintGradient(colors:vertical:)` runs from the top to the bottom, like gradients in UIKit and SwiftUI. It used to run from the bottom to the top; reverse `colors` to keep that. `UIImage.tint(_:)` returns an image with the scale and pixel size of the original instead of the screen's scale (#246).
 - On macOS, `Color.secondarySystemBackground`, `Color.tertiarySystemBackground`, and their grouped versions have their own values, so a card stands out from its background in light and dark mode. They all had the window's colour on recent macOS versions. This visibly changes views that use them, including `background2`, `background3`, and `textField` in the default `CalderTheme` theme. On tvOS, `Color.systemGray2` to `Color.systemGray6` have the values of iOS instead of one and the same grey (#256).

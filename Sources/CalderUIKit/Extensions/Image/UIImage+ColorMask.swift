@@ -122,7 +122,8 @@
         public extension UIImage {
             /// Renders an image without its alpha channel, removing any transparency.
             ///
-            /// The result has the image's scale and its orientation applied.
+            /// The result has the image's scale and its orientation applied. Wide-gamut colors, such as those of a
+            /// Display P3 photo, are kept.
             /// - Returns: A new `UIImage` with a fully opaque background.
             func withNoAlphaChannel() -> UIImage {
                 // The format of the image itself keeps its color space.

@@ -36,6 +36,8 @@
             ///
             /// The image is drawn with `orientation` applied, so an orientation that swaps width and height is
             /// taken into account. The result uses the main screen's preferred scale and a transparent background.
+            /// It has the standard range of colors: wide-gamut colors, such as those of a Display P3 photo, are
+            /// reduced to sRGB.
             ///
             /// - Parameters:
             ///   - target: The size of the thumbnail, in points.
@@ -63,7 +65,8 @@
             /// Generate a resize copy of the original picture, with the new size specified as an absolute value.
             ///
             /// The longer side of the image, after applying `orientation`, becomes `newSize` points. The result uses
-            /// the main screen's preferred scale.
+            /// the main screen's preferred scale and the standard range of colors: wide-gamut colors, such as those of
+            /// a Display P3 photo, are reduced to sRGB.
             ///
             /// - Parameters:
             ///   - newSize: The length of the longer side, in points.
