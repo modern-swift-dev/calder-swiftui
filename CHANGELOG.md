@@ -4,6 +4,7 @@
 
 ### Behaviour changes
 
+- `UIImage.withColorMasked(_:_:)` and `withNoAlphaChannel()` return an image with the scale and pixel size of the original instead of the screen's scale. A 12-megapixel photo used to take about 1 GB of memory on a 3x screen (#247).
 - A vertical `UIImage.tintGradient(colors:vertical:)` runs from the top to the bottom, like gradients in UIKit and SwiftUI. It used to run from the bottom to the top; reverse `colors` to keep that. `UIImage.tint(_:)` returns an image with the scale and pixel size of the original instead of the screen's scale (#246).
 - On macOS, `Color.secondarySystemBackground`, `Color.tertiarySystemBackground`, and their grouped versions have their own values, so a card stands out from its background in light and dark mode. They all had the window's colour on recent macOS versions. This visibly changes views that use them, including `background2`, `background3`, and `textField` in the default `CalderTheme` theme. On tvOS, `Color.systemGray2` to `Color.systemGray6` have the values of iOS instead of one and the same grey (#256).
 - `darken` and `lighten` keep a colour's opacity, so `Color.clear.darken()` stays clear. They used to make translucent colours more opaque. `LinearGradient(darken:)` and `LinearGradient(lighten:)` change in the same way (#255).
@@ -27,6 +28,7 @@
 
 ### Fixes
 
+- `UIImage.withColorMasked(_:_:)` changes only the pixels that match. In an image without an alpha channel, such as a JPEG, the others became translucent and took on the substitute colour, which also left a fringe on antialiased edges. Translucent pixels are compared by their own colour, and rotated images and SF Symbols keep their shape. `ColorRanges(_:_:)` matches the colour it was built from, also when a component isn't a whole number out of 255, as in `UIColor.orange` (#247).
 - `UIImage.tint(_:)` and `tintGradient(colors:vertical:)` keep the orientation and proportions of rotated and mirrored images, and the shape of SF Symbols, which came out stretched. `tintGradient` covers an image without an alpha channel, such as a JPEG, fully instead of using its brightness as a mask (#246).
 - Every system colour of CalderSwiftUI equals itself. On macOS `Color.systemGray2` to `Color.systemGray6` and `Color.opaqueSeparator`, and on tvOS the backgrounds and fills, didn't, so `onChange(of:)` could report changes that hadn't happened (#256).
 - `darken`, `lighten`, `blend`, `brighten`, and `dim` keep Display P3 colours in their gamut on iOS and macOS, and return the same colour for an amount of 0. `brighten` stops at full brightness, so the hue of a bright colour no longer shifts. The documentation describes the amount of `brighten` and `dim` as a relative factor, which it always was (#255).

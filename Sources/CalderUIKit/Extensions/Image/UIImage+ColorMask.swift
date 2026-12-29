@@ -18,6 +18,14 @@
             /// The Upper Bound. Value between 0 and 255.
             public private(set) var upper: CGFloat = 0
 
+            /// The 8-bit components, multiplied by `alpha`, of the colors in this range.
+            ///
+            /// The bounds are rounded like the components of a pixel. Filling rounds a component to the nearest value and
+            /// antialiasing rounds it down, so both count as in range.
+            fileprivate func premultiplied(by alpha: Int) -> ClosedRange<Int> {
+                Int(lower.rounded()) * alpha / 255 ... (Int(upper.rounded()) * alpha + 127) / 255
+            }
+
             /// Initializes a `ColorRange` with specified lower and upper bounds.
             /// - Parameters:
             ///   - lower: The lower range value, between 0 and 255.
@@ -113,60 +121,96 @@
 
         public extension UIImage {
             /// Renders an image without its alpha channel, removing any transparency.
+            ///
+            /// The result has the image's scale and its orientation applied.
             /// - Returns: A new `UIImage` with a fully opaque background.
             func withNoAlphaChannel() -> UIImage {
-                let renderer = UIGraphicsImageRenderer(size: size, format: UIGraphicsImageRendererFormat.opaque())
-                return renderer.image { [weak self] _ in
-                    self?.draw(at: .zero)
+                // The format of the image itself keeps its color space.
+                let format = imageRendererFormat
+                format.opaque = true
+                return rendering(format: format) { _, bounds in
+                    draw(in: bounds)
                 }
             }
 
             /// Masks specific colors within an image with a substitute color.
             ///
             /// Pixels whose red, green, and blue components, on a 0–255 scale, all fall within `range` are
-            /// replaced with `color`. Other pixels keep their original color.
+            /// replaced with `color` and keep their opacity. Other pixels are unchanged. The bounds of `range` are
+            /// rounded to whole numbers, like the components of a pixel. A translucent pixel is compared by its own
+            /// color, not by how it looks over a background; the more transparent it is, the less precise its color is.
+            ///
+            /// The result has the image's scale and its orientation applied.
             /// - Parameters:
             ///   - color: The `UIColor` to use as the substitute for the masked range.
             ///   - range: The `ColorRanges` defining the color components to be masked.
             /// - Returns: A new `UIImage` with the specified colors masked, or `nil` if the image's `cgImage` is unavailable.
             func withColorMasked(_ color: UIColor, _ range: ColorRanges) -> UIImage? {
-                let maskingColors: [CGFloat] = [range.red.lower, range.red.upper, range.green.lower, range.green.upper, range.blue.lower, range.blue.upper]
-                let bounds = CGRect(origin: .zero, size: size)
-
-                // Color masking requires 8-bit components and no alpha channel.
-                if let imageToMask = cgImage,
-                   let maskedImage = Self.opaqueRGBImage(imageToMask)?.copy(maskingColorComponents: maskingColors) {
-                    let renderer = UIGraphicsImageRenderer(size: size, format: UIGraphicsImageRendererFormat.transparent())
-                    return renderer.image { context in
-
-                        let cgContext: CGContext = context.cgContext
-                        cgContext.translateBy(x: 0, y: self.size.height)
-                        cgContext.scaleBy(x: 1.0, y: -1.0)
-                        cgContext.clip(to: bounds, mask: imageToMask)
-                        cgContext.setFillColor(color.cgColor)
-                        cgContext.fill(bounds)
-                        cgContext.draw(maskedImage, in: bounds)
-                    }
-                }
-                return nil
-            }
-
-            /// Redraws `image` into an 8-bit sRGB bitmap without an alpha channel, over a black background.
-            private static func opaqueRGBImage(_ image: CGImage) -> CGImage? {
-                guard let space = CGColorSpace(name: CGColorSpace.sRGB),
-                      let context = CGContext(
-                          data: nil,
-                          width: image.width,
-                          height: image.height,
-                          bitsPerComponent: 8,
-                          bytesPerRow: 0,
-                          space: space,
-                          bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-                      ) else {
+                guard let cgImage else {
                     return nil
                 }
-                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-                return context.makeImage()
+                // The format of a wide-gamut image keeps its color space; the default one depends on the screen.
+                let format = cgImage.colorSpace?.isWideGamutRGB == true ? imageRendererFormat : .transparent()
+                format.opaque = false
+                let upright = rendering(format: format) { _, bounds in
+                    draw(in: bounds)
+                }
+                guard let mask = upright.cgImage.flatMap({ Self.mask(of: $0, matching: range) }) else {
+                    return nil
+                }
+                return upright.rendering(format: format) { context, bounds in
+                    upright.draw(in: bounds)
+                    // Core Graphics draws masks from the bottom up.
+                    context.translateBy(x: 0, y: bounds.height)
+                    context.scaleBy(x: 1, y: -1)
+                    context.clip(to: bounds, mask: mask)
+                    context.setBlendMode(.sourceIn)
+                    context.setFillColor(color.cgColor)
+                    context.fill(bounds)
+                }
+            }
+
+            /// Returns a mask with the pixel size of `image`, white where its color is within `range` and black elsewhere.
+            private static func mask(of image: CGImage, matching range: ColorRanges) -> CGImage? {
+                let (width, height) = (image.width, image.height)
+                guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                      let source = CGContext(
+                          data: nil,
+                          width: width,
+                          height: height,
+                          bitsPerComponent: 8,
+                          bytesPerRow: width * 4,
+                          space: space,
+                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                      ),
+                      let mask = CGContext(
+                          data: nil,
+                          width: width,
+                          height: height,
+                          bitsPerComponent: 8,
+                          bytesPerRow: width,
+                          space: CGColorSpaceCreateDeviceGray(),
+                          bitmapInfo: CGImageAlphaInfo.none.rawValue
+                      ),
+                      let pixels = source.data?.assumingMemoryBound(to: UInt8.self),
+                      let matches = mask.data?.assumingMemoryBound(to: UInt8.self) else {
+                    return nil
+                }
+                source.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+                // The components are premultiplied, so each opacity has its own bounds.
+                let red = (0 ... 255).map(range.red.premultiplied(by:))
+                let green = (0 ... 255).map(range.green.premultiplied(by:))
+                let blue = (0 ... 255).map(range.blue.premultiplied(by:))
+                for index in 0 ..< width * height {
+                    let pixel = pixels + index * 4
+                    let alpha = Int(pixel[3])
+                    let isMatch = red[alpha].contains(Int(pixel[0]))
+                        && green[alpha].contains(Int(pixel[1]))
+                        && blue[alpha].contains(Int(pixel[2]))
+                    matches[index] = isMatch ? 255 : 0
+                }
+                return mask.makeImage()
             }
         }
     #endif

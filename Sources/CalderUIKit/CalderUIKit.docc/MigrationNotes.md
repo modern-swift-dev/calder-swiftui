@@ -151,6 +151,8 @@ The `CGContext` drawing helpers and the `CalderPlatformColor` and `CalderPlatfor
 
 `ColorRanges(_:_:)` and `ColorRanges(_:_:_:)` now convert color components to the 0–255 scale used by `ColorRange`, so `fuzz` is likewise expressed on the 0–255 scale. They also normalize each component range when the two colors are not ordered instead of crashing. `UIImage.withColorMasked(_:_:)` now masks images that have an alpha channel instead of returning `nil`.
 
+`UIImage.withColorMasked(_:_:)` now leaves the pixels that don't match unchanged, and matching pixels keep their opacity. Translucent pixels are compared by their own color instead of how they look on black, so translucent white now matches white. The bounds of the ranges are rounded to whole numbers before the comparison. `withColorMasked(_:_:)` and `withNoAlphaChannel()` return an image with the scale of the original instead of the main screen's scale.
+
 A vertical `UIImage.tintGradient(colors:vertical:)` now starts at the top instead of the bottom. Reverse `colors` to keep the previous direction. `UIImage.tint(_:)` now returns an image with the scale of the original instead of the main screen's scale, so its pixel size no longer depends on the device. Both draw the image as it is displayed, with its orientation applied.
 
 `UIImage.base64URLJpg()` now encodes JPEG data (at compression quality `1.0`) instead of labelling PNG data as `image/jpeg`. `base64URLPng()` and `base64URLJpg()` no longer insert line breaks into the Base64 payload. `base64()` and `base64String()` are unchanged and still wrap at 64 characters.
