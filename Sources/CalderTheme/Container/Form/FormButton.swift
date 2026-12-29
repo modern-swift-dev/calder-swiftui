@@ -89,8 +89,12 @@
                 .padding(.vertical, .spacingMedium)
             })
             .applyThemedStyle(variant: .tertiary(destructive: destructive, custom: nil))
+            #if os(tvOS)
+                // The row clips its content, so leave room for the sides of the focus ring.
+                .padding(.horizontal, .spacingSmall)
+            #endif
             #if !os(macOS) && !os(watchOS)
-                .listRowInsets(EdgeInsets())
+            .listRowInsets(EdgeInsets())
                 #if !os(tvOS)
                     .listRowSpacing(0)
                 #endif

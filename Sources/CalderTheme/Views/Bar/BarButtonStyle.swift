@@ -22,6 +22,7 @@
     /// - Automatic opacity adjustment for pressed and disabled states
     /// - Variant-specific padding and typography
     /// - Background styles ranging from transparent to filled capsules
+    /// - A ring around the focused button on tvOS, and a highlight when looked at on visionOS
     ///
     /// ## Example
     /// ```swift
@@ -135,6 +136,7 @@
         public func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .modifier(BarButtonLabelModifier(variant: variant, isPressed: configuration.isPressed))
+                .modifier(ButtonHighlightModifier(shape: .capsule))
         }
     }
 

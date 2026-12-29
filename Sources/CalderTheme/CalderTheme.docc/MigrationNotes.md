@@ -90,6 +90,13 @@ definition.background3 = ThemeColor(light: Color(nsColor: .textBackgroundColor))
 definition.textField = ThemeColor(light: Color(nsColor: .textBackgroundColor))
 ```
 
+### Buttons and toggles
+
+On tvOS, ``ThemedButtonStyle`` and ``BarButtonStyle`` draw a ring in the theme's `text1` color around the
+focused button. On visionOS, they have the system's hover effect. This includes ``SegmentedControl`` and
+``FormButton``. Leave some space around the buttons on tvOS, because the ring extends 10 points beyond them, and remove focus
+effects that you added yourself.
+
 ### Forms and inputs
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).

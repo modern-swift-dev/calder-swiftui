@@ -22,6 +22,7 @@
 - `UIScrollView.adjustInset(toCenterVertically:)` centres the content in the safe area instead of the whole view, unless `contentInsetAdjustmentBehavior` is `.never` (#270).
 - When several windows of an app are active at once, such as side by side on iPad, the `UIApplication` lookups, including `keyWindow(for:)`, `windowScene(for:)`, and `topMostPresentedViewController(for:)`, return the one with the active appearance first. They used to pick one of the key windows arbitrarily (#272).
 - `KeyboardObserver.isHardwareKeyboard` tells whether a hardware keyboard is connected, using `GCKeyboard` of the Game Controller framework, instead of guessing it from the height of the visible keyboard. It can be `true` while no keyboard is on screen, and hiding the keyboard no longer resets it (#275).
+- On tvOS, a focused button with `ThemedButtonStyle` or `BarButtonStyle` has a ring around it, and on visionOS these buttons have the system's hover effect in their own shape. They used to give no sign of which button a person is on. `SegmentedControl` and `FormButton` use these styles, so they change too. If your app draws its own focus effect around these buttons, remove it (#257).
 
 ### Source-breaking changes
 

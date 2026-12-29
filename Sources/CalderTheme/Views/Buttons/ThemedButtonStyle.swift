@@ -5,6 +5,9 @@
     import SwiftUI
 
     /// A custom `ButtonStyle` that applies a consistent theme to buttons based on various text styles and visual variants.
+    ///
+    /// On tvOS, the focused button has a ring around its shape. On visionOS, a button highlights when
+    /// a person looks at it.
     public struct ThemedButtonStyle: ButtonStyle {
         /// The current theme, injected via Environment.
         @Environment(\.theme) private var theme
@@ -49,6 +52,7 @@
                     .shadow(color: variant.shadowColor(theme: theme), radius: 4, x: 2, y: 2)
                 )
                 .opacity(configuration.isPressed ? 0.5 : 1.0)
+                .modifier(ButtonHighlightModifier(shape: variant.backgroundShape()))
         }
     }
 
