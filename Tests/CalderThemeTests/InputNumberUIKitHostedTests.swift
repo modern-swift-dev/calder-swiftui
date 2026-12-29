@@ -9,14 +9,17 @@
     @MainActor struct InputNumberUIKitHostedTests {
         @Observable fileprivate final class Model {
             var number = 12.5
+            var integer: Int64? = 1_293_456
             var locale = Locale(identifier: "en_US")
+            /// The largest value the binding stores.
+            var maximum = Double.greatestFiniteMagnitude
         }
 
         private struct Content: View {
-            @Bindable var model: Model
+            let model: Model
 
             var body: some View {
-                InputNumber(value: $model.number, placeholder: "Number")
+                InputNumber(value: Binding(get: { model.number }, set: { model.number = min($0, model.maximum) }), placeholder: "Number")
                     .environment(\.locale, model.locale)
             }
         }
@@ -45,6 +48,85 @@
 
             #expect(await settles(window) { field.text == "13.5" })
             #expect(model.number == 13.5)
+        }
+
+        private struct IntegerContent: View {
+            @Bindable var model: Model
+
+            var body: some View {
+                InputNumber(value: $model.integer, placeholder: "Integer")
+            }
+        }
+
+        @Test func `double field shows the stored value when the binding clamps`() async throws {
+            let model = Model()
+            model.maximum = 100
+            let window = makeWindow(Content(model: model))
+            defer { window.isHidden = true }
+            let field = try #require(textField(in: window))
+
+            for text in ["150", "1000"] {
+                field.text = text
+                sendEditingChanged(field)
+                await drainUpdates(window)
+                #expect(field.text == "100")
+                #expect(model.number == 100)
+            }
+
+            for text in ["100.", "-", "-.", "-1."] {
+                field.text = text
+                sendEditingChanged(field)
+                await drainUpdates(window)
+                #expect(field.text == text)
+            }
+        }
+
+        @Test func `double field reformats its text when it loses focus`() async throws {
+            let model = Model()
+            let window = makeWindow(Content(model: model))
+            defer { window.isHidden = true }
+            let field = try #require(textField(in: window))
+            try #require(field.becomeFirstResponder())
+            await drainUpdates(window)
+
+            field.text = "-"
+            sendEditingChanged(field)
+            await drainUpdates(window)
+            #expect(field.text == "-")
+            field.resignFirstResponder()
+
+            #expect(await settles(window) { field.text == "12.5" })
+            #expect(model.number == 12.5)
+        }
+
+        @Test(arguments: [true, false])
+        func `rejecting a character leaves the caret where it was`(isInteger: Bool) async throws {
+            let model = Model()
+            model.number = 1_293_456
+            let window = makeWindow(isInteger ? AnyView(IntegerContent(model: model)) : AnyView(Content(model: model)))
+            defer { window.isHidden = true }
+            let field = try #require(textField(in: window))
+            try #require(await settles(window) { field.text == "1293456" })
+            try #require(field.becomeFirstResponder())
+            let caret = try #require(field.position(from: field.beginningOfDocument, offset: 2))
+            field.selectedTextRange = field.textRange(from: caret, to: caret)
+            await drainUpdates(window)
+
+            field.insertText("x")
+            sendEditingChanged(field)
+            #expect(await settles(window) { field.text == "1293456" })
+            await drainUpdates(window)
+            #expect(caretOffset(field) == 2)
+
+            field.insertText("7")
+            sendEditingChanged(field)
+            #expect(await settles(window) { field.text == "12793456" })
+            await drainUpdates(window)
+            #expect(caretOffset(field) == 3)
+        }
+
+        private func caretOffset(_ field: UITextField) -> Int? {
+            field.selectedTextRange.map { field.offset(from: field.beginningOfDocument, to: $0.start) }
         }
 
         @Test(arguments: [

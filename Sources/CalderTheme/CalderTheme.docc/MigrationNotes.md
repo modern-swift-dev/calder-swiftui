@@ -138,6 +138,11 @@ Numeric inputs accept a minus sign as an intermediate editing state, allowing ne
 numbers to be typed from an empty field. The sign alone represents an absent numeric value.
 Decimal inputs also accept a separator typed first, as in ".5".
 
+When the binding stores another value than the one typed, for example because its setter clamps it, the
+field shows the stored value. Text that is only the start of a number, such as a lone minus sign, stays
+while the field is being edited. When the field loses focus, its text is reformatted from the stored value,
+so "1.50" becomes "1.5".
+
 The `Double` binding variant of `InputNumber` parses input with the decimal separator of the
 environment's locale, so "12,5" in French and "12.5" in English both store `12.5`. The field
 rejects text that isn't a number in that locale instead of storing `0`. The field

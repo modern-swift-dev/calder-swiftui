@@ -23,6 +23,10 @@
         @Binding public var value: Int64?
         /// The internal `String` representation of the input value, used for text field display.
         @State var textValue: String
+        /// The selection of the text field, used to keep the caret in place when the field replaces its text.
+        @State private var selection: TextSelection?
+        /// Whether the text field has focus.
+        @FocusState private var isFocused: Bool
 
         /// The placeholder text displayed when the input field is empty.
         let placeholder: LocalizableText
@@ -326,6 +330,7 @@
         private var integerBody: some View {
             InputText(
                 text: $textValue,
+                selection: $selection,
                 placeholderText: placeholder,
                 displayTextViewBorder: displayTextViewBorder,
                 invalid: invalid,
@@ -334,6 +339,7 @@
             #if !os(macOS) && !os(watchOS)
             .keyboardType(.numbersAndPunctuation)
             #endif
+            .focused($isFocused)
             .onChange(of: textValue, initial: false) { oldValue, newValue in
                 if oldValue != newValue {
                     // A formatted binding update must not round or truncate the source value.
@@ -342,72 +348,113 @@
                     }
                     let newText = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
                     if !isValidInput(text: newText, replacing: oldValue) {
-                        textValue = oldValue
+                        replaceText(newValue, with: oldValue)
                         return
                     }
                     if newText != newValue {
-                        textValue = newText
+                        replaceText(newValue, with: newText)
                     }
 
                     let newDoubleValue = parseInput(newText)
                     if value != newDoubleValue {
                         value = newDoubleValue
+                        // A binding can store another value, for example to clamp it.
+                        if value != newDoubleValue, !isPartialInput(newText) {
+                            replaceText(newText, with: formattedText(for: value))
+                        }
                     }
                 }
             }
             .onChange(of: value, initial: false) { _, newValue in
-                if parseInput(textValue) != newValue {
+                // A lone sign stores `nil`, which a binding can replace with a number. Keep the sign while editing.
+                if parseInput(textValue) != newValue, !(isFocused && isPartialInput(textValue)) {
                     textValue = formattedText(for: newValue)
+                }
+            }
+            .onChange(of: isFocused) {
+                if !isFocused {
+                    textValue = formattedText(for: value)
                 }
             }
         }
 
+        /// Returns whether valid text is only the start of a number, such as a lone sign.
+        private func isPartialInput(_ text: String) -> Bool {
+            !text.isEmpty && parseInput(text) == nil
+        }
+
+        /// Displays `newText` instead of the text the user has just edited and keeps the caret in place.
+        private func replaceText(_ text: String, with newText: String) {
+            selection = TextSelection.caret(movedFrom: selection, in: text, to: newText)
+            textValue = newText
+        }
+
         #if canImport(UIKit) && !os(watchOS)
             private func decimalBody(value: Binding<Double>) -> some View {
-                TextField(text: $textValue) {
-                    placeholder.text
-                }
-                .keyboardType(keyboardType)
-                .textFieldStyle(.plain)
-                .foregroundStyle(decimalIsValid(value.wrappedValue) ? theme.text1 : theme.error)
-                .padding(.spacingSmall)
-                .background(Material.thick)
-                .contentShape(RoundedRectangle(cornerRadius: .spacingSmall))
-                .clipShape(RoundedRectangle(cornerRadius: .spacingSmall))
-                .overlay {
-                    RoundedRectangle(cornerRadius: .spacingSmall)
-                        .stroke(decimalShowBorder ? theme.text3 : theme.transparent, lineWidth: 1)
-                }
-                .onChange(of: textValue, initial: false) { oldValue, newValue in
-                    // A formatted binding update must not round the source value.
-                    guard oldValue != newValue, newValue != Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale) else {
-                        return
+                decimalTextField
+                    .focused($isFocused)
+                    .keyboardType(keyboardType)
+                    .textFieldStyle(.plain)
+                    .foregroundStyle(decimalIsValid(value.wrappedValue) ? theme.text1 : theme.error)
+                    .padding(.spacingSmall)
+                    .background(Material.thick)
+                    .contentShape(RoundedRectangle(cornerRadius: .spacingSmall))
+                    .clipShape(RoundedRectangle(cornerRadius: .spacingSmall))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: .spacingSmall)
+                            .stroke(decimalShowBorder ? theme.text3 : theme.transparent, lineWidth: 1)
                     }
-                    let newText = Self.editableDecimalText(newValue, locale: locale, keyboardLocale: .current)
-                    // Reject text that isn't a number in the current locale instead of storing a stale or zero value.
-                    guard Self.acceptsDecimalText(newText, locale: locale, keyboardLocale: .current) else {
-                        textValue = oldValue
-                        return
-                    }
-                    if newText != newValue {
-                        textValue = newText
-                    }
-                    // A lone minus sign starts a negative number and leaves the binding unchanged.
-                    guard let parsedValue = Self.parseDecimal(newText, locale: locale, keyboardLocale: .current) else {
-                        return
-                    }
+                    .onChange(of: textValue, initial: false) { oldValue, newValue in
+                        // A formatted binding update must not round the source value.
+                        guard oldValue != newValue, newValue != Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale) else {
+                            return
+                        }
+                        let newText = Self.editableDecimalText(newValue, locale: locale, keyboardLocale: .current)
+                        // Reject text that isn't a number in the current locale instead of storing a stale or zero value.
+                        guard Self.acceptsDecimalText(newText, locale: locale, keyboardLocale: .current) else {
+                            replaceText(newValue, with: oldValue)
+                            return
+                        }
+                        if newText != newValue {
+                            replaceText(newValue, with: newText)
+                        }
+                        // A lone minus sign starts a negative number and leaves the binding unchanged.
+                        guard let parsedValue = Self.parseDecimal(newText, locale: locale, keyboardLocale: .current) else {
+                            return
+                        }
 
-                    value.wrappedValue = parsedValue
-                }
-                .onChange(of: value.wrappedValue, initial: false) { _, newValue in
-                    if Self.parseDecimal(textValue, locale: locale, keyboardLocale: .current) != newValue {
-                        textValue = Self.decimalText(for: newValue, zeroDisplay: decimalZeroDisplay, locale: locale)
+                        value.wrappedValue = parsedValue
+                        // A binding can store another value, for example to clamp it.
+                        if value.wrappedValue != parsedValue {
+                            replaceText(newText, with: Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale))
+                        }
                     }
-                }
-                // The initial update replaces text created before the environment's locale was available.
-                .onChange(of: locale, initial: true) {
-                    textValue = Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale)
-                }
+                    .onChange(of: value.wrappedValue, initial: false) { _, newValue in
+                        if Self.parseDecimal(textValue, locale: locale, keyboardLocale: .current) != newValue {
+                            textValue = Self.decimalText(for: newValue, zeroDisplay: decimalZeroDisplay, locale: locale)
+                        }
+                    }
+                    // The initial update replaces text created before the environment's locale was available.
+                    .onChange(of: locale, initial: true) {
+                        textValue = Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale)
+                    }
+                    .onChange(of: isFocused) {
+                        if !isFocused {
+                            textValue = Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale)
+                        }
+                    }
+            }
+
+            private var decimalTextField: some View {
+                #if os(tvOS)
+                    TextField(text: $textValue) {
+                        placeholder.text
+                    }
+                #else
+                    TextField(text: $textValue, selection: $selection) {
+                        placeholder.text
+                    }
+                #endif
             }
 
             /// Formats a decimal value for display, leaving the field empty for `0` when requested.

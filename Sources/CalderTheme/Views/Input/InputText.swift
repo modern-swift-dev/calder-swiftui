@@ -91,6 +91,8 @@
         private let showBorder: Bool
         private let style: Style
         private let verbatimPlaceholder: String?
+        /// The selection of a validated text field whose owner moves the caret, or `nil`.
+        private var selection: Binding<TextSelection?>?
 
         @Environment(\.isEnabled) private var isEnabled
 
@@ -154,8 +156,11 @@
         }
 
         /// Initializes a validated `InputText` view from text that's either verbatim or localized.
+        ///
+        /// tvOS and watchOS edit text in full screen and ignore `selection`.
         init(
             text: Binding<String>,
+            selection: Binding<TextSelection?>? = nil,
             placeholderText: LocalizableText,
             leftAccessory: Image? = nil,
             displayTextViewBorder: Bool,
@@ -163,6 +168,7 @@
             invalidMessageText: LocalizableText?
         ) {
             _text = text
+            self.selection = selection
             self.placeholderText = placeholderText
             self.leftAccessory = leftAccessory
             self.displayTextViewBorder = displayTextViewBorder
@@ -300,14 +306,12 @@
                             .accessibilityHidden(true)
                     }
 
-                    TextField(text: $text) {
-                        placeholderText.text
-                    }
-                    .focused($focused)
-                    .font(.body)
-                    .foregroundStyle(fgColor)
-                    .textFieldStyle(.plain)
-                    .accessibilityHint(invalidMessageText?.text ?? Text(verbatim: ""))
+                    validatedTextField
+                        .focused($focused)
+                        .font(.body)
+                        .foregroundStyle(fgColor)
+                        .textFieldStyle(.plain)
+                        .accessibilityHint(invalidMessageText?.text ?? Text(verbatim: ""))
                 }
                 .padding(.vertical, .spacingSmall)
                 .padding(.horizontal, .xs)
@@ -338,6 +342,24 @@
                 }
 
             }
+        }
+
+        @ViewBuilder private var validatedTextField: some View {
+            #if os(tvOS) || os(watchOS)
+                TextField(text: $text) {
+                    placeholderText.text
+                }
+            #else
+                if let selection {
+                    TextField(text: $text, selection: selection) {
+                        placeholderText.text
+                    }
+                } else {
+                    TextField(text: $text) {
+                        placeholderText.text
+                    }
+                }
+            #endif
         }
 
         private var standardBody: some View {

@@ -12,6 +12,10 @@
             var decimal: Double? = 12.5
             var locale = Locale(identifier: "en_US")
             var maxIntegerDigits = 15
+            /// The largest value the bindings store.
+            var maximum = Int64.max
+            /// The number the bindings store when the fields are cleared.
+            var clearedValue: Int64?
         }
 
         private struct Content: View {
@@ -19,8 +23,16 @@
 
             var body: some View {
                 VStack {
-                    InputNumber(value: Binding(get: { model.integer }, set: { model.integer = $0 }), placeholder: "Integer", maxIntegerDigits: model.maxIntegerDigits)
-                    InputDecimal(value: Binding(get: { model.decimal }, set: { model.decimal = $0 }), placeholder: "Decimal", maxFractionDigits: 2)
+                    InputNumber(
+                        value: Binding(get: { model.integer }, set: { model.integer = $0.map { min($0, model.maximum) } ?? model.clearedValue }),
+                        placeholder: "Integer",
+                        maxIntegerDigits: model.maxIntegerDigits
+                    )
+                    InputDecimal(
+                        value: Binding(get: { model.decimal }, set: { model.decimal = $0.map { min($0, Double(model.maximum)) } ?? model.clearedValue.map(Double.init) }),
+                        placeholder: "Decimal",
+                        maxFractionDigits: 2
+                    )
                 }
                 .environment(\.locale, model.locale)
             }
@@ -271,11 +283,209 @@
             #expect(model.decimal == 7)
         }
 
+        private struct StateContent: View {
+            @State private var integer: Int64? = 100
+            @State private var decimal: Double? = 100
+
+            var body: some View {
+                VStack {
+                    InputNumber(value: $integer, placeholder: "Integer")
+                    InputDecimal(value: $decimal, placeholder: "Decimal")
+                }
+            }
+        }
+
+        @Test func `numeric fields bound to view state keep the typed text`() async throws {
+            let window = makeWindow(StateContent())
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            for text in ["007", "-", "-1"] {
+                edit(integer, text: text)
+                await drainUpdates(content)
+                #expect(integer.stringValue == text)
+            }
+            for text in ["1.", "1.50", "-.", "-.5"] {
+                edit(decimal, text: text)
+                await drainUpdates(content)
+                #expect(decimal.stringValue == text)
+            }
+        }
+
+        @Test(arguments: ["Integer", "Decimal"])
+        func `numeric fields keep a lone sign when the binding replaces an absent value`(placeholder: String) async throws {
+            let model = Model()
+            model.clearedValue = 0
+            model.integer = 5
+            model.decimal = 5
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: placeholder) != nil })
+            let field = try #require(textField(in: content, placeholder: placeholder))
+            try #require(window.makeFirstResponder(field))
+            let editor = try #require(field.currentEditor() as? NSTextView)
+            await drainUpdates(content)
+
+            editor.insertText("-", replacementRange: NSRange(location: 0, length: 1))
+            await drainUpdates(content)
+            #expect(editor.string == "-")
+            #expect(model.integer == 0 || model.decimal == 0)
+
+            editor.insertText("", replacementRange: NSRange(location: 0, length: 1))
+            #expect(await settles(content) { editor.string == "0" })
+        }
+
+        @Test(arguments: ["Integer", "Decimal"])
+        func `binding changes replace the text of a focused numeric field`(placeholder: String) async throws {
+            let model = Model()
+            model.integer = 123_456
+            model.decimal = 123_456
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: placeholder) != nil })
+            let field = try #require(textField(in: content, placeholder: placeholder))
+            try #require(window.makeFirstResponder(field))
+            let editor = try #require(field.currentEditor() as? NSTextView)
+            editor.setSelectedRange(NSRange(location: 6, length: 0))
+            await drainUpdates(content)
+
+            model.integer = 7
+            model.decimal = 7
+            #expect(await settles(content) { editor.string == "7" })
+            await drainUpdates(content)
+
+            editor.insertText("8", replacementRange: editor.selectedRange())
+            #expect(await settles(content) { model.integer == 78 || model.decimal == 78 })
+        }
+
+        @Test func `mounted numeric fields show the stored value when the binding clamps`() async throws {
+            let model = Model()
+            model.maximum = 100
+            model.integer = nil
+            model.decimal = nil
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            for text in ["1", "15", "150", "1000", "999"] {
+                edit(integer, text: text)
+                edit(decimal, text: text)
+                await drainUpdates(content)
+            }
+
+            #expect(integer.stringValue == "100")
+            #expect(decimal.stringValue == "100")
+            #expect(model.integer == 100)
+            #expect(model.decimal == 100)
+        }
+
+        @Test func `mounted decimal field keeps partial input when the binding clamps`() async throws {
+            let model = Model()
+            model.maximum = 100
+            model.decimal = 100
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            for text in ["100.", "-", "-.", "-.0", "-1.", "-1.0"] {
+                edit(decimal, text: text)
+                await drainUpdates(content)
+                #expect(decimal.stringValue == text)
+            }
+            #expect(model.decimal == -1)
+        }
+
+        @Test(arguments: ["Integer", "Decimal"])
+        func `rejecting a character leaves the caret where it was`(placeholder: String) async throws {
+            let model = Model()
+            model.integer = 1_293_456
+            model.decimal = 1_293_456
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: placeholder) != nil })
+            let field = try #require(textField(in: content, placeholder: placeholder))
+            try #require(window.makeFirstResponder(field))
+            let editor = try #require(field.currentEditor() as? NSTextView)
+            editor.setSelectedRange(NSRange(location: 2, length: 0))
+            await drainUpdates(content)
+
+            editor.insertText("x", replacementRange: editor.selectedRange())
+            #expect(await settles(content) { editor.string == "1293456" })
+            await drainUpdates(content)
+            #expect(editor.selectedRange() == NSRange(location: 2, length: 0))
+
+            editor.insertText("7", replacementRange: editor.selectedRange())
+            #expect(await settles(content) { editor.string == "12793456" })
+            #expect(editor.selectedRange() == NSRange(location: 3, length: 0))
+        }
+
+        @Test func `rejecting a character is safe while the caret is in a longer text elsewhere`() async throws {
+            let model = Model()
+            model.decimal = 1
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+            let otherWindow = makeWindow(TextEditor(text: .constant("A longer text")))
+            defer { otherWindow.close() }
+            let otherContent = try #require(otherWindow.contentView)
+            let editor = try #require(textView(in: otherContent))
+            try #require(otherWindow.makeFirstResponder(editor))
+            editor.setSelectedRange(NSRange(location: 13, length: 0))
+            await drainUpdates(content)
+
+            edit(decimal, text: "1,")
+
+            #expect(await settles(content) { decimal.stringValue == "1" })
+            #expect(model.decimal == 1)
+        }
+
+        @Test func `numeric fields reformat their text when they lose focus`() async throws {
+            let model = Model()
+            model.integer = 5
+            model.decimal = 5
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            for (field, typed, displayed) in [(integer, "-", ""), (integer, "007", "7"), (decimal, "-", ""), (decimal, "1.50", "1.5")] {
+                try #require(window.makeFirstResponder(field))
+                let editor = try #require(field.currentEditor() as? NSTextView)
+                await drainUpdates(content)
+                editor.insertText(typed, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+                await drainUpdates(content)
+                #expect(editor.string == typed)
+
+                window.makeFirstResponder(nil)
+
+                #expect(await settles(content) { field.stringValue == displayed }, "\(typed)")
+            }
+        }
+
         private func makeWindow(model: Model) -> NSWindow {
+            makeWindow(Content(model: model))
+        }
+
+        private func makeWindow(_ view: some View) -> NSWindow {
             _ = NSApplication.shared
             let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 320, height: 160), styleMask: .borderless, backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
-            window.contentView = NSHostingView(rootView: Content(model: model))
+            window.contentView = NSHostingView(rootView: view)
             window.contentView?.layoutSubtreeIfNeeded()
             return window
         }
@@ -290,6 +500,10 @@
                 }
             }
             return nil
+        }
+
+        private func textView(in view: NSView) -> NSTextView? {
+            view as? NSTextView ?? view.subviews.lazy.compactMap { textView(in: $0) }.first
         }
 
         private func edit(_ field: NSTextField, text: String) {

@@ -23,6 +23,10 @@
         @Binding public var value: Double?
         /// The internal `String` representation of the input value, used for text field display.
         @State var textValue: String
+        /// The selection of the text field, used to keep the caret in place when the field replaces its text.
+        @State private var selection: TextSelection?
+        /// Whether the text field has focus.
+        @FocusState private var isFocused: Bool
 
         /// The placeholder text displayed when the input field is empty.
         let placeholder: LocalizableText
@@ -113,6 +117,7 @@
         public var body: some View {
             InputText(
                 text: $textValue,
+                selection: $selection,
                 placeholderText: placeholder,
                 displayTextViewBorder: displayTextViewBorder,
                 invalid: invalid,
@@ -121,6 +126,7 @@
             #if !os(macOS) && !os(watchOS)
             .keyboardType(.numbersAndPunctuation)
             #endif
+            .focused($isFocused)
             .onChange(of: textValue, initial: false) { oldValue, newValue in
                 if oldValue != newValue {
                     // A formatted binding update must not round or truncate the source value.
@@ -129,21 +135,26 @@
                     }
                     let newText = InputNumber.editableDecimalText(newValue, locale: locale, keyboardLocale: .current)
                     if !isValidInput(text: newText, locale: locale) {
-                        textValue = oldValue
+                        replaceText(newValue, with: oldValue)
                         return
                     }
                     if newText != newValue {
-                        textValue = newText
+                        replaceText(newValue, with: newText)
                     }
 
                     let newDoubleValue = parseInput(newText, locale: locale)
                     if value != newDoubleValue {
                         value = newDoubleValue
+                        // A binding can store another value, for example to clamp it.
+                        if value != newDoubleValue, !isPartialInput(newText) {
+                            replaceText(newText, with: formattedText(for: value))
+                        }
                     }
                 }
             }
             .onChange(of: value, initial: false) { _, newValue in
-                if parseInput(textValue, locale: locale) != newValue {
+                // A lone sign stores `nil`, which a binding can replace with a number. Keep the sign while editing.
+                if parseInput(textValue, locale: locale) != newValue, !(isFocused && isPartialInput(textValue)) {
                     textValue = formattedText(for: newValue)
                 }
             }
@@ -151,6 +162,22 @@
             .onChange(of: locale, initial: true) {
                 textValue = formattedText(for: value)
             }
+            .onChange(of: isFocused) {
+                if !isFocused {
+                    textValue = formattedText(for: value)
+                }
+            }
+        }
+
+        /// Returns whether valid text is only the start of a number, such as a lone sign.
+        private func isPartialInput(_ text: String) -> Bool {
+            !text.isEmpty && parseInput(text, locale: locale) == nil
+        }
+
+        /// Displays `newText` instead of the text the user has just edited and keeps the caret in place.
+        private func replaceText(_ text: String, with newText: String) {
+            selection = TextSelection.caret(movedFrom: selection, in: text, to: newText)
+            textValue = newText
         }
 
         private func formattedText(for value: Double?) -> String {
