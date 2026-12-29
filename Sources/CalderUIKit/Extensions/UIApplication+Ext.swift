@@ -10,12 +10,26 @@
                 Bundle.main.bundleIdentifier ?? ""
             }
 
-            /// The application's display name.
+            /// The name the system shows for the application: `CFBundleDisplayName`, or `CFBundleName` when the
+            /// application has no display name. Empty when it has neither.
             var displayName: String {
-                Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? ""
+                let bundle = Bundle.main
+                return bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+                    ?? bundle.object(forInfoDictionaryKey: kCFBundleNameKey as String) as? String
+                    ?? ""
             }
 
-            /// The application's current build number.
+            /// The application's build version, exactly as in `CFBundleVersion`, such as "42" or "1.2.3".
+            /// Empty when the application has none.
+            var buildVersion: String {
+                Bundle.main.object(forInfoDictionaryKey: kCFBundleVersionKey as String) as? String ?? ""
+            }
+
+            /// The application's current build number, or 0 when `CFBundleVersion` isn't a single integer.
+            ///
+            /// Deprecated because a build version can have several parts, such as "1.2.3", which this property
+            /// reports as 0.
+            @available(*, deprecated, message: "Use buildVersion instead. This property is 0 for a build such as 1.2.3.")
             var buildNumber: Int64 {
                 let value = Bundle.main.object(forInfoDictionaryKey: kCFBundleVersionKey as String) as? String
                 return value.flatMap(Int64.init) ?? 0

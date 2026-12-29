@@ -29,11 +29,13 @@
 ### Deprecations
 
 - The `focused` property of `InputText` and `InputPassword` is deprecated: setting it never moved the focus. Apply SwiftUI's `focused(_:)` modifier to the input instead (#202).
+- `UIApplication.buildNumber` is deprecated, because it is 0 for a build such as "1.2.3". Use the new `buildVersion` (#273).
 
 ### Additions
 
 - `PaginatedList.DataSource.configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` configures the loaders and loads the first page only when the source has no page. Call it in a view's `task` to keep the loaded pages when people navigate back to the list; `configureAndLoad` always reloads (#207).
 - `InputPassword` takes a `contentType`, `.password` by default, that applies whether or not the password is visible. Pass `.newPassword` on sign-up forms (#198).
+- `UIApplication.buildVersion` returns the app's `CFBundleVersion` as text, exactly as it is in the bundle (#273).
 
 ### Fixes
 
@@ -91,6 +93,8 @@
 - `UIScrollView.scrollToSubview(_:)` shows the whole field when it has an input accessory view. Scrolling up could leave the field off screen, and scrolling down went too far (#270).
 - `reload(at:animated:duration:options:completion:)` of `UITableView` and `UICollectionView` calls its `completion` when `animated` is `false` too, before it returns, and then reloads the given rows or items without an animation (#271).
 - `UIApplication.appInterfaceOrientation()` reads a visible inactive window before one in the background while no window is active, for example while Control Center is open (#272).
+- `UIApplication.displayName` falls back to `CFBundleName`, as the system does, when the app has no `CFBundleDisplayName`. It used to be empty (#273).
+- `openAppStore(country:appName:storeId:)` and `openAppStoreWriteReview(country:appName:storeId:)` escape the app's name, so a name with "?", "#", or "/" no longer cuts off the ID and the review action (#273).
 
 ### Packaging, tooling, and documentation
 

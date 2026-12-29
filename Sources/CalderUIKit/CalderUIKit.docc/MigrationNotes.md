@@ -85,6 +85,8 @@ Transitions and fades of child view controllers can overlap, and the child reque
 
 `UIApplication.suspendApplication()` and `UIApplication.exitApplication(_:code:)` are deprecated. `suspendApplication()` no longer sends a private selector and does nothing. `exitApplication(_:code:)` waits without blocking the main thread and no longer suspends the app before exiting. Apps should let the user leave instead of suspending or terminating themselves.
 
+`UIApplication.buildNumber` is deprecated. It's an `Int64`, so it is 0 for a build with several parts, such as "1.2.3". Use `buildVersion`, which returns the text of `CFBundleVersion`. If your builds are single integers and you need a number, use `Int64(UIApplication.shared.buildVersion)`.
+
 `UIDevice.isCar` is deprecated. `UIDevice.current.userInterfaceIdiom` never reports `.carPlay`, so the property was always `false`. Check `traitCollection.userInterfaceIdiom == .carPlay` on a view controller or screen in the CarPlay scene instead.
 
 `UIApplication.appInterfaceOrientation()` now falls back to the orientation of any connected window scene when no scene is foreground-active, such as during launch, and returns `.unknown` instead of `.portrait` when there is no window scene. A visible inactive scene, such as behind Control Center, comes before one in the background.
