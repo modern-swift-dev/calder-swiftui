@@ -200,7 +200,7 @@
             public private(set) lazy var scanRegionImageView: UIImageView = {
                 let scanRegionImageView = UIImageView(image: model.crossHairImage)
                 scanRegionImageView.accessibilityIdentifier = "scanRegionImageView"
-                scanRegionImageView.contentMode = .scaleToFill
+                scanRegionImageView.contentMode = model.crossHairImageScaleModel
                 scanRegionImageView.translatesAutoresizingMaskIntoConstraints = false
                 scanRegionImageView.tintColor = model.scanRegionImageTint
                 return scanRegionImageView

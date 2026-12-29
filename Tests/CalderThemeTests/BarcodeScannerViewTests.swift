@@ -70,6 +70,13 @@
                 #expect(!view.isSuspended)
             }
 
+            @Test(arguments: [UIView.ContentMode.center, .scaleAspectFit, .scaleToFill])
+            func `the crosshair uses the model's scale mode`(contentMode: UIView.ContentMode) {
+                let view = BarcodeScannerView(model: .init(crossHairImageScaleModel: contentMode))
+
+                #expect(view.scanRegionImageView.contentMode == contentMode)
+            }
+
             @Test func `layout without session sizes scan region`() {
                 let view = BarcodeScannerView(model: .init(crossHairImage: UIImage(), scanRegionWidthRatio: 0.2))
                 view.frame = CGRect(x: 0, y: 0, width: 200, height: 300)

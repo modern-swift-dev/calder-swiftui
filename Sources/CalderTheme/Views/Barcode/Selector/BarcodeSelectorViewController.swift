@@ -428,21 +428,12 @@
 
         // MARK: - RecognizedItem.Bounds Extension
         extension RecognizedItem.Bounds {
-            /// Calculates a `CGRect` from the recognized item's bounds with optional padding.
-            /// - Parameter padding: The amount of padding to apply around the bounds. Defaults to `0`.
-            /// - Returns: A `CGRect` representing the item's bounds with the specified padding.
+            /// Returns the smallest rectangle that contains the item's four corners, at any angle, with optional padding.
+            /// - Parameter padding: How much wider and taller the rectangle is than the item. Defaults to `0`.
+            /// - Returns: The padded rectangle, centered on the item.
             func cgRect(padding: CGFloat = 0) -> CGRect {
-                // Calculate the origin (top-left corner)
-                var origin = topLeft
-                origin.x -= (padding / 2.0)
-                origin.y -= (padding / 2.0)
-
-                // Calculate the width and height
-                let width = topRight.x - topLeft.x + padding
-                let height = bottomLeft.y - topLeft.y + padding
-
-                // Create and return the CGRect
-                return CGRect(x: origin.x, y: origin.y, width: width, height: height)
+                BarcodeScannerView.boundingRect(of: [topLeft, topRight, bottomRight, bottomLeft])
+                    .insetBy(dx: -padding / 2.0, dy: -padding / 2.0)
             }
         }
     #endif

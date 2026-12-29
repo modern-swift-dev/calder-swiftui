@@ -123,6 +123,8 @@
 - `BarcodeSelector` checks again whether it can scan when it appears and when the app becomes active, so its message goes away once camera access is allowed. It shows the message when it loses the camera while scanning, and doesn't scan again when it reappears with a code already selected (#225).
 - `BarcodeSelectorViewController` stops scanning before it calls its delegate, so calling `start()` in `onBarcodeRecognized(_:result:)` keeps scanning (#225).
 - The camera-access message of the barcode scanner and selector scrolls when it doesn't fit, for example at the largest text size on a small iPhone, where the Open Settings button was out of reach (#225).
+- The highlight of `BarcodeSelector` covers the whole code when the code is tilted (#226).
+- The barcode scanner draws its crosshair with the `crossHairImageScaleModel` of its model instead of always stretching it (#226).
 
 ### Packaging, tooling, and documentation
 
