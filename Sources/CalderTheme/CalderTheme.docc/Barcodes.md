@@ -28,6 +28,7 @@ in their `Info.plist`; otherwise the system terminates the app on its first came
 
 Pass a binding for the result and the scanner's state. The scanner pauses after it writes a
 result; set the `result` binding back to `nil` to scan the next code without recreating the view.
+Until then it stays paused, even when the user opens another screen and comes back.
 
 ```swift
 import AVFoundation
@@ -57,7 +58,8 @@ objects, such as faces.
 
 `BarcodeScanner` applies changes to its `state` after creation: `.suspended` pauses detection,
 `.scanning` resumes it (restarting the camera after `.finished`), and `.finished` stops the
-camera.
+camera. A change made while the scanner is off screen, for example in a tab that isn't selected,
+applies when it appears.
 
 ### Turn on the torch
 

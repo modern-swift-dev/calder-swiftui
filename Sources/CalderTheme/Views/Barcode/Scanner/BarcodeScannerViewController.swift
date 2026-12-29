@@ -19,7 +19,8 @@
             private let scannerModel: BarcodeScannerView.Model
             /// Called on the main actor with a scanned code's string value and type. Does nothing by default.
             ///
-            /// Detection is suspended before the call; call ``start()`` to scan the next code. When the scanner model has
+            /// Detection is suspended before the call, and stays suspended when the view disappears and comes back; call
+            /// ``start()`` to scan the next code. When the scanner model has
             /// a `repeatCooldown`, detection keeps running and this is called for every code.
             public var callback: (String, AVMetadataObject.ObjectType) -> Void = { _, _ in }
 
@@ -103,22 +104,33 @@
             /// The scanner state most recently applied with ``apply(_:)``.
             private(set) var state: BarcodeScanner.State = .pristine
 
-            /// Whether a delivered code is waiting for ``resultDidReset()`` before detection resumes.
+            /// Whether a delivered code is waiting for ``resultDidReset()`` or ``start()`` before detection resumes.
             private var isAwaitingResultReset = false
+
+            /// Whether the view is on screen or about to be. Off screen, state changes are only recorded.
+            private var isOnScreen = false
 
             /// Called just before the view appears.
             /// Resets the scanner and starts/resumes the scanning process, unless the applied state is
-            /// `.suspended` (the camera starts but detection stays paused) or `.finished` (nothing starts).
+            /// `.suspended` (the camera starts but detection stays paused) or `.finished` (nothing starts). After a
+            /// delivered code, only the camera starts: detection stays paused until ``start()``.
             override public func viewWillAppear(_ animated: Bool) {
                 super.viewWillAppear(animated)
+                isOnScreen = true
                 switch state {
                     case .pristine,
                          .scanning:
-                        start()
+                        if isAwaitingResultReset {
+                            startCameraIfPermitted()
+                        } else {
+                            start()
+                        }
                     case .suspended:
+                        barcodeScanner.suspend()
                         startCameraIfPermitted()
                     case .finished:
-                        break
+                        barcodeScanner.suspend()
+                        stop()
                 }
             }
 
@@ -126,13 +138,15 @@
             /// Suspends the scanning process.
             override public func viewWillDisappear(_ animated: Bool) {
                 super.viewWillDisappear(animated)
+                isOnScreen = false
                 barcodeScanner.suspend()
             }
 
-            /// Start scanning
+            /// Starts scanning for a new code, also after a delivered one.
             ///
             /// The camera starts once camera access is granted; the user is prompted when access is undetermined.
             public func start() {
+                isAwaitingResultReset = false
                 barcodeScanner.resetLastScan()
                 startCameraIfPermitted()
                 barcodeScanner.resume()
@@ -177,12 +191,19 @@
             ///
             /// `.scanning` starts the camera if needed and resumes detection, `.suspended` pauses detection while
             /// the camera keeps running, and `.finished` pauses detection and stops the camera. `.pristine` changes nothing.
+            /// Off screen, the state is only recorded, and applies when the view appears.
             /// - Parameter newState: The state to apply.
             func apply(_ newState: BarcodeScanner.State) {
                 guard newState != state else {
                     return
                 }
                 state = newState
+                if newState == .scanning {
+                    isAwaitingResultReset = false
+                }
+                guard isOnScreen else {
+                    return
+                }
 
                 switch newState {
                     case .pristine:
@@ -331,14 +352,15 @@
             /// Resumes detection after the caller clears a delivered result.
             ///
             /// Does nothing unless a code was delivered since the last reset, or when the applied state is
-            /// `.suspended` or `.finished`. The same code can be scanned again after a reset.
+            /// `.suspended` or `.finished`. Off screen, detection resumes when the view appears. The same code can be
+            /// scanned again after a reset.
             func resultDidReset() {
                 guard isAwaitingResultReset else {
                     return
                 }
                 isAwaitingResultReset = false
 
-                guard state == .pristine || state == .scanning else {
+                guard isOnScreen, state == .pristine || state == .scanning else {
                     return
                 }
                 barcodeScanner.resetLastScan()

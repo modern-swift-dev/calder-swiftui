@@ -27,6 +27,7 @@
 - An off toggle with `ThemedToggleButtonStyle` has a thin outline in the theme's `text3` colour, except in the tertiary and link variants. In light mode the outlined and filled variants used to look like plain text, white on white (#259).
 - A button with `role: .destructive` is drawn in the error colour by `ThemedButtonStyle` and `BarButtonStyle`, which ignored the role. The themed variants look like their `destructive: true` version, unless they have a `custom` style; pills keep their colours. The `.primary` bar variant looks like `.destructive`, and the text and outline of the other bar variants change (#261).
 - `BarcodeGeneratorView` scales its code to fill the space it's given, keeping its proportions, so a frame sets the size of the code. It used to draw every code at a fixed size, so a Code 128 barcode for a short URL was cut off on an iPhone and couldn't be scanned. Give the view a frame where it now grows larger than you want (#220).
+- After it reports a code, `BarcodeScanner` stays paused until the result is reset to `nil`, as documented, also when it leaves the screen and comes back. It used to resume and could overwrite the result. `BarcodeScannerViewController` likewise waits for `start()` after it calls its `callback`, instead of scanning again as soon as it reappears (#222).
 
 ### Source-breaking changes
 
@@ -111,6 +112,7 @@
 - Clicking or tapping anywhere within the padding of a bar button activates it. In the `.regular` variant, the default of `ToolbarButton`, and in `.title`, only the text or symbol reacted (#261).
 - `ToolbarTitle` is a heading for VoiceOver, so the headings rotor finds it (#261).
 - A continuous barcode scanner reports every code in view, each with its own cooldown. It only read the first code of each frame, so a second code beside it was never reported (#221).
+- Changing the `state` of a `BarcodeScanner` that is off screen, for example in a tab that isn't selected, applies when the scanner appears. Changing it to `.scanning` used to turn the camera on, or ask for camera access, behind another tab (#222).
 
 ### Packaging, tooling, and documentation
 

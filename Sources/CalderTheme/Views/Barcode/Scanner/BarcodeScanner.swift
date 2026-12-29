@@ -34,7 +34,8 @@
 
             /// Represents the different states of the barcode scanner.
             ///
-            /// Changing the state passed to ``BarcodeScanner`` takes effect on the next SwiftUI update.
+            /// Changing the state passed to ``BarcodeScanner`` takes effect on the next SwiftUI update, or when the scanner
+            /// appears if it's off screen, for example in a tab that isn't selected.
             public enum State {
                 /// Initial state. The scanner starts scanning when it appears, as with ``scanning``.
                 case pristine
@@ -50,7 +51,8 @@
 
             /// A binding to the scan result containing the scanned string and its metadata object type.
             ///
-            /// The scanner pauses after it writes a result. Set the binding back to `nil` to scan the next code.
+            /// The scanner pauses after it writes a result. Set the binding back to `nil` to scan the next code. Until then
+            /// the scanner stays paused, even when it leaves the screen and comes back.
             @Binding public var result: ScanResult?
             /// The current state of the scanner.
             public var state: State
@@ -161,7 +163,7 @@
 
             /// Updates the underlying `BarcodeScannerViewController` when the SwiftUI view's state changes.
             ///
-            /// A changed ``state`` takes effect immediately: `.scanning` resumes detection, `.suspended` pauses it,
+            /// A changed ``state`` takes effect immediately while the scanner is on screen: `.scanning` resumes detection, `.suspended` pauses it,
             /// and `.finished` stops the camera. Resetting ``result`` to `nil` after a scan resumes detection
             /// unless the state is `.suspended` or `.finished`. The coordinator writes scan results to the current
             /// ``result`` binding.

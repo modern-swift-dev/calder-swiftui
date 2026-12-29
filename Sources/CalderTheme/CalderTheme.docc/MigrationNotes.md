@@ -274,6 +274,11 @@ catalog and use the environment's locale. Their English text is unchanged.
 ``BarcodeGeneratorView`` scales its code to fill the space it's given instead of drawing it at a fixed
 size. Give it a frame to set the size of the code. Barcodes wider than the screen are no longer cut off.
 
+`BarcodeScanner` stays paused after a scan until its `result` is reset to `nil`, also when it leaves the
+screen and comes back. If you use `BarcodeScannerViewController` directly and scan again after returning
+from another screen, call `start()`, for example in `viewWillAppear(_:)`: the controller no longer resumes
+by itself after it has called its `callback`.
+
 `BarcodeScanner` has a `torch` binding, off by default, that turns the torch on or off while the
 camera runs; a device without a torch ignores it. Existing scanners behave as before.
 
