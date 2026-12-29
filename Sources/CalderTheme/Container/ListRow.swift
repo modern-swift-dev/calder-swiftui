@@ -8,7 +8,8 @@
     /// A reusable list row view that supports displaying an icon, a title, a subtitle,
     /// a detail view, and an accessory icon.
     ///
-    /// The layout of the row adapts based on the `horizontalSizeClass`.
+    /// The layout of the row adapts based on the `horizontalSizeClass`. The content, header, and detail keep
+    /// their identity, state, and focus when it changes.
     public struct ListRow<BodyContentType: View, HeaderContentType: View, DetailContentType: View>: View {
         private enum Presentation {
             case adaptive
@@ -103,75 +104,40 @@
         }
 
         private var adaptiveBody: some View {
-            Group {
-                if horizontalSizeClass == .regular {
-                    HStack(alignment: .center, spacing: .spacingSmall) {
-                        if let header = header() {
-                            header
-                                .accessibilityIdentifier("list-row-header")
-                        }
+            let layout = switch compactDetailPositioning {
+                case .topLeading where horizontalSizeClass != .regular:
+                    AnyLayout(ListRowTopDetailLayout(detailAlignment: .leading))
+                case .topTrailing where horizontalSizeClass != .regular:
+                    AnyLayout(ListRowTopDetailLayout(detailAlignment: .trailing))
+                default:
+                    AnyLayout(HStackLayout(alignment: .center, spacing: .spacingSmall))
+            }
 
-                        content()
-                            .accessibilityIdentifier("list-row-body")
+            return layout {
+                if let header = header() {
+                    header
+                        .accessibilityIdentifier("list-row-header")
+                }
 
-                        Spacer()
+                content()
+                    .accessibilityIdentifier("list-row-body")
 
-                        if let detail = detail() {
-                            detail
-                                .accessibilityIdentifier("list-row-detail-view")
-                        }
+                Spacer()
 
-                        if let accessory {
-                            accessory
-                                .symbolRenderingMode(.monochrome)
-                                .renderingMode(.template)
-                                .flipsForRightToLeftLayoutDirection(true)
-                                .imageScale(.small)
-                                .foregroundStyle(theme.text3)
-                                .accessibilityIdentifier("list-row-accessory-view")
-                        }
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: .spacingSmall) {
-                        if compactDetailPositioning == .topLeading, let detail = detail() {
-                            detail
-                                .accessibilityIdentifier("list-row-detail-view")
-                        } else if compactDetailPositioning == .topTrailing, let detail = detail() {
-                            HStack(alignment: .center, spacing: 0) {
-                                Spacer()
+                if let detail = detail() {
+                    detail
+                        .accessibilityIdentifier("list-row-detail-view")
+                        .layoutValue(key: ListRowTopDetailLayout.IsDetail.self, value: true)
+                }
 
-                                detail
-                                    .accessibilityIdentifier("list-row-detail-view")
-                            }
-                        }
-
-                        HStack(alignment: .center, spacing: .spacingSmall) {
-                            if let header = header() {
-                                header
-                                    .accessibilityIdentifier("list-row-header")
-                            }
-
-                            content()
-                                .accessibilityIdentifier("list-row-body")
-
-                            Spacer()
-
-                            if let detail = detail(), compactDetailPositioning == .trailing {
-                                detail
-                                    .accessibilityIdentifier("list-row-detail-view")
-                            }
-
-                            if let accessory {
-                                accessory
-                                    .symbolRenderingMode(.monochrome)
-                                    .renderingMode(.template)
-                                    .flipsForRightToLeftLayoutDirection(true)
-                                    .imageScale(.small)
-                                    .foregroundStyle(theme.text3)
-                                    .accessibilityIdentifier("list-row-accessory-view")
-                            }
-                        }
-                    }
+                if let accessory {
+                    accessory
+                        .symbolRenderingMode(.monochrome)
+                        .renderingMode(.template)
+                        .flipsForRightToLeftLayoutDirection(true)
+                        .imageScale(.small)
+                        .foregroundStyle(theme.text3)
+                        .accessibilityIdentifier("list-row-accessory-view")
                 }
             }
             .padding(.spacingMedium)

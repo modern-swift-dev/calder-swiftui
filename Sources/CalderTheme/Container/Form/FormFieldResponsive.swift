@@ -9,6 +9,8 @@
     /// In a compact environment (e.g., iPhone portrait), the name and content are stacked vertically.
     /// In a regular environment (e.g., iPhone landscape, iPad), they are arranged horizontally.
     /// It can also include an optional accessory view, such as a chevron.
+    ///
+    /// The content keeps its identity, state, and focus when the size class changes.
     public struct FormFieldResponsive<Content: View>: View {
         /// The theme
         @Environment(\.theme) private var theme
@@ -102,25 +104,24 @@
         ///
         /// The row is at least 52 points high, on a regular material with the themed list cell style.
         public var body: some View {
-            VStack(alignment: .leading, spacing: .xxs) {
-                if horizontalSizeClass == .compact {
-                    HStack(alignment: .center, spacing: .xxs) {
-                        VStack(alignment: .leading, spacing: .xxs) {
-                            createFieldName()
-                            content(horizontalSizeClass)
-                        }
+            let isCompact = horizontalSizeClass == .compact
+            let layout = isCompact
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: .xxs))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: .xxs))
 
+            HStack(alignment: .center, spacing: .xxs) {
+                layout {
+                    createFieldName()
+                    if !isCompact {
                         Spacer()
-                        createAccessory()
                     }
-                } else {
-                    HStack(alignment: .center, spacing: .xxs) {
-                        createFieldName()
-                        Spacer()
-                        content(horizontalSizeClass)
-                        createAccessory()
-                    }
+                    content(horizontalSizeClass)
                 }
+
+                if isCompact {
+                    Spacer()
+                }
+                createAccessory()
             }
             .padding(.spacingSmall)
             .frame(minHeight: 52)
