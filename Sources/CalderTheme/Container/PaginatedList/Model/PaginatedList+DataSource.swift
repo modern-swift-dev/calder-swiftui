@@ -99,7 +99,14 @@
             /// created from in-memory items that hasn't been configured with page loaders.
             private var firstPageLoader: (@MainActor @Sendable () async throws -> Results<DataType>)?
 
-            /// A closure responsible for loading subsequent pages of data.
+            /// The next-page loader configured with `firstPageLoader`. It becomes `nextPageLoader` once
+            /// that loader's first page is accepted.
+            private var configuredNextPageLoader: @MainActor @Sendable (Results<DataType>) async throws -> Results<DataType> = { _ in
+                Results<DataType>(results: [])
+            }
+
+            /// The loader of the pages after the current page. It stays with that page when a new
+            /// configuration fails or is cancelled, so a cursor never reaches another query's loader.
             private var nextPageLoader: @MainActor @Sendable (Results<DataType>) async throws -> Results<DataType> = { _ in
                 Results<DataType>(results: [])
             }
@@ -123,6 +130,10 @@
 
             /// Configures the data source with custom page loading closures and initiates a reload.
             ///
+            /// `nextPageLoader` takes over once the first page from `firstPageLoader` is loaded. If that
+            /// load fails or is cancelled while items are displayed, the items stay and ``next()``
+            /// continues with their own loader. ``reload()->_`` then tries the new loaders again.
+            ///
             /// - Parameters:
             ///   - firstPageLoader: A closure to load the initial page of data.
             ///   - nextPageLoader: A closure to load subsequent pages of data, taking the previous page as input.
@@ -134,7 +145,7 @@
                     return
                 }
                 self.firstPageLoader = firstPageLoader
-                self.nextPageLoader = nextPageLoader
+                configuredNextPageLoader = nextPageLoader
                 await reload()
             }
 
@@ -234,12 +245,14 @@
             /// Replaces all existing items with the items from a `Results` page.
             ///
             /// Outstanding page requests are invalidated, so their results are discarded.
-            /// The page becomes the current page, and ``next()`` continues from it.
+            /// The page becomes the current page, and ``next()`` continues from it with the most
+            /// recently configured next-page loader.
             /// - Parameter page: The `Results` page containing items to replace all current items.
             public func replaceAll(_ page: Results<DataType>) {
                 invalidateRequests()
                 cancellationRestorePoint = nil
                 currentPage = page
+                nextPageLoader = configuredNextPageLoader
                 count = page.count
                 setItems(page.results)
             }
@@ -364,6 +377,7 @@
                 }
                 currentPage = nil
                 let requestId = currentRequestId
+                let nextPageLoader = configuredNextPageLoader
                 isLoadingFirstPage = true
                 hasIgnoredLoad = false
                 if !isRefreshing {
@@ -386,6 +400,7 @@
                         return
                     }
                     currentPage = response
+                    self.nextPageLoader = nextPageLoader
                     count = response.count
                     setItems(response.results)
                 } catch {
@@ -459,7 +474,7 @@
 
             /// Loads the next page of data if available.
             ///
-            /// This method checks if there's a next page and uses the `nextPageLoader` to fetch it.
+            /// This method checks if there's a next page and uses the loader configured with it to fetch it.
             /// Overlapping next-page calls are ignored; if the active request is cancelled, a visible
             /// loading row requests the page again. Cancellation and failure preserve the
             /// loaded items and the current page so the same page can be requested again;

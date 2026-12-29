@@ -86,6 +86,11 @@ Reloading while items are loaded is a refresh. The items stay visible and `state
 the items, count, and page, so pagination continues, and exposes the failure as `refreshError`.
 The next reload clears it.
 
+Call `configureAndLoad(firstPageLoader:nextPageLoader:)` again to show another query, for example
+after a filter change. The new next-page loader takes over once the new first page is loaded. If
+that load fails or is cancelled, the old items stay and keep loading the old query's pages, and
+`reload()` tries the new query again.
+
 ### Add pull to refresh
 
 The paginated list views don't install a refresh action themselves. SwiftUI passes

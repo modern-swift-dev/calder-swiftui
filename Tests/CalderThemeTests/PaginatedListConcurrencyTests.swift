@@ -249,10 +249,10 @@
 
         @Test(arguments: [false, true]) func `cancelled reload keeps pagination and can be retried`(failing: Bool) async {
             let source = PaginatedList.DataSource<Item>(items: [])
-            await source.configureAndLoad(firstPageLoader: { .init(next: nil, hasNext: true, results: [Item(id: 1)]) }, nextPageLoader: { _ in .init(results: []) })
+            await source.configureAndLoad(firstPageLoader: { .init(next: nil, hasNext: true, results: [Item(id: 1)]) }, nextPageLoader: { _ in .init(results: [Item(id: 2)]) })
             let loader = Loader()
             let pending = Task {
-                await source.configureAndLoad(firstPageLoader: { try await loader.load() }, nextPageLoader: { _ in .init(results: [Item(id: 2)]) })
+                await source.configureAndLoad(firstPageLoader: { try await loader.load() }, nextPageLoader: { _ in .init(results: []) })
             }
             await loader.waitUntilStarted()
             pending.cancel()
@@ -438,6 +438,62 @@
             await source.next()
             #expect(source.nextPageError == nil)
             #expect(source.items.map(\.id) == [1, 2])
+        }
+
+        @Test(arguments: [false, true])
+        func `an unsuccessful configuration continues the old query until its first page loads`(cancelling: Bool) async throws {
+            let oldCursor = try #require(URL(string: "https://example.com/old?page=2"))
+            let newCursor = try #require(URL(string: "https://example.com/new?page=2"))
+            var oldRequests: [URL?] = []
+            var newRequests: [URL?] = []
+            let source = PaginatedList.DataSource<Item>(items: [])
+            await source.configureAndLoad(firstPageLoader: { .init(next: oldCursor, results: [Item(id: 1)]) }, nextPageLoader: { page in
+                oldRequests.append(page.next)
+                return .init(next: oldCursor, results: [Item(id: 2)])
+            })
+
+            let loader = Loader()
+            var newPage: PaginatedList.Results<Item>?
+            let configuration = Task {
+                await source.configureAndLoad(firstPageLoader: {
+                    if let newPage {
+                        return newPage
+                    }
+                    return try await loader.load()
+                }, nextPageLoader: { page in
+                    newRequests.append(page.next)
+                    return .init(results: [Item(id: 102)])
+                })
+            }
+            await loader.waitUntilStarted()
+            if cancelling {
+                configuration.cancel()
+            }
+            loader.finish(failing: true)
+            await configuration.value
+
+            await source.next()
+            #expect(source.items.map(\.id) == [1, 2])
+            #expect(oldRequests == [oldCursor])
+            #expect(newRequests.isEmpty)
+
+            newPage = .init(next: newCursor, results: [Item(id: 101)])
+            await source.reload()
+            await source.next()
+            #expect(source.items.map(\.id) == [101, 102])
+            #expect(oldRequests == [oldCursor])
+            #expect(newRequests == [newCursor])
+        }
+
+        @Test func `replacing the items after a failed configuration continues with the new query`() async {
+            let source = PaginatedList.DataSource<Item>(items: [])
+            await source.configureAndLoad(firstPageLoader: { .init(next: nil, hasNext: true, results: [Item(id: 1)]) }, nextPageLoader: { _ in .init(results: [Item(id: 2)]) })
+            await source.configureAndLoad(firstPageLoader: { throw Failure.request }, nextPageLoader: { _ in .init(results: [Item(id: 102)]) })
+
+            source.replaceAll(.init(next: nil, hasNext: true, results: [Item(id: 101)]))
+            await source.next()
+
+            #expect(source.items.map(\.id) == [101, 102])
         }
     }
 #endif

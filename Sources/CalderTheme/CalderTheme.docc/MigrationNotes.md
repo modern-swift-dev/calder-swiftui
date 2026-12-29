@@ -17,6 +17,10 @@ count, and page and sets `refreshError` instead of clearing the list; show that 
 for example in an alert. A failed first load with no loaded items sets `state` to `.error` with
 the error's `localizedDescription`, so ``GenericStateView`` shows the message.
 
+When `configureAndLoad(firstPageLoader:nextPageLoader:)` fails or is cancelled while items are
+displayed, `next()` continues with the loader those items came from. Previously it passed the old
+page to the new next-page loader. The new loader takes over once the new first page is loaded.
+
 The data source's state is `.empty` only when no items are loaded and no next page remains. When
 the loaded items are empty but the server has more pages, the state is `.displaying`, so the list
 shows its loading row and requests the next page.
