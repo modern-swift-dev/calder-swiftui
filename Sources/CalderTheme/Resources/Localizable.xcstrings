@@ -672,6 +672,30 @@
           }
         }
       }
+    },
+    "textView.characterCount.one %@ %@" : {
+      "comment" : "Character counter below a text area whose limit is one character. %1$@ is the number of characters entered and %2$@ the maximum allowed, both already formatted for the locale.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ character"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ carácter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ caractère"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

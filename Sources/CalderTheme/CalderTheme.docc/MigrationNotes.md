@@ -336,6 +336,10 @@ the "No data" chart message, and the paginated list's retry row. They appear whe
 is French or Spanish. Apps that rely on the English text under those locales now see the translation;
 other languages still fall back to English.
 
+The character counter of `TextView` and `AttributedTextView` uses the singular when `maxLength` is 1,
+such as "0 / 1 character", and `BarcodeScanner` announces a scanned code in the environment's locale
+instead of the process's.
+
 ### Localized text properties
 
 The `String` properties that return text created from a `LocalizedStringResource` resolve it with the

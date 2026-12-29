@@ -170,6 +170,9 @@
             /// The haptic and VoiceOver feedback given when a code is read. A test replaces it.
             var feedback = BarcodeScannerFeedback.live
 
+            /// The locale of the VoiceOver announcement. `BarcodeScanner` sets it to the environment's locale.
+            var locale = Locale.current
+
             /// Whether the torch should be on while the camera runs.
             private var desiredTorch: Bool
 
@@ -998,7 +1001,9 @@
                     feedback.haptic()
                 }
                 if model.announcesScannedCode {
-                    feedback.announce(String(localized: LocalizedStringResource("barcodeScanner.scanned \(code)", bundle: .module)))
+                    var announcement = LocalizedStringResource("barcodeScanner.scanned \(code)", bundle: .module)
+                    announcement.locale = locale
+                    feedback.announce(String(localized: announcement))
                 }
                 delegate?.onCodeScanned(code, type: type, rect: rect, path: path)
             }

@@ -83,7 +83,7 @@
             ///   - hapticFeedback: Whether the scanner plays a haptic each time it reads a code, where the device has a haptic
             ///     engine. Defaults to `true`.
             ///   - announcesScans: Whether the scanner posts a VoiceOver announcement of the code each time it reads one.
-            ///     Defaults to `true`.
+            ///     Defaults to `true`. The announcement is in the environment's locale.
             public init(
                 result: Binding<ScanResult?>,
                 state: State,
@@ -119,7 +119,7 @@
             ///   - hapticFeedback: Whether the scanner plays a haptic each time it reads a code, where the device has a haptic
             ///     engine. Defaults to `true`.
             ///   - announcesScans: Whether the scanner posts a VoiceOver announcement of the code each time it reads one.
-            ///     Defaults to `true`.
+            ///     Defaults to `true`. The announcement is in the environment's locale.
             ///   - onScan: Called on the main actor with each code the scanner reads.
             public init(
                 state: State,
@@ -183,6 +183,7 @@
                     uiViewController.zoomFactor = zoomFactor
                 }
                 uiViewController.supportedTypes = supportedTypes
+                uiViewController.barcodeScanner.locale = context.environment.locale
                 uiViewController.barcodeScanner.updateOptions(
                     repeatCooldown: cooldown,
                     providesHapticFeedback: hapticFeedback,

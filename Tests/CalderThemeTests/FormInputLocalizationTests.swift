@@ -93,6 +93,25 @@
 
                 #expect(labels.contains("Show password"))
             }
+
+            @Test(arguments: [
+                ("en_US", 1, "0 / 1 character"),
+                ("fr_FR", 1, "0 / 1 caractère"),
+                ("es_ES", 1, "0 / 1 carácter"),
+                ("en_US", 5000, "0 / 5,000 characters"),
+                ("fr_FR", 5000, "0 / 5\u{202F}000 caractères"),
+                ("es_ES", 5000, "0 / 5000 caracteres")
+            ])
+            func `shown character counter matches the limit`(locale: String, maxLength: Int, expected: String) {
+                let view = TextView(text: .constant(""), maxLength: maxLength)
+                    .environment(\.locale, Locale(identifier: locale))
+
+                let counters = AccessibilityTree.elements(of: view).filter { $0.label?.contains("/") == true }
+
+                #expect(counters.map(\.label) == [expected])
+                // VoiceOver reads only the label: the counter has no value that could disagree with it.
+                #expect(counters.allSatisfy { $0.value?.isEmpty != false })
+            }
         #endif
 
         #if !os(watchOS) && !os(tvOS)
@@ -100,7 +119,15 @@
                 ("en_US", 12, 100, "12 / 100 characters"),
                 ("en_US", 1200, 5000, "1,200 / 5,000 characters"),
                 ("fr_FR", 1200, 5000, "1\u{202F}200 / 5\u{202F}000 caractères"),
-                ("es_ES", 1200, 5000, "1200 / 5000 caracteres")
+                ("es_ES", 1200, 5000, "1200 / 5000 caracteres"),
+                ("en_US", 0, 1, "0 / 1 character"),
+                ("fr_FR", 0, 1, "0 / 1 caractère"),
+                ("es_ES", 0, 1, "0 / 1 carácter"),
+                ("en_US", 0, 2, "0 / 2 characters"),
+                ("fr_FR", 0, 2, "0 / 2 caractères"),
+                ("es_ES", 0, 2, "0 / 2 caracteres"),
+                // Russian uses its singular form for 21, but shows the English text.
+                ("ru_RU", 0, 21, "0 / 21 characters")
             ])
             func `character counter formats its numbers for the locale`(locale: String, count: Int, maxLength: Int, expected: String) {
                 let counter = TextView.characterCount(count, maxLength: maxLength, locale: Locale(identifier: locale))

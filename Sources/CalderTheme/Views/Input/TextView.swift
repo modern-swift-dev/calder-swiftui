@@ -222,12 +222,16 @@
             /// - Parameters:
             ///   - count: The number of characters entered.
             ///   - maxLength: The maximum number of characters allowed.
-            ///   - locale: The locale used to format both numbers.
+            ///   - locale: The locale used to format both numbers and to choose the language.
             /// - Returns: The counter, looked up in the package's string catalog.
             static func characterCount(_ count: Int, maxLength: Int, locale: Locale) -> LocalizedStringResource {
                 let count = count.formatted(.number.locale(locale))
-                let maxLength = maxLength.formatted(.number.locale(locale))
-                var resource = LocalizedStringResource("textView.characterCount \(count) \(maxLength)", bundle: .module)
+                let limit = maxLength.formatted(.number.locale(locale))
+                // A catalog plural variation would follow the locale's plural rules even where the English text is
+                // shown, such as "21 character" in Russian. English, French, and Spanish all use the singular for one.
+                var resource = maxLength == 1
+                    ? LocalizedStringResource("textView.characterCount.one \(count) \(limit)", bundle: .module)
+                    : LocalizedStringResource("textView.characterCount \(count) \(limit)", bundle: .module)
                 resource.locale = locale
                 return resource
             }

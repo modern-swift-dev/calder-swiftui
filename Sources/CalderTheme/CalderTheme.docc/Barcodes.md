@@ -127,7 +127,8 @@ Different codes are always reported, even when several are in view at once. With
 ### Give feedback when a code is read
 
 Each time the scanner reads a code it plays a haptic, on devices that have a haptic engine, and
-posts a VoiceOver announcement such as "Scanned 4006381333931". Turn either off with
+posts a VoiceOver announcement such as "Scanned 4006381333931". `BarcodeScanner` announces it in the
+environment's locale, and the UIKit scanner in the current locale. Turn either off with
 `hapticFeedback: false` or `announcesScans: false`:
 
 ```swift

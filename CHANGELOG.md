@@ -144,6 +144,7 @@
 - `LineChart` lays out thousands of points about as fast as a plain chart. 3,000 points used to block the main thread for about two seconds in a debug build (#235).
 - A selection that is no longer in the data of a chart counts as no selection, and the binding keeps its value. `LineChart` used to stretch its axis to the selected date, and `VerticalBarChart` and `HorizontalBarChart` used to dim every bar (#236).
 - `LineChart` draws its axes when it has no points and its `emptyState` is `.displaying` (#236).
+- `BarcodeScanner` announces a scanned code to VoiceOver in the environment's locale instead of the process's, and the character counter of `TextView` and `AttributedTextView` uses the singular for a limit of one, such as "0 / 1 character". The CalderTheme landing page lists the English, French, and Spanish of its string catalog (#279).
 
 ### Packaging, tooling, and documentation
 
