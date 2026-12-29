@@ -162,6 +162,8 @@
             /// The field also accepts the decimal separator of the device's keyboard (`Locale.current`), and a
             /// minus sign typed as the ASCII hyphen or the Unicode minus sign (U+2212).
             ///
+            /// The field reads a number with grouping separators, such as "1,234" in `en_US`, and removes them.
+            ///
             /// The field displays the bound value in the same locale without grouping separators or
             /// exponent notation. By default it displays `0` as "0"; pass ``ZeroDisplay/placeholder`` to
             /// leave the field empty instead. Display formatting doesn't round the bound value.
@@ -376,23 +378,30 @@
                     guard oldValue != newValue, newValue != Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale) else {
                         return
                     }
+                    let newText = Self.ungroupedDecimalText(newValue, locale: locale, keyboardLocale: .current)
                     // Reject text that isn't a number in the current locale instead of storing a stale or zero value.
-                    guard Self.acceptsDecimalText(newValue, locale: locale, keyboardLocale: .current) else {
+                    guard Self.acceptsDecimalText(newText, locale: locale, keyboardLocale: .current) else {
                         textValue = oldValue
                         return
                     }
+                    if newText != newValue {
+                        textValue = newText
+                    }
                     // A lone minus sign starts a negative number and leaves the binding unchanged.
-                    guard let parsedValue = Self.parseDecimal(newValue, locale: locale, keyboardLocale: .current) else {
+                    guard let parsedValue = Self.parseDecimal(newText, locale: locale, keyboardLocale: .current) else {
                         return
                     }
 
                     value.wrappedValue = parsedValue
                 }
-                // The initial update reformats text created before the environment locale was available.
-                .onChange(of: value.wrappedValue, initial: true) { _, newValue in
+                .onChange(of: value.wrappedValue, initial: false) { _, newValue in
                     if Self.parseDecimal(textValue, locale: locale, keyboardLocale: .current) != newValue {
                         textValue = Self.decimalText(for: newValue, zeroDisplay: decimalZeroDisplay, locale: locale)
                     }
+                }
+                // The initial update replaces text created before the environment's locale was available.
+                .onChange(of: locale, initial: true) {
+                    textValue = Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale)
                 }
             }
 
@@ -425,10 +434,10 @@
                 return 0
             }
             var text = text
-            if let keyboardSeparator = keyboardLocale?.decimalSeparator,
-               let separator = locale.decimalSeparator,
-               keyboardSeparator != separator {
-                text = text.replacingOccurrences(of: keyboardSeparator, with: separator)
+            if let separator = locale.decimalSeparator {
+                for otherSeparator in decimalSeparators(locale: locale, keyboardLocale: keyboardLocale) {
+                    text = text.replacingOccurrences(of: otherSeparator, with: separator)
+                }
             }
             if let separator = locale.decimalSeparator, ["", "-", "\u{2212}"].contains(where: { text == $0 + separator }) {
                 return 0
@@ -446,6 +455,27 @@
             text == "-" || text == "\u{2212}" || parseDecimal(text, locale: locale, keyboardLocale: keyboardLocale) != nil
         }
 
+        /// Removes the grouping separators from a number written with them, such as "1,234" in `en_US`.
+        /// - Parameters:
+        ///   - text: The text to convert.
+        ///   - locale: The locale whose separators the text uses.
+        ///   - keyboardLocale: The locale of the keyboard that typed the text. A number that uses its decimal
+        ///     separator isn't a grouped number.
+        /// - Returns: The number without grouping separators, or `text` when it isn't a grouped number in `locale`.
+        static func ungroupedDecimalText(_ text: String, locale: Locale, keyboardLocale: Locale) -> String {
+            guard !acceptsDecimalText(text, locale: locale, keyboardLocale: keyboardLocale),
+                  let value = decimalFormatter(locale: locale, usesGroupingSeparator: true).number(from: text)?.doubleValue else {
+                return text
+            }
+            return formatDecimal(value, locale: locale)
+        }
+
+        /// The decimal separators accepted in typed text: those of the locale and the keyboard, and the
+        /// Arabic separator (U+066B), which has no other meaning in any locale.
+        static func decimalSeparators(locale: Locale, keyboardLocale: Locale?) -> [String] {
+            [locale.decimalSeparator, keyboardLocale?.decimalSeparator, "\u{66B}"].compactMap(\.self)
+        }
+
         /// Formats a decimal value for editing using the separators of a locale.
         ///
         /// The text has no grouping separators or exponent notation, so it parses back with
@@ -453,17 +483,20 @@
         /// - Parameters:
         ///   - value: The value to format.
         ///   - locale: The locale whose decimal separator the text uses.
+        ///   - maxFractionDigits: The number of fraction digits the text is rounded to. Defaults to 15.
         /// - Returns: The formatted text.
-        static func formatDecimal(_ value: Double, locale: Locale) -> String {
-            decimalFormatter(locale: locale).string(from: NSNumber(value: value)) ?? ""
+        static func formatDecimal(_ value: Double, locale: Locale, maxFractionDigits: Int = 15) -> String {
+            let formatter = decimalFormatter(locale: locale)
+            formatter.maximumFractionDigits = maxFractionDigits
+            return formatter.string(from: NSNumber(value: value)) ?? ""
         }
 
-        /// Creates a formatter for editable decimal text in a locale, without grouping separators.
-        private static func decimalFormatter(locale: Locale) -> NumberFormatter {
+        /// Creates a formatter for decimal text in a locale, by default without grouping separators.
+        private static func decimalFormatter(locale: Locale, usesGroupingSeparator: Bool = false) -> NumberFormatter {
             let formatter = NumberFormatter()
             formatter.locale = locale
             formatter.numberStyle = .decimal
-            formatter.usesGroupingSeparator = false
+            formatter.usesGroupingSeparator = usesGroupingSeparator
             formatter.maximumFractionDigits = 15
             return formatter
         }

@@ -145,6 +145,16 @@ exponent notation.
 To keep showing the placeholder for a bound `0`, where `0` means no amount has been entered,
 pass `zeroDisplay: .placeholder`.
 
+`InputDecimal` parses and displays numbers in the environment's locale in the same way. It used to read
+every comma as a decimal separator and to display every number with a point: in `en_US`, "1,234" stored
+`1.234`, and in `fr_FR` a bound `12.5` was displayed as "12.5". "1,234" now stores `1234` in `en_US`, and
+`12.5` is displayed as "12,5" in `fr_FR`. To keep the point as the separator in every locale, apply
+`.environment(\.locale, Locale(identifier: "en_US_POSIX"))` to the field; its localized
+placeholder and message then use that locale too.
+
+Both fields accept a number with the grouping separators of the environment's locale and remove them, accept
+the Arabic decimal separator (U+066B), and reformat their text when the environment's locale changes.
+
 The `Double` variant of `InputNumber` shows the `.numbersAndPunctuation` keyboard by default, because
 `.decimalPad` has no minus key and the field accepts negative numbers. Pass `keyboardType: .decimalPad`
 to keep the previous keyboard. The field accepts the decimal separator shown by the device's keyboard

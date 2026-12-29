@@ -10,6 +10,7 @@
         @Observable fileprivate final class Model {
             var integer: Int64? = 12
             var decimal: Double? = 12.5
+            var locale = Locale(identifier: "en_US")
         }
 
         private struct Content: View {
@@ -20,6 +21,7 @@
                     InputNumber(value: Binding(get: { model.integer }, set: { model.integer = $0 }), placeholder: "Integer")
                     InputDecimal(value: Binding(get: { model.decimal }, set: { model.decimal = $0 }), placeholder: "Decimal", maxFractionDigits: 2)
                 }
+                .environment(\.locale, model.locale)
             }
         }
 
@@ -94,6 +96,70 @@
             edit(decimal, text: ".5")
             #expect(await settles(content) { model.decimal == 0.5 })
             #expect(decimal.stringValue == ".5")
+        }
+
+        @Test func `mounted decimal field reads grouping separators of the environment locale`() async throws {
+            let model = Model()
+            model.decimal = nil
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            for text in ["1", "1,", "1,2", "1,23", "1,234"] {
+                edit(decimal, text: text)
+                await drainUpdates(content)
+            }
+
+            #expect(model.decimal == 1234)
+            #expect(decimal.stringValue == "1234")
+        }
+
+        @Test(arguments: [
+            ("fr_FR", 12.5, "12,5", "7,25", 7.25),
+            ("ar_EG", 12.5, "\u{661}\u{662}\u{66B}\u{665}", "\u{667}\u{66B}\u{662}\u{665}", 7.25),
+            ("fa_IR", 12.5, "\u{6F1}\u{6F2}\u{66B}\u{6F5}", "\u{6F7}\u{66B}\u{6F2}\u{6F5}", 7.25),
+            ("en_US", 12.5, "12.5", "\u{667}\u{66B}\u{662}\u{665}", 7.25)
+        ])
+        func `mounted decimal field displays and parses numbers in the environment locale`(
+            localeIdentifier: String,
+            value: Double,
+            displayed: String,
+            typed: String,
+            stored: Double
+        ) async throws {
+            let model = Model()
+            model.locale = Locale(identifier: localeIdentifier)
+            model.decimal = value
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            #expect(await settles(content) { decimal.stringValue == displayed })
+            #expect(model.decimal == value)
+
+            edit(decimal, text: typed)
+            #expect(await settles(content) { model.decimal == stored })
+            #expect(decimal.stringValue == typed)
+        }
+
+        @Test func `mounted decimal field reformats its text when the environment locale changes`() async throws {
+            let model = Model()
+            model.locale = Locale(identifier: "fr_FR")
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+            #expect(await settles(content) { decimal.stringValue == "12,5" })
+
+            model.locale = Locale(identifier: "en_US")
+
+            #expect(await settles(content) { decimal.stringValue == "12.5" })
+            #expect(model.decimal == 12.5)
         }
 
         private func makeWindow(model: Model) -> NSWindow {

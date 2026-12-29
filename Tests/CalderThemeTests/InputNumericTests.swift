@@ -5,6 +5,8 @@
     import Testing
 
     @MainActor struct InputNumericTests {
+        private let english = Locale(identifier: "en_US")
+        private let french = Locale(identifier: "fr_FR")
 
         @Test func `input decimal initializes text value from binding`() {
             var value: Double? = 12.34
@@ -26,41 +28,29 @@
             _ = input.body
         }
 
-        @Test func `input decimal parses dot comma trailing separator and empty values`() {
+        @Test func `input decimal parses trailing separator and empty values`() {
             var value: Double?
             let input = InputDecimal(value: Binding(get: { value }, set: { value = $0 }), maxFractionDigits: 3)
 
-            #expect(input.parseInput("12.5") == 12.5)
-            #expect(input.parseInput("12,5") == 12.5)
-            #expect(input.parseInput("12.") == 12)
-            #expect(input.parseInput("12,") == 12)
-            #expect(input.parseInput("") == nil)
+            #expect(input.parseInput("12.5", locale: english) == 12.5)
+            #expect(input.parseInput("12,5", locale: french) == 12.5)
+            #expect(input.parseInput("12.", locale: english) == 12)
+            #expect(input.parseInput("12,", locale: french) == 12)
+            #expect(input.parseInput("", locale: english) == nil)
         }
 
         @Test func `input decimal validates maximum fraction digits and sign`() {
             var value: Double?
             let input = InputDecimal(value: Binding(get: { value }, set: { value = $0 }), maxFractionDigits: 2)
 
-            #expect(input.isValidInput(text: ""))
-            #expect(input.isValidInput(text: "12"))
-            #expect(input.isValidInput(text: "-12"))
-            #expect(input.isValidInput(text: "12.34"))
-            #expect(input.isValidInput(text: "12,34"))
-            #expect(!input.isValidInput(text: "12.345"))
-            #expect(!input.isValidInput(text: "abc"))
-            #expect(!input.isValidInput(text: "12.3.4"))
-        }
-
-        @Test func `decimal formatters use posix separators and fraction limits`() {
-            let dot = InputDecimal.dotDecimalFormatter(maxFractionDigits: 2)
-            let comma = InputDecimal.commaDecimalFormatter(maxFractionDigits: 2)
-
-            #expect(dot.locale == .posix)
-            #expect(dot.decimalSeparator == ".")
-            #expect(dot.maximumFractionDigits == 2)
-            #expect(comma.locale == .posix)
-            #expect(comma.decimalSeparator == ",")
-            #expect(comma.maximumFractionDigits == 2)
+            #expect(input.isValidInput(text: "", locale: english))
+            #expect(input.isValidInput(text: "12", locale: english))
+            #expect(input.isValidInput(text: "-12", locale: english))
+            #expect(input.isValidInput(text: "12.34", locale: english))
+            #expect(input.isValidInput(text: "12,34", locale: french))
+            #expect(!input.isValidInput(text: "12.345", locale: english))
+            #expect(!input.isValidInput(text: "abc", locale: english))
+            #expect(!input.isValidInput(text: "12.3.4", locale: english))
         }
 
         @Test func `input number initializes text value from binding`() {
@@ -109,9 +99,8 @@
             #expect(integer.formattedText(for: 34) == "34")
             #expect(integer.formattedText(for: nil) == "")
 
-            let decimal = InputDecimal(value: .constant(12.5), maxFractionDigits: 2)
-            #expect(decimal.formattedText(for: 34.25) == "34.25")
-            #expect(decimal.formattedText(for: nil) == "")
+            #expect(InputDecimal.formattedText(for: 34.25, locale: english, maxFractionDigits: 2) == "34.25")
+            #expect(InputDecimal.formattedText(for: nil, locale: english, maxFractionDigits: 2) == "")
         }
 
         @Test func `numeric inputs accept each step when typing a negative number`() {
@@ -120,30 +109,31 @@
 
             for text in ["", "-", "-1", "-12"] {
                 #expect(integer.isValidInput(text: text))
-                #expect(decimal.isValidInput(text: text))
+                #expect(decimal.isValidInput(text: text, locale: english))
             }
             #expect(integer.parseInput("-") == nil)
-            #expect(decimal.parseInput("-") == nil)
+            #expect(decimal.parseInput("-", locale: english) == nil)
             #expect(integer.parseInput("-12") == -12)
-            #expect(decimal.parseInput("-12.5") == -12.5)
+            #expect(decimal.parseInput("-12.5", locale: english) == -12.5)
         }
 
         @Test(arguments: [
-            (["", ".", ".5", ".25"], 0.25),
-            (["", ",", ",5", ",25"], 0.25),
-            (["", "-", "-.", "-.5"], -0.5)
+            ("en_US", ["", ".", ".5", ".25"], 0.25),
+            ("fr_FR", ["", ",", ",5", ",25"], 0.25),
+            ("en_US", ["", "-", "-.", "-.5"], -0.5)
         ])
-        func `input decimal accepts each step when typing a leading separator`(steps: [String], expected: Double) throws {
+        func `input decimal accepts each step when typing a leading separator`(localeIdentifier: String, steps: [String], expected: Double) throws {
+            let locale = Locale(identifier: localeIdentifier)
             let input = InputDecimal(value: .constant(nil), maxFractionDigits: 2)
 
             for text in steps {
-                #expect(input.isValidInput(text: text), "\(text)")
+                #expect(input.isValidInput(text: text, locale: locale), "\(text)")
             }
-            #expect(try input.parseInput(#require(steps.last)) == expected)
-            #expect(input.parseInput(steps[1]) == nil)
-            #expect(!input.isValidInput(text: ".255"))
-            #expect(!input.isValidInput(text: ".."))
-            #expect(!input.isValidInput(text: ".,5"))
+            #expect(try input.parseInput(#require(steps.last), locale: locale) == expected)
+            #expect(input.parseInput(steps[1], locale: locale) == nil)
+            #expect(!input.isValidInput(text: ".255", locale: english))
+            #expect(!input.isValidInput(text: "..", locale: english))
+            #expect(!input.isValidInput(text: ".,5", locale: english))
         }
 
         @Test(arguments: [
@@ -361,8 +351,8 @@
             let input = InputDecimal(value: .constant(nil), maxFractionDigits: -1)
 
             #expect(input.maxFractionDigits == 0)
-            #expect(input.isValidInput(text: "12"))
-            #expect(!input.isValidInput(text: "12.5"))
+            #expect(input.isValidInput(text: "12", locale: english))
+            #expect(!input.isValidInput(text: "12.5", locale: english))
             _ = input.body
         }
 

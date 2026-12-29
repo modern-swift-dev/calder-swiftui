@@ -7,6 +7,7 @@
 - On macOS, `Color.secondarySystemBackground`, `Color.tertiarySystemBackground`, and their grouped versions have their own values, so a card stands out from its background in light and dark mode. They all had the window's colour on recent macOS versions. This visibly changes views that use them, including `background2`, `background3`, and `textField` in the default `CalderTheme` theme. On tvOS, `Color.systemGray2` to `Color.systemGray6` have the values of iOS instead of one and the same grey (#256).
 - `darken` and `lighten` keep a colour's opacity, so `Color.clear.darken()` stays clear. They used to make translucent colours more opaque. `LinearGradient(darken:)` and `LinearGradient(lighten:)` change in the same way (#255).
 - Refreshing a `PaginatedList.Selection` keeps selected items that aren't in the new first page while the list has more pages, instead of deselecting them. They count towards the selection limit, and are deselected once the last page is loaded without them. Items removed explicitly are always deselected, even when they aren't loaded, and passing another `DataSource` keeps the selection (#210).
+- `InputDecimal` parses and displays numbers in the environment's locale, as `InputNumber` with a `Double` binding does. In `en_US`, "1,234" stores 1234 instead of 1.234; in `fr_FR`, 12.5 is displayed as "12,5" instead of "12.5". The field also accepts the decimal separator of the device's keyboard and the Arabic one. A comma is no longer a decimal separator in every locale (#195).
 
 ### Additions
 
@@ -30,6 +31,7 @@
 - Editing a paginated `DataSource` while its first page loads, or after that load failed, no longer replaces the `.loading` or `.error` state with `.empty` while no items are loaded (#209).
 - `PaginatedList.DataSource.init(items:)` merges items with a repeated ID, as `replaceAll(values:)` does, and both count such items once (#209).
 - The empty space at the end of every `PaginatedList` is hidden from VoiceOver, which could stop on an element without a label after the last row (#211).
+- `InputNumber` with a `Double` binding uses the environment's locale from its first appearance, reformats its text when that locale changes, and accepts pasted numbers with grouping separators, such as "1,234" in `en_US` (#195).
 
 ### Packaging, tooling, and documentation
 

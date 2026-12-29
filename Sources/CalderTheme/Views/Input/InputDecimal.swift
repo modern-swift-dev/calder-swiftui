@@ -2,17 +2,23 @@
     import CalderStdLib
     import CalderSwiftUI
     import Combine
-    import RegexBuilder
     import SwiftUI
 
     /// A SwiftUI view for inputting decimal numbers with optional formatting and validation.
     ///
     /// This view provides a numeric input field that can handle decimal values.
+    /// The field parses and displays numbers with the decimal separator of the environment's `locale`, so
+    /// "12,5" in `fr_FR` and "12.5" in `en_US` both store `12.5`. It also accepts the decimal separator of the
+    /// device's keyboard (`Locale.current`) and the Arabic one (U+066B). It reads a number with grouping
+    /// separators, such as "1,234" in `en_US`, and removes them.
+    ///
     /// External binding changes update the displayed text. A minus sign is accepted while editing.
     /// The field enforces a maximum number of fraction digits and offers validation feedback.
     public struct InputDecimal: View {
 
         @Environment(\.theme) var theme
+        /// The locale used to parse and display numbers.
+        @Environment(\.locale) private var locale
         /// A binding to the optional `Double` value that the input field represents.
         @Binding public var value: Double?
         /// The internal `String` representation of the input value, used for text field display.
@@ -24,10 +30,6 @@
         let displayTextViewBorder: Bool
         /// The maximum number of fraction digits allowed for the decimal input.
         let maxFractionDigits: Int
-        /// A `NumberFormatter` configured to use a dot (`.`) as the decimal separator.
-        let dotDecimalFormatter: NumberFormatter
-        /// A `NumberFormatter` configured to use a comma (`,`) as the decimal separator.
-        let commaDecimalFormatter: NumberFormatter
         /// A boolean indicating if the current input is considered invalid.
         let invalid: Bool
         /// An optional message to display when the input is invalid.
@@ -104,16 +106,7 @@
             self.invalid = invalid
             self.invalidMessage = invalidMessage
 
-            let formatter = InputDecimal.dotDecimalFormatter(maxFractionDigits: self.maxFractionDigits)
-            dotDecimalFormatter = formatter
-            commaDecimalFormatter = InputDecimal.commaDecimalFormatter(maxFractionDigits: self.maxFractionDigits)
-
-            if let double = value.wrappedValue,
-               let text = formatter.string(from: NSNumber(value: double)) {
-                textValue = text
-            } else {
-                textValue = ""
-            }
+            textValue = Self.formattedText(for: value.wrappedValue, locale: .current, maxFractionDigits: self.maxFractionDigits)
         }
 
         /// The content and behavior of the view.
@@ -134,122 +127,76 @@
                     if newValue == formattedText(for: value) {
                         return
                     }
-                    if !isValidInput(text: newValue) {
+                    let newText = InputNumber.ungroupedDecimalText(newValue, locale: locale, keyboardLocale: .current)
+                    if !isValidInput(text: newText, locale: locale) {
                         textValue = oldValue
                         return
                     }
+                    if newText != newValue {
+                        textValue = newText
+                    }
 
-                    let newDoubleValue = parseInput(newValue)
+                    let newDoubleValue = parseInput(newText, locale: locale)
                     if value != newDoubleValue {
                         value = newDoubleValue
                     }
                 }
             }
             .onChange(of: value, initial: false) { _, newValue in
-                if parseInput(textValue) != newValue {
+                if parseInput(textValue, locale: locale) != newValue {
                     textValue = formattedText(for: newValue)
                 }
             }
+            // The initial update replaces text created before the environment's locale was available.
+            .onChange(of: locale, initial: true) {
+                textValue = formattedText(for: value)
+            }
         }
 
-        /// Formats a binding update for display, clearing the field for an absent value.
-        func formattedText(for value: Double?) -> String {
+        private func formattedText(for value: Double?) -> String {
+            Self.formattedText(for: value, locale: locale, maxFractionDigits: maxFractionDigits)
+        }
+
+        /// Formats a value for display, clearing the field for an absent value.
+        /// - Parameters:
+        ///   - value: The value to format.
+        ///   - locale: The locale whose decimal separator the text uses.
+        ///   - maxFractionDigits: The number of fraction digits the text is rounded to.
+        /// - Returns: The text the field displays.
+        static func formattedText(for value: Double?, locale: Locale, maxFractionDigits: Int) -> String {
             guard let value else {
                 return ""
             }
-            return dotDecimalFormatter.string(from: NSNumber(value: value)) ?? ""
+            return InputNumber.formatDecimal(value, locale: locale, maxFractionDigits: maxFractionDigits)
         }
 
         /// Parses the input text into an optional `Double` value.
-        /// It handles both dot and comma decimal separators and strips trailing separators.
-        /// - Parameter input: The string to parse.
-        /// - Returns: An optional `Double` value if the input can be parsed, otherwise `nil`.
-        func parseInput(_ input: String) -> Double? {
-            // step 1: if the string ends with a decimal separator, we must strip it, so we keep only the integer part
-            var input = input
-            if input.hasSuffix(".") || input.hasSuffix(",") {
-                input.removeLast()
-            }
-
-            // step 2: empty
-            if input.isEmpty {
+        /// - Parameters:
+        ///   - input: The string to parse.
+        ///   - locale: The locale whose decimal separator the text uses.
+        /// - Returns: The value, or `nil` when the text has no digits or isn't a number in `locale`.
+        func parseInput(_ input: String, locale: Locale) -> Double? {
+            guard input.contains(where: \.isNumber) else {
                 return nil
             }
-
-            // step 3: if the input has a comma, we're using the comma decimal formatter
-            if input.contains(",") {
-                return commaDecimalFormatter.number(from: input)?.doubleValue
-            }
-
-            // step 4: we fallback to the dot formatter
-            return dotDecimalFormatter.number(from: input)?.doubleValue
+            return InputNumber.parseDecimal(input, locale: locale, keyboardLocale: .current)
         }
 
         /// Validates if the input text is in a valid format for a decimal or integer.
         ///
         /// The integer digits are optional before a decimal separator, so ".5" can be typed one key at a time.
-        /// - Parameter text: The string to validate.
+        /// - Parameters:
+        ///   - text: The string to validate.
+        ///   - locale: The locale whose decimal separator the text uses.
         /// - Returns: `true` if the input is valid, `false` otherwise.
-        func isValidInput(text: String) -> Bool {
-            if text.isEmpty || text == "-" {
-                return true
+        func isValidInput(text: String, locale: Locale) -> Bool {
+            // The number parser reads letters as an exponent, as in "1e5".
+            guard !text.contains(where: \.isLetter), InputNumber.acceptsDecimalText(text, locale: locale, keyboardLocale: .current) else {
+                return false
             }
-
-            let regex = Regex {
-                Anchor.startOfLine
-                Optionally {
-                    "-"
-                }
-                ChoiceOf {
-                    Regex {
-                        OneOrMore {
-                            .digit
-                        }
-                        Optionally {
-                            CharacterClass.anyOf(".,")
-                        }
-                    }
-                    CharacterClass.anyOf(".,")
-                }
-                Repeat(0 ... maxFractionDigits) {
-                    .digit
-                }
-                Anchor.endOfLine
-            }
-            let matches = text.matches(of: regex)
-            return !matches.isEmpty
-        }
-
-        /// Creates and returns a `NumberFormatter` configured for decimal input with a dot (`.`) separator.
-        /// - Parameter maxFractionDigits: The maximum number of fraction digits for the formatter.
-        /// - Returns: A configured `NumberFormatter` instance.
-        static func dotDecimalFormatter(maxFractionDigits: Int) -> NumberFormatter {
-            let formatter = NumberFormatter()
-            formatter.locale = .posix
-            formatter.numberStyle = .decimal
-            formatter.decimalSeparator = "."
-            formatter.groupingSeparator = ""
-            formatter.usesGroupingSeparator = false
-            formatter.minimumFractionDigits = 0
-            formatter.maximumFractionDigits = maxFractionDigits
-            formatter.minimumIntegerDigits = 1
-            return formatter
-        }
-
-        /// Creates and returns a `NumberFormatter` configured for decimal input with a comma (`,`) separator.
-        /// - Parameter maxFractionDigits: The maximum number of fraction digits for the formatter.
-        /// - Returns: A configured `NumberFormatter` instance.
-        static func commaDecimalFormatter(maxFractionDigits: Int) -> NumberFormatter {
-            let formatter = NumberFormatter()
-            formatter.locale = .posix
-            formatter.numberStyle = .decimal
-            formatter.decimalSeparator = ","
-            formatter.groupingSeparator = ""
-            formatter.usesGroupingSeparator = false
-            formatter.minimumFractionDigits = 0
-            formatter.maximumFractionDigits = maxFractionDigits
-            formatter.minimumIntegerDigits = 1
-            return formatter
+            let separators = InputNumber.decimalSeparators(locale: locale, keyboardLocale: .current)
+            let fraction = separators.lazy.compactMap { text.range(of: $0) }.first.map { text[$0.upperBound...] } ?? ""
+            return fraction.count <= maxFractionDigits
         }
     }
 
