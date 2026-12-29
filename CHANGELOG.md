@@ -7,6 +7,10 @@
 - On macOS, `Color.secondarySystemBackground`, `Color.tertiarySystemBackground`, and their grouped versions have their own values, so a card stands out from its background in light and dark mode. They all had the window's colour on recent macOS versions. This visibly changes views that use them, including `background2`, `background3`, and `textField` in the default `CalderTheme` theme. On tvOS, `Color.systemGray2` to `Color.systemGray6` have the values of iOS instead of one and the same grey (#256).
 - `darken` and `lighten` keep a colour's opacity, so `Color.clear.darken()` stays clear. They used to make translucent colours more opaque. `LinearGradient(darken:)` and `LinearGradient(lighten:)` change in the same way (#255).
 
+### Additions
+
+- `PaginatedList.DataSource.configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` configures the loaders and loads the first page only when the source has no page. Call it in a view's `task` to keep the loaded pages when people navigate back to the list; `configureAndLoad` always reloads (#207).
+
 ### Fixes
 
 - Every system colour of CalderSwiftUI equals itself. On macOS `Color.systemGray2` to `Color.systemGray6` and `Color.opaqueSeparator`, and on tvOS the backgrounds and fills, didn't, so `onChange(of:)` could report changes that hadn't happened (#256).

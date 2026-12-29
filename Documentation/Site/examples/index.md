@@ -127,7 +127,7 @@ Every component here reads its colors from the environment's theme definition. [
 
 ### Load a paginated list
 
-`PaginatedList.DataSource` loads pages as people scroll. `GenericStateView` shows the loading, empty, and error states of the first page.
+`PaginatedList.DataSource` loads pages as people scroll. `GenericStateView` shows the loading, empty, and error states of the first page. SwiftUI runs `task` again when someone navigates back to the list, and `configureAndLoadIfNeeded` then keeps the pages that are already loaded.
 
 ```swift
 import CalderTheme
@@ -156,7 +156,7 @@ struct ArticleList: View {
             }
         }
         .task {
-            await dataSource.configureAndLoad(
+            await dataSource.configureAndLoadIfNeeded(
                 firstPageLoader: {
                     try await fetchArticles(from: URL(string: "https://example.com/articles")!)
                 },

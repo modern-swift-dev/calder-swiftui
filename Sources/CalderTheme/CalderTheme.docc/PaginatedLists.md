@@ -23,7 +23,9 @@ the first page and how to load the page after a given one.
 ### Display a paginated list
 
 Create the data source once, for example in `@State`, and configure its loaders when the view
-appears. The next-page loader receives the most recent page, so it can follow that page's `next`
+appears. SwiftUI runs `task` again when someone navigates back to the view, and
+`configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` then keeps the pages that are already
+loaded, and the scroll position with them. The next-page loader receives the most recent page, so it can follow that page's `next`
 URL or cursor.
 
 ```swift
@@ -50,7 +52,7 @@ struct ArticleList: View {
             }
         }
         .task {
-            await dataSource.configureAndLoad(
+            await dataSource.configureAndLoadIfNeeded(
                 firstPageLoader: {
                     try await fetchArticles(from: URL(string: "https://example.com/articles")!)
                 },
@@ -86,8 +88,8 @@ Reloading while items are loaded is a refresh. The items stay visible and `state
 the items, count, and page, so pagination continues, and exposes the failure as `refreshError`.
 The next reload clears it.
 
-Call `configureAndLoad(firstPageLoader:nextPageLoader:)` again to show another query, for example
-after a filter change. The new next-page loader takes over once the new first page is loaded. If
+Call `configureAndLoad(firstPageLoader:nextPageLoader:)` to show another query, for example after a
+filter change: it always loads the first page. The new next-page loader takes over once the new first page is loaded. If
 that load fails or is cancelled, the old items stay and keep loading the old query's pages, and
 `reload()` tries the new query again.
 
@@ -202,6 +204,7 @@ loaded instead of inserting a duplicate ID.
 
 A data source created with `PaginatedList.DataSource.init(items:)` holds in-memory items and has
 no page loaders, so `reload()` and `load()` change nothing until you call
+`configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` or
 `configureAndLoad(firstPageLoader:nextPageLoader:)`. Use `replaceAll(values:)` to change its items.
 
 ### Count items and decode pages

@@ -495,5 +495,102 @@
 
             #expect(source.items.map(\.id) == [101, 102])
         }
+
+        @Test func `configuring if needed keeps loaded pages until a reload`() async {
+            var requests: [String] = []
+            let source = PaginatedList.DataSource<Item>(items: [])
+            func configure(_ name: String, firstID: Int) async {
+                await source.configureAndLoadIfNeeded(firstPageLoader: {
+                    requests.append("\(name) first")
+                    return .init(next: nil, hasNext: true, results: [Item(id: firstID)])
+                }, nextPageLoader: { page in
+                    requests.append("\(name) next")
+                    return .init(next: nil, hasNext: true, results: [Item(id: (page.results.last?.id ?? 0) + 1)])
+                })
+            }
+
+            await configure("A", firstID: 1)
+            await source.next()
+            #expect(source.items.map(\.id) == [1, 2])
+
+            await configure("B", firstID: 101)
+            #expect(source.items.map(\.id) == [1, 2])
+            #expect(requests == ["A first", "A next"])
+
+            await source.next()
+            #expect(source.items.map(\.id) == [1, 2, 3])
+
+            await source.reload()
+            await source.next()
+            #expect(source.items.map(\.id) == [101, 102])
+            #expect(requests == ["A first", "A next", "A next", "B first", "B next"])
+        }
+
+        @Test(arguments: [false, true]) func `configuring if needed loads after a failed or cancelled first load`(cancelling: Bool) async {
+            let source = PaginatedList.DataSource<Item>(items: [])
+            let loader = Loader()
+            let first = Task {
+                await source.configureAndLoadIfNeeded(firstPageLoader: { try await loader.load() }, nextPageLoader: { _ in .init(results: []) })
+            }
+            await loader.waitUntilStarted()
+            if cancelling {
+                // The loader ignores the cancellation, so its request is still running.
+                first.cancel()
+            } else {
+                loader.finish(failing: true)
+                await first.value
+            }
+
+            await source.configureAndLoadIfNeeded(firstPageLoader: { .init(results: [Item(id: 1)]) }, nextPageLoader: { _ in .init(results: []) })
+            loader.finish(id: 99)
+            await first.value
+
+            #expect(source.items.map(\.id) == [1])
+        }
+
+        @Test func `configuring if needed during a refresh sends no request`() async {
+            let source = PaginatedList.DataSource<Item>(items: [])
+            await source.configureAndLoad(firstPageLoader: { .init(results: [Item(id: 1)]) }, nextPageLoader: { _ in .init(results: []) })
+            let loader = Loader()
+            let refresh = Task {
+                await source.configureAndLoad(firstPageLoader: { try await loader.load() }, nextPageLoader: { _ in .init(results: []) })
+            }
+            await loader.waitUntilStarted()
+
+            await source.configureAndLoadIfNeeded(firstPageLoader: { .init(results: [Item(id: 99)]) }, nextPageLoader: { _ in .init(results: []) })
+            #expect(source.items.map(\.id) == [1])
+
+            loader.finish(id: 2)
+            await refresh.value
+            #expect(source.items.map(\.id) == [2])
+        }
+
+        @Test func `configuring if needed continues a page set beforehand`() async {
+            let source = PaginatedList.DataSource<Item>(items: [])
+            source.replaceAll(.init(next: nil, hasNext: true, results: [Item(id: 1)]))
+
+            await source.configureAndLoadIfNeeded(firstPageLoader: { .init(results: [Item(id: 99)]) }, nextPageLoader: { _ in .init(results: [Item(id: 2)]) })
+            await source.next()
+
+            #expect(source.items.map(\.id) == [1, 2])
+        }
+
+        @Test func `configuring if needed replaces initial items and loads after clearing`() async {
+            var requests = 0
+            let source = PaginatedList.DataSource(items: [Item(id: 50)])
+            func configure() async {
+                await source.configureAndLoadIfNeeded(firstPageLoader: {
+                    requests += 1
+                    return .init(results: [Item(id: requests)])
+                }, nextPageLoader: { _ in .init(results: []) })
+            }
+
+            await configure()
+            #expect(source.items.map(\.id) == [1])
+
+            source.removeAll()
+            await configure()
+            #expect(source.items.map(\.id) == [2])
+        }
     }
 #endif

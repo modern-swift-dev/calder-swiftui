@@ -74,7 +74,9 @@ The command creates `.build/documentation/Calder-Documentation.zip`. Tagged GitH
 ## Pagination
 
 Create a `PaginatedList.DataSource` and call
-`configureAndLoad(firstPageLoader:nextPageLoader:)` to install asynchronous loaders,
+`configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` to install asynchronous
+loaders and load the first page unless one is already loaded, for example in a view's
+`task`. Call `configureAndLoad(firstPageLoader:nextPageLoader:)` to change the query,
 `reload()` to refresh, and `next()` to request another page. A data source created
 with `init(items:)` holds a fixed, in-memory list: `reload()` leaves it unchanged. The
 loaded `items`, `count`, `state`, and `hasNext` are readable by client applications;

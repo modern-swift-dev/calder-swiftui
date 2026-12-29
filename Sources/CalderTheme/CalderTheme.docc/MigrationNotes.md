@@ -21,6 +21,10 @@ When `configureAndLoad(firstPageLoader:nextPageLoader:)` fails or is cancelled w
 displayed, `next()` continues with the loader those items came from. Previously it passed the old
 page to the new next-page loader. The new loader takes over once the new first page is loaded.
 
+`configureAndLoad(firstPageLoader:nextPageLoader:)` always loads the first page. In a view's `task`,
+which runs again when someone navigates back to the view, that discards the pages already loaded.
+Call `configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` there instead to keep them.
+
 The data source's state is `.empty` only when no items are loaded and no next page remains. When
 the loaded items are empty but the server has more pages, the state is `.displaying`, so the list
 shows its loading row and requests the next page.

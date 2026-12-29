@@ -114,9 +114,10 @@
             /// Initializes a new `DataSource` with a given array of items.
             ///
             /// The initial state is `.empty` when `items` is empty and `.displaying` otherwise.
-            /// The items form a final page, and the source has no page loaders: ``reload()->_``,
-            /// `reload() async`, and ``load()`` return immediately and change nothing, so items set
-            /// with methods such as ``replaceAll(values:)`` stay in place. Call
+            /// The source has no next page and no page loaders: ``reload()->_``, `reload() async`, and
+            /// ``load()`` return immediately and change nothing, so items set with methods such as
+            /// ``replaceAll(values:)`` stay in place. Call
+            /// ``configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)`` or
             /// ``configureAndLoad(firstPageLoader:nextPageLoader:)`` to load pages instead.
             /// - Parameter items: The initial array of data items.
             public init(
@@ -124,7 +125,6 @@
             ) {
                 self.items = items
                 state = items.isEmpty ? .empty() : .displaying
-                currentPage = .init(results: items)
                 count = items.count
             }
 
@@ -144,9 +144,51 @@
                 guard !Task.isCancelled else {
                     return
                 }
+                configure(firstPageLoader: firstPageLoader, nextPageLoader: nextPageLoader)
+                await reload()
+            }
+
+            /// Configures the data source with custom page loading closures and loads the first page
+            /// only if the source has no page.
+            ///
+            /// Call this from a view's `task`, which SwiftUI runs again when someone navigates back to
+            /// the view: the loaded pages stay and no request is sent. ``next()`` continues with the
+            /// loader the pages came from, and the new loaders take over at the next reload. Use
+            /// ``configureAndLoad(firstPageLoader:nextPageLoader:)`` to replace the pages, for example
+            /// after a filter change.
+            ///
+            /// The first page loads, replacing any outstanding request, when no page was loaded yet, when
+            /// the first load failed or was cancelled, and after ``removeAll()``. A page set with
+            /// `replaceAll(_:)` or ``replaceAll(values:)`` counts as loaded, but the items passed to
+            /// ``init(items:)`` don't. If the calling task is cancelled, nothing changes.
+            /// - Parameters:
+            ///   - firstPageLoader: A closure to load the initial page of data.
+            ///   - nextPageLoader: A closure to load subsequent pages of data, taking the previous page as input.
+            public func configureAndLoadIfNeeded(
+                firstPageLoader: @MainActor @Sendable @escaping () async throws -> Results<DataType>,
+                nextPageLoader: @MainActor @Sendable @escaping (Results<DataType>) async throws -> Results<DataType>
+            ) async {
+                guard !Task.isCancelled else {
+                    return
+                }
+                configure(firstPageLoader: firstPageLoader, nextPageLoader: nextPageLoader)
+                // While a refresh loads, the displayed page is in the restore point.
+                guard currentPage == nil, cancellationRestorePoint?.page == nil else {
+                    return
+                }
+                await reload()
+            }
+
+            private func configure(
+                firstPageLoader: @MainActor @Sendable @escaping () async throws -> Results<DataType>,
+                nextPageLoader: @MainActor @Sendable @escaping (Results<DataType>) async throws -> Results<DataType>
+            ) {
+                if self.firstPageLoader == nil {
+                    // A page set before the first configuration has no loader of its own.
+                    self.nextPageLoader = nextPageLoader
+                }
                 self.firstPageLoader = firstPageLoader
                 configuredNextPageLoader = nextPageLoader
-                await reload()
             }
 
             /// Checks if a given item ID corresponds to the last item currently loaded in the data source.

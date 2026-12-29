@@ -102,7 +102,6 @@
         @Test func `a visible list loads its first page when another caller's request is cancelled`() async {
             let loader = HoldingLoader()
             let source = PaginatedList.DataSource<Entry>(items: [])
-            source.removeAll()
             let otherCaller = Task {
                 await source.configureAndLoad {
                     await loader.load()
