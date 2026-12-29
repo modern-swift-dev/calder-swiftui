@@ -11,6 +11,7 @@
 - `AttributedTextView` draws its border when it isn't focused, as `TextView` does. Pass `displayTextViewBorder: false` to hide it (#201).
 - `MapClusteringController.clusterize(newAnnotations:...)` leaves an annotation that is already displayed on the map, instead of removing it and adding it again. If you change such an annotation's data, update its view, or post KVO changes for its `coordinate`, `title`, and `subtitle` (#218).
 - The `longitudeDeltaDiffToleranceFactor` of `MapClusteringController` is a fraction of the visible longitude span instead of degrees. With the default of `0.015`, a zoom re-clusters when it changes the span by more than 1.5% (#217).
+- `UIViewController.fadeIn(in:)` pins the view to the parent's view, as `transition` does. It used to keep the view's size, which could overflow the parent. Remove constraints you add to the view yourself, or use `addChildViewController` to keep them (#262).
 
 ### Deprecations
 
@@ -59,6 +60,7 @@
 - `SelfSizingWebView` settles at a finite height for a page with viewport-relative heights, such as a `100vh` block with a footer, instead of growing without limit (#214).
 - `UIContentSizeCategory.adjust(webView:)` also enlarges the text on iPad, where web pages load in desktop content mode and ignored it. In that mode it zooms the whole page, images included (#213).
 - `WKWebView.clearCaches()`, static and instance, removes the responses in the shared URL cache. They used to stay in the cache and could still be served after a sign-out (#212).
+- Child view controller transitions and fades can overlap: the child requested last stays, and is visible. Reversing a `transition` before it finished left an empty container, `fadeIn` during a `fadeOut` removed the child again, and a child moved to another parent was pulled out of it. `transition` also calls its completion when both children are the same, and a removed child gets its opacity back, so `addChildViewController` shows it again (#262).
 
 ### Packaging, tooling, and documentation
 

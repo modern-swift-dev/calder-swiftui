@@ -73,6 +73,10 @@ The `UIApplication` scene and window lookups (`session(for:)`, `scene(for:)`, `w
 
 When a second `transition(fromChild:toNewChild:inContainerView:duration:delay:completion:)` starts away from a child that an earlier, unfinished transition is still adding, that child now receives `willMove(toParent:)` with `nil` and later `didMove(toParent:)` with `nil`, without the `didMove(toParent:)` for the first transition that used to follow `willMove(toParent: nil)`. Code that reacted to that late callback no longer sees it.
 
+Transitions and fades of child view controllers can overlap, and the child requested last stays. Bringing back a child that is still leaving with one of them sends it `willMove(toParent:)` and `didMove(toParent:)` with the parent, without a `didMove(toParent:)` with `nil`, because it never left. `transition(fromChild:toNewChild:inContainerView:duration:delay:completion:)` calls `completion` before it returns when both children are the same; it used to skip it. Once a transition or fade has removed a child, its view has the opacity it had before instead of `0`, so remove code that resets it.
+
+`fadeIn(in:duration:delay:completion:)` now pins the view to the parent's view. If you add your own constraints to place the view, they conflict with these: call `addChildViewController(_:toContainerView:)` and animate the view's `alpha` instead.
+
 ### Application helpers
 
 `UIApplication.suspendApplication()` and `UIApplication.exitApplication(_:code:)` are deprecated. `suspendApplication()` no longer sends a private selector and does nothing. `exitApplication(_:code:)` waits without blocking the main thread and no longer suspends the app before exiting. Apps should let the user leave instead of suspending or terminating themselves.
