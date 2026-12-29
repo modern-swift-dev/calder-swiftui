@@ -14,7 +14,7 @@
             /// The child view controller that is chosen to delegate appearance settings: the visible one.
             ///
             /// - In a collapsed state, it's the view controller on screen. That is the top view controller of the
-            ///   navigation controller UIKit shows the columns in, or the last view controller when there is none.
+            ///   innermost navigation controller UIKit shows the columns in, or the last view controller when there is none.
             /// - When the display mode is `.oneOverSecondary`, it's the column shown over the secondary one: the primary
             ///   column, or the supplementary column of a split view with three columns.
             /// - Otherwise, it's the last view controller (secondary).
@@ -22,10 +22,16 @@
                 if isCollapsed {
                     // Collapsing pushes the columns on the primary column's navigation controller, which UIKit creates for
                     // plain view controllers. A navigation controller around the split view itself doesn't count.
-                    if let navigationController = viewControllers.last?.navigationController, navigationController.splitViewController === self {
-                        return navigationController.topViewController
+                    var child = viewControllers.last
+                    if let navigationController = child?.navigationController, navigationController.splitViewController === self {
+                        child = navigationController
                     }
-                    return viewControllers.last
+                    // The other columns are pushed inside a navigation controller of their own, and a navigation controller
+                    // doesn't pass on the status bar preference of its child.
+                    while let topViewController = (child as? UINavigationController)?.topViewController {
+                        child = topViewController
+                    }
+                    return child
                 }
 
                 if displayMode == .oneOverSecondary {

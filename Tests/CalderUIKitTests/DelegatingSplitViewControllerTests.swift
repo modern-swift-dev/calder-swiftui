@@ -138,10 +138,13 @@
                 splitVC.show(.secondary)
                 #expect(await settles(window) { secondary.viewIfLoaded?.window != nil && primary.viewIfLoaded?.window == nil })
                 #expect(askedController(of: splitVC) === secondary)
+                // UIKit's navigation controllers don't pass this preference on, so the split view has to give the controller itself.
+                #expect(splitVC.childForStatusBarHidden === secondary)
 
                 splitVC.show(.primary)
                 #expect(await settles(window) { primary.viewIfLoaded?.window != nil && secondary.viewIfLoaded?.window == nil })
                 #expect(askedController(of: splitVC) === primary)
+                #expect(splitVC.childForStatusBarHidden === primary)
             }
 
             // MARK: - childViewControllerForDelegation Tests
