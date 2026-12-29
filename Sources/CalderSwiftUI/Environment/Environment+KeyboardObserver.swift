@@ -21,8 +21,8 @@
         /// Whether a local keyboard is on screen.
         ///
         /// It becomes `true` when the keyboard is shown, or when its frame changes to one on the screen, and `false`
-        /// when it's hidden. On visionOS, which has no screen to compare the frame with, only showing the keyboard
-        /// makes it `true`.
+        /// when it's hidden, or when its frame changes to one off the screen. On visionOS, which has no screen to
+        /// compare the frame with, only showing and hiding the keyboard change it.
         public private(set) var visible: Bool = false
         /// Whether a hardware keyboard is connected, whether or not the software keyboard is visible.
         ///
@@ -82,9 +82,10 @@
                     if let size {
                         keyboardSize = size
                     }
-                case let .frameChange(frame, _):
-                    visible = true
-                    keyboardSize = frame.size
+                case let .frameChange(frame, screen):
+                    // Without a screen to compare the frame with, a visible keyboard stays visible.
+                    visible = screen == nil || isOnScreen(frame, of: screen)
+                    keyboardSize = visible ? frame.size : .zero
                 case .hide:
                     visible = false
                     keyboardSize = .zero

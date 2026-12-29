@@ -133,6 +133,19 @@
                 subscription.cancel()
             }
 
+            @Test func `a frame change that moves the keyboard off screen counts as hidden`() async throws {
+                let observer = KeyboardObserver()
+                let screen = UIWindow().screen
+                let size = CGSize(width: screen.bounds.width, height: 300)
+                postFrameChange(CGRect(origin: CGPoint(x: 0, y: screen.bounds.maxY - 300), size: size), on: screen)
+                try await waitUntil { observer.visible }
+
+                postFrameChange(CGRect(origin: CGPoint(x: 0, y: screen.bounds.maxY), size: size), on: screen)
+
+                try await waitUntil { !observer.visible }
+                #expect(observer.keyboardSize == .zero)
+            }
+
             private func postFrameChange(_ frame: CGRect, on screen: UIScreen, isLocal: Bool = true) {
                 NotificationCenter.default.post(
                     name: UIResponder.keyboardDidChangeFrameNotification,
