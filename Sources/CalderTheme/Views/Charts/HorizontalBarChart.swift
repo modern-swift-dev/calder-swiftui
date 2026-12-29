@@ -120,7 +120,7 @@
         ///   - points: An array of `HorizontalBarChart.DataPoint` to display.
         ///   - selection: A binding to the selected category, or `nil` (the default) for a chart that people
         ///     can't select from. The chart writes the category people select along the category (Y) axis and dims the other bars
-        ///     while a category is selected.
+        ///     while a category is selected. A category that isn't in the data counts as no selection.
         ///   - emptyState: The state shown instead of the chart when there are no data points. Defaults to
         ///     `nil`, which shows `GenericState.empty` with a localized "No data" message.
         public init(
@@ -144,7 +144,7 @@
         ///   - points: An array of `HorizontalBarChart.DataPoint` to display.
         ///   - selection: A binding to the selected category, or `nil` (the default) for a chart that people
         ///     can't select from. The chart writes the category people select along the category (Y) axis and dims the other bars
-        ///     while a category is selected.
+        ///     while a category is selected. A category that isn't in the data counts as no selection.
         ///   - emptyState: The state shown instead of the chart when there are no data points. Defaults to
         ///     `nil`, which shows `GenericState.empty` with a localized "No data" message.
         public init(
@@ -239,7 +239,7 @@
         /// - Parameter category: The category of the bar.
         /// - Returns: The bar's opacity.
         func opacity(forCategory category: String) -> Double {
-            ChartSelection.opacity(forCategory: category, selected: selection?.wrappedValue)
+            ChartSelection.opacity(forCategory: category, selected: selection?.wrappedValue, in: dataPoints.lazy.map(\.name))
         }
 
         /// The Audio Graphs description of the chart: one bar per data point, in input order, with

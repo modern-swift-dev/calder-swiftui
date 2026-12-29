@@ -261,11 +261,13 @@ points, Swift Charts reads ranges of neighboring points instead; the Audio Graph
 
 Charts without data points show an empty state instead of empty axes. By default it is
 `GenericState.empty` with a localized "No data" message; pass `emptyState:` to show another
-``GenericState``, or `.displaying` to keep drawing the empty axes.
+``GenericState``, or `.displaying` to keep drawing the empty axes. The time axis of an empty
+``LineChart`` shows the current day.
 
 To let people select from a chart, pass a `selection` binding: the selected category for
 ``VerticalBarChart`` and ``HorizontalBarChart``, or the selected date for ``LineChart``. Setting the
-binding highlights the selection. Charts without a binding are drawn as before.
+binding highlights the selection. A category that isn't in the data, or a date outside the range of the
+points, counts as no selection and stays in the binding. Charts without a binding are drawn as before.
 
 Create Pareto chart categories with ``ParetoChart/RawDataPoint/init(name:value:)`` and pass
 them to the chart initializer. The chart merges points that share a name into one category with

@@ -142,6 +142,8 @@
 - The cumulative line of `ParetoChart` ends at 100% when you change `maxValue`, which scales only the bars. It used to be scaled down (#231).
 - `ParetoChart` no longer crashes when the sum of its values is larger than `Int.max` (#231).
 - `LineChart` lays out thousands of points about as fast as a plain chart. 3,000 points used to block the main thread for about two seconds in a debug build (#235).
+- A selection that is no longer in the data of a chart counts as no selection, and the binding keeps its value. `LineChart` used to stretch its axis to the selected date, and `VerticalBarChart` and `HorizontalBarChart` used to dim every bar (#236).
+- `LineChart` draws its axes when it has no points and its `emptyState` is `.displaying` (#236).
 
 ### Packaging, tooling, and documentation
 

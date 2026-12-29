@@ -129,9 +129,15 @@
         /// The binding to the selected date, or `nil` when people can't select from the chart.
         let selection: Binding<Date?>?
 
-        /// The selected date, or `nil` when nothing is selected or the chart has no selection binding.
+        /// The selected date, or `nil` when nothing is selected, the date is before the first point or after
+        /// the last one, or the chart has no selection binding.
         var selectedDate: Date? {
-            selection?.wrappedValue
+            let dates = dataPoints.map(\.date)
+            guard let selected = selection?.wrappedValue, let first = dates.min(), let last = dates.max(),
+                  first ... last ~= selected else {
+                return nil
+            }
+            return selected
         }
 
         /// A data point paired with its position, so points sharing a date keep distinct identities.
@@ -165,7 +171,7 @@
         ///   - points: An array of `DataPoint` to display. Several points may share a date.
         ///   - selection: A binding to the selected date, or `nil` (the default) for a chart that people
         ///     can't select from. The chart writes the date people select along the X-axis and draws a rule
-        ///     at the selected date.
+        ///     at the selected date. A date outside the range of the points counts as no selection.
         ///   - emptyState: The state shown instead of the chart when there are no data points. Defaults to
         ///     `nil`, which shows `GenericState.empty` with a localized "No data" message.
         public init(
@@ -200,7 +206,7 @@
         ///   - points: An array of `DataPoint` to display. Several points may share a date.
         ///   - selection: A binding to the selected date, or `nil` (the default) for a chart that people
         ///     can't select from. The chart writes the date people select along the X-axis and draws a rule
-        ///     at the selected date.
+        ///     at the selected date. A date outside the range of the points counts as no selection.
         ///   - emptyState: The state shown instead of the chart when there are no data points. Defaults to
         ///     `nil`, which shows `GenericState.empty` with a localized "No data" message.
         public init(
@@ -329,6 +335,7 @@
                         .foregroundStyle(theme.text3)
                 }
             }
+            .modifier(LineChartEmptyScales(isEmpty: points.isEmpty, markCount: yAxisMarkCount))
             .chartXSelection(optional: selection)
             .chartVerticalAxisLabel(yAxisTitleText, color: theme.text3, locale: locale)
             .chartHorizontalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)

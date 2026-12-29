@@ -87,6 +87,21 @@
             }
         }
 
+        @Test func `an empty line chart that is displayed draws its axes`() throws {
+            // Without titles, everything the chart draws belongs to its axes.
+            let bitmap = try render(LineChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: [], emptyState: .displaying))
+            #expect(isDrawn(bitmap, x: 0 ..< 80, y: 0 ..< 240))
+            #expect(isDrawn(bitmap, x: 80 ..< 320, y: 240 ..< 320))
+        }
+
+        private func render(_ chart: some View) throws -> RenderedBitmap {
+            try #require(RenderedBitmap(rendering: chart.frame(width: 320, height: 320).environment(\.locale, Self.english)))
+        }
+
+        private func isDrawn(_ bitmap: RenderedBitmap, x: Range<Int>, y: Range<Int>) -> Bool {
+            y.contains { y in x.contains { bitmap.pixel(x: $0, y: y).alpha > 30 } }
+        }
+
         #if os(iOS)
             @Test func `an empty chart renders the localized no data message`() {
                 let chart = VerticalBarChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: [])

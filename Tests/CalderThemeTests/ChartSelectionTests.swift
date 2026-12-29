@@ -102,6 +102,42 @@
             #expect(plainLine != selectedLine)
         }
 
+        @Test func `bar charts treat a selected category outside the data as no selection`() {
+            var category: String? = "Gone"
+            let binding = Binding(get: { category }, set: { category = $0 })
+            let vertical = VerticalBarChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: Self.barPoints, selection: binding)
+            let horizontal = HorizontalBarChart(xAxisLabel: "", leftYAxisTitle: "", points: Self.horizontalPoints, selection: binding)
+
+            #expect(vertical.opacity(forCategory: "A") == 1)
+            #expect(vertical.opacity(forCategory: "B") == 1)
+            #expect(horizontal.opacity(forCategory: "A") == 1)
+            #expect(horizontal.opacity(forCategory: "B") == 1)
+            #expect(category == "Gone")
+        }
+
+        @Test(arguments: [-60.0, -1, 2, 60]) func `a selected date outside the data renders like no selection`(days: Double) throws {
+            var selected: Date? = Self.date.addingTimeInterval(days * 86400)
+            let binding = Binding(get: { selected }, set: { selected = $0 })
+            let plain = try #require(render(LineChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: Self.linePoints)))
+            let outside = try #require(render(LineChart(
+                title: "", xAxisLabel: "", leftYAxisTitle: "", points: Self.linePoints, selection: binding
+            )))
+
+            #expect(outside == plain)
+            #expect(selected == Self.date.addingTimeInterval(days * 86400))
+        }
+
+        @Test func `the first and last dates of a line chart can be selected`() throws {
+            let plain = try #require(render(LineChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: Self.linePoints)))
+
+            for date in [Self.date, Self.date.addingTimeInterval(86400)] {
+                let selected = try #require(render(LineChart(
+                    title: "", xAxisLabel: "", leftYAxisTitle: "", points: Self.linePoints, selection: .constant(date)
+                )))
+                #expect(selected != plain)
+            }
+        }
+
         private func render(_ chart: some View) -> RenderedBitmap? {
             RenderedBitmap(rendering: chart.frame(width: 320, height: 240).environment(\.locale, Locale(identifier: "en_US")))
         }
