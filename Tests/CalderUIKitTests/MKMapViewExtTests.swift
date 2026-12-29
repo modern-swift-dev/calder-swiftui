@@ -424,6 +424,23 @@
                 cleanupMapView(mapView)
             }
 
+            @Test(arguments: [nil, UIEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)])
+            func `center on overlays on both sides of the 180th meridian`(edges: UIEdgeInsets?) async throws {
+                let mapView = createMapView()
+                let circles = [179.5, -179.5].map { MKCircle(center: CLLocationCoordinate2D(-17, $0), radius: 1000) }
+                if let edges {
+                    mapView.center(on: circles, edges: edges)
+                } else {
+                    mapView.center(on: circles)
+                }
+                try await waitUntil {
+                    let region = mapView.region
+                    return abs(region.center.latitude + 17) < 0.1 && abs(abs(region.center.longitude) - 180) < 0.1
+                        && (1.0 ..< 2.0).contains(region.span.longitudeDelta)
+                }
+                cleanupMapView(mapView)
+            }
+
             // MARK: - Helpers
 
             /// Whether `rect` lies inside `visible` and fills a meaningful part of it, so the map is zoomed on it.

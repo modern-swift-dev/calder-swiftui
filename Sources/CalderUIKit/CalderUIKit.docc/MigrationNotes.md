@@ -45,6 +45,8 @@ The `coordinateRegion(padding:)` helpers now choose the smallest longitude span 
 
 The `coordinateRegion(padding:)` and `centerAndZoomOn...` helpers now skip coordinates that fail `CLLocationCoordinate2DIsValid(_:)`, including longitudes beyond `±180°`, which used to be wrapped around the globe. When no coordinate is valid, the region is `MKCoordinateRegion()` and the centering helpers do nothing.
 
+`boundingRect()` on a sequence of overlays now returns the narrowest rectangle that covers them. For overlays on both sides of the 180th meridian it extends past the meridian, so its `maxX` can be larger than the world's width; MapKit accepts such a rectangle. Other overlays give the same rectangle as before.
+
 `MKMapView.firstIndexOf(overlayType:)` and `lastIndexOf(overlayType:)` are now `firstIndexOf(overlayType:level:)` and `lastIndexOf(overlayType:level:)`. They return the index within the given `MKOverlayLevel`, the same numbering `insertOverlay(_:at:level:)` uses, as an `Int?`. When no overlay of the type exists in the level they return `nil` instead of `0` and `Int.max`, so use optional handling, for example `(mapView.lastIndexOf(overlayType: Route.self, level: .aboveRoads).map { $0 + 1 }) ?? 0`, instead of adding to the result.
 
 ### Auto Layout

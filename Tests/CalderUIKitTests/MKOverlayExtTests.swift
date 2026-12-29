@@ -77,5 +77,46 @@
                 #expect(rect.contains(circle2.boundingMapRect))
             }
         }
+
+        // MARK: - The 180th meridian
+
+        /// The width of one degree of longitude in map points.
+        private let degree = MKMapSize.world.width / 360
+
+        private func circle(_ longitude: CLLocationDegrees) -> MKCircle {
+            MKCircle(center: CLLocationCoordinate2D(-17, longitude), radius: 1000)
+        }
+
+        @Test(arguments: [[179.5, -179.5], [-179.5, 179.5]])
+        func `bounding rect across the 180th meridian takes the narrower side`(longitudes: [CLLocationDegrees]) throws {
+            let rect = try #require((longitudes.map(circle) as [any MKOverlay]).boundingRect())
+
+            // One degree between the centers, and about 0.02 degrees for the two radii at this latitude.
+            #expect(abs(rect.width / degree - 1.0188) < 0.001)
+            #expect(rect.contains(circle(179.5).boundingMapRect))
+            #expect(rect.contains(circle(-179.5).boundingMapRect.offsetBy(dx: MKMapSize.world.width, dy: 0)))
+        }
+
+        @Test func `bounding rect across the 180th meridian with several overlays`() throws {
+            let rect = try #require(([-175.0, 170.0, 178.0, -179.0].map(circle) as [any MKOverlay]).boundingRect())
+
+            #expect(abs(rect.width / degree - 15.0188) < 0.001)
+            #expect(rect.contains(circle(170).boundingMapRect))
+        }
+
+        @Test func `bounding rect across the 180th meridian ignores overlays without an extent`() throws {
+            let overlays: [MKOverlay] = [circle(179.5), MKPolygon(coordinates: [], count: 0), circle(-179.5)]
+            let rect = try #require(overlays.boundingRect())
+
+            #expect(abs(rect.width / degree - 1.0188) < 0.001)
+        }
+
+        @Test(arguments: [[-80.0, 80.0], [-120.0, 0.0, 120.0], [-179.999], [179.999]])
+        func `bounding rect elsewhere is the union of the overlays`(longitudes: [CLLocationDegrees]) throws {
+            let circles: [any MKOverlay] = longitudes.map(circle)
+            let rect = try #require(circles.boundingRect())
+
+            #expect(MKMapRectEqualToRect(rect, circles.map(\.boundingMapRect).reduce(.null) { $0.union($1) }))
+        }
     }
 #endif
