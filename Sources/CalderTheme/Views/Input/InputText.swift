@@ -7,6 +7,18 @@
     ///
     /// This component provides a `TextField` for text entry,
     /// supporting leading accessories, placeholder text, and validation messages.
+    ///
+    /// To control the focus from the parent view, apply `focused(_:)` with a focus state of that view:
+    ///
+    /// ```swift
+    /// @FocusState private var isFocused: Bool
+    ///
+    /// var body: some View {
+    ///     InputText(text: $name, placeholder: "Name", invalid: name.isEmpty)
+    ///         .focused($isFocused)
+    ///         .onAppear { isFocused = true }
+    /// }
+    /// ```
     public struct InputText: View {
         private enum Style {
             case validated
@@ -80,8 +92,15 @@
             set { invalidMessageText = newValue.map(LocalizableText.localized) }
         }
 
-        /// Focus state for the text field, allowing programmatic control of focus.
+        /// A focus state that isn't connected to the text field.
+        ///
+        /// - Note: Deprecated because setting it on the view a parent creates never moved the focus. Apply
+        ///   `focused(_:)` to the input, with a `@FocusState` property of the parent view.
+        @available(*, deprecated, message: "Has no effect. Apply the focused(_:) modifier to the input, with a @FocusState property of the parent view.")
         @FocusState public var focused: Bool
+
+        /// Whether the text field has focus.
+        @FocusState private var isFocused: Bool
 
         /// A boolean indicating whether to display a border around the text view.
         public var displayTextViewBorder: Bool
@@ -307,7 +326,7 @@
                     }
 
                     validatedTextField
-                        .focused($focused)
+                        .focused($isFocused)
                         .font(.body)
                         .foregroundStyle(fgColor)
                         .textFieldStyle(.plain)
@@ -407,7 +426,7 @@
                 return theme.error
             }
 
-            if focused {
+            if isFocused {
                 return theme.primary
             }
 
@@ -420,7 +439,7 @@
                 return theme.error
             }
 
-            if focused {
+            if isFocused {
                 return theme.primary
             }
 

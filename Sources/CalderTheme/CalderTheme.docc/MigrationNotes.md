@@ -97,6 +97,20 @@ definition.textField = ThemeColor(light: Color(nsColor: .textBackgroundColor))
 `InputPassword` hides its text by default. Pass `isSecuredEntry: false` to start with the
 password revealed.
 
+The `focused` property of `InputText` and `InputPassword` is deprecated, because setting it on the view a parent
+creates never moved the focus. Declare a `@FocusState` property in the parent view and apply `focused(_:)` to the
+input:
+
+```swift
+@FocusState private var isNameFocused: Bool
+
+var body: some View {
+    InputText(text: $name, placeholder: "Name", invalid: name.isEmpty)
+        .focused($isNameFocused)
+        .onAppear { isNameFocused = true }
+}
+```
+
 A sign-up form that applies `.textContentType(.newPassword)` to `InputPassword` should pass
 `contentType: .newPassword` to its initializer instead: the modifier doesn't apply while the password is
 visible. In a `Form` or `List`, only the eye button changes the visibility, no longer the whole row. The

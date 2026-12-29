@@ -10,6 +10,10 @@
 - `InputDecimal` parses and displays numbers in the environment's locale, as `InputNumber` with a `Double` binding does. In `en_US`, "1,234" stores 1234 instead of 1.234; in `fr_FR`, 12.5 is displayed as "12,5" instead of "12.5". The field also accepts the decimal separator of the device's keyboard and the Arabic one. A comma is no longer a decimal separator in every locale (#195).
 - `AttributedTextView` draws its border when it isn't focused, as `TextView` does. Pass `displayTextViewBorder: false` to hide it (#201).
 
+### Deprecations
+
+- The `focused` property of `InputText` and `InputPassword` is deprecated: setting it never moved the focus. Apply SwiftUI's `focused(_:)` modifier to the input instead (#202).
+
 ### Additions
 
 - `PaginatedList.DataSource.configureAndLoadIfNeeded(firstPageLoader:nextPageLoader:)` configures the loaders and loads the first page only when the source has no page. Call it in a view's `task` to keep the loaded pages when people navigate back to the list; `configureAndLoad` always reloads (#207).

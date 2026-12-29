@@ -16,6 +16,18 @@
     /// This component provides a `SecureField` for password entry and a button to
     /// switch between obscured and plain text visibility. It also supports leading accessories
     /// and displays validation messages.
+    ///
+    /// To control the focus from the parent view, apply `focused(_:)` with a focus state of that view:
+    ///
+    /// ```swift
+    /// @FocusState private var isFocused: Bool
+    ///
+    /// var body: some View {
+    ///     InputPassword(text: $password, placeholder: "Password")
+    ///         .focused($isFocused)
+    ///         .onAppear { isFocused = true }
+    /// }
+    /// ```
     public struct InputPassword: View {
 
         #if os(macOS)
@@ -108,7 +120,11 @@
         /// The state of the secure field, either secured (hidden) or unsecured (visible).
         @State public var isSecuredEntry: Bool
 
-        /// Focus state for the text field, allowing programmatic control of focus.
+        /// A focus state that isn't connected to the text field.
+        ///
+        /// - Note: Deprecated because setting it on the view a parent creates never moved the focus. Apply
+        ///   `focused(_:)` to the input, with a `@FocusState` property of the parent view.
+        @available(*, deprecated, message: "Has no effect. Apply the focused(_:) modifier to the input, with a @FocusState property of the parent view.")
         @FocusState public var focused: Bool
 
         /// The field with focus, used to move the focus to the other field when it replaces this one.
@@ -250,7 +266,6 @@
                     .font(.body)
                     .foregroundStyle(fgColor)
                     .textFieldStyle(.plain)
-                    .focused($focused)
                     .accessibilityHint(displayedMessage?.text ?? Text(verbatim: ""))
 
                     Button(action: {
@@ -339,7 +354,7 @@
                 return theme.error
             }
 
-            if focused {
+            if focusedField != nil {
                 return theme.primary
             }
 
@@ -352,7 +367,7 @@
                 return theme.error
             }
 
-            if focused {
+            if focusedField != nil {
                 return theme.primary
             }
 
