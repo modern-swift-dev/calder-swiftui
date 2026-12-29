@@ -6,10 +6,11 @@
     /// A generic form field container that displays a name/label and hosts custom content.
     ///
     /// This view provides a consistent layout for form elements, including an optional
-    /// mandatory indicator.
+    /// mandatory indicator. The content keeps its identity, state, and focus when the text size changes.
     public struct FormField<Content: View>: View {
         /// The theme
         @Environment(\.theme) private var theme
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         private let nameText: LocalizableText
 
         /// The name or label of the form field.
@@ -84,21 +85,32 @@
         }
 
         /// One row with the name at the leading edge and the content at the trailing edge, at least 52 points high,
-        /// on a regular material with the themed list cell style.
+        /// on a regular material with the themed list cell style. At accessibility text sizes the name is above the
+        /// content.
         public var body: some View {
-            HStack(alignment: .center, spacing: 0) {
-                nameText.text
-                    .font(.headline)
-                    .foregroundStyle(theme.text1)
+            let isStacked = dynamicTypeSize.isAccessibilitySize
+            let layout = isStacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: .xxs))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
 
-                if mandatory {
-                    FormRequiredMarker(font: .subheadline)
+            layout {
+                HStack(alignment: .center, spacing: 0) {
+                    nameText.text
+                        .font(.headline)
+                        .foregroundStyle(theme.text1)
+
+                    if mandatory {
+                        FormRequiredMarker(font: .subheadline)
+                    }
                 }
 
-                Spacer()
+                if !isStacked {
+                    Spacer()
+                }
 
                 content()
             }
+            .frame(maxWidth: isStacked ? .infinity : nil, alignment: .leading)
             .padding(.spacingSmall)
             .frame(minHeight: 52)
             .background(Material.regular)

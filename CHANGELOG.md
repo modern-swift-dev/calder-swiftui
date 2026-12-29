@@ -41,6 +41,7 @@
 - The accessory image of the builder form of `ListRow` and of `FormFieldResponsive` isn't mirrored in right-to-left layouts, as in `Tile`, so a checkmark or a question mark is no longer drawn reversed. Pass a directional symbol, such as `chevron.forward` instead of `chevron.right`, for an accessory that should follow the layout direction (#238).
 - `ListRow` no longer sets the accessibility identifiers `list-row-header`, `list-row-body`, `list-row-detail-view`, and `list-row-accessory-view`, which replaced the identifiers set inside the row. Give the content, header, and detail your own identifiers to find them in UI tests (#239).
 - The default size of `FramedIcon` and the icon of a card-style `ListRow` grow with Dynamic Type. Pass a `size` to `FramedIcon` to keep it fixed (#241).
+- At accessibility text sizes, `FormField` and `FormSwitch` put the name above the content instead of breaking it in the middle of a word, and `FormHeader` shows its whole title on several lines instead of cutting it off (#242).
 
 ### Source-breaking changes
 
@@ -65,6 +66,7 @@
 - The `CIImage` helpers that export a `UIImage` with metadata save rotated and mirrored photos upright, whatever orientation the metadata contains or omits. Without one the photo was saved sideways and its rotation was lost. These helpers and the HEIF ones also export a `UIImage` backed by a `CIImage`, such as the result of a filter, instead of failing (#248).
 - `UIImage.withColorMasked(_:_:)` changes only the pixels that match. In an image without an alpha channel, such as a JPEG, the others became translucent and took on the substitute colour, which also left a fringe on antialiased edges. Translucent pixels are compared by their own colour, and rotated images and SF Symbols keep their shape. `ColorRanges(_:_:)` matches the colour it was built from, also when a component isn't a whole number out of 255, as in `UIColor.orange` (#247).
 - `UIImage.tint(_:)` and `tintGradient(colors:vertical:)` keep the orientation and proportions of rotated and mirrored images, and the shape of SF Symbols, which came out stretched. `tintGradient` covers an image without an alpha channel, such as a JPEG, fully instead of using its brightness as a mask (#246).
+- The title of a `FormButton` is centred when it wraps, as documented (#242).
 - `StatusPill` shows its whole label when it wraps, and `GenericStateView` centres messages of several lines (#241).
 - The `.custom` variant of `MessageBox` draws the background it is given instead of the regular material, which could leave white text on a light background (#240).
 - A `GenericStateView` without a message is read by VoiceOver as "Not loaded yet", "Loading", "Empty", or "Error" instead of being silent. A loading `Tile` is read with its label and the value "Loading" instead of being a button without a name (#239).

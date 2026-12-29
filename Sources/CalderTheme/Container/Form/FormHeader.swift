@@ -11,6 +11,7 @@
     public struct FormHeader: View {
         /// The theme
         @Environment(\.theme) private var theme
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         private let titleText: LocalizableText
 
         /// The title text for the header.
@@ -61,7 +62,7 @@
             self.mandatory = mandatory
         }
 
-        /// The title on a single line, followed by the required-field asterisk when ``mandatory`` is `true`. The
+        /// The title on a single line, or on several at accessibility text sizes, followed by the required-field asterisk when ``mandatory`` is `true`. The
         /// title keeps its casing inside a list section header.
         public var body: some View {
             HStack(spacing: 0) {
@@ -73,7 +74,7 @@
                     FormRequiredMarker(font: .headline)
                 }
             }
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             .textCase(.none)
         }
     }

@@ -84,6 +84,7 @@
                 HStack(alignment: .center, spacing: 0) {
                     Spacer()
                     label.text
+                        .multilineTextAlignment(.center)
                     Spacer()
                 }
                 .padding(.vertical, .spacingMedium)
