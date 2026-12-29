@@ -20,6 +20,7 @@
 - `UITableView.registerReusableCell(type:)` uses the full class name, `String(reflecting: type)`, as the reuse identifier instead of the short one. Code that dequeues such a cell with the short name itself has to call `dequeueReusableCell(type:for:)` (#267).
 - `UIScrollView.setupKeyboardAutoAdjustment(keepCentered:)` restores your content insets when the keyboard hides and when the returned `AnyCancellable` is cancelled or released. With `keepCentered`, the content no longer stays centred after the keyboard has gone: the top inset is yours again (#270).
 - `UIScrollView.adjustInset(toCenterVertically:)` centres the content in the safe area instead of the whole view, unless `contentInsetAdjustmentBehavior` is `.never` (#270).
+- When several windows of an app are active at once, such as side by side on iPad, the `UIApplication` lookups, including `keyWindow(for:)`, `windowScene(for:)`, and `topMostPresentedViewController(for:)`, return the one with the active appearance first. They used to pick one of the key windows arbitrarily (#272).
 
 ### Source-breaking changes
 
@@ -89,6 +90,7 @@
 - The keyboard adjustment of `UIScrollView` adds exactly the height the keyboard covers. The inset was too small in an iPad window that doesn't start at the top of the screen, counted the bottom safe area twice, and grew each time the adjustment was cancelled with the keyboard up and set up again. Insets you change after the setup are kept, including the top one with `keepCentered` (#270).
 - `UIScrollView.scrollToSubview(_:)` shows the whole field when it has an input accessory view. Scrolling up could leave the field off screen, and scrolling down went too far (#270).
 - `reload(at:animated:duration:options:completion:)` of `UITableView` and `UICollectionView` calls its `completion` when `animated` is `false` too, before it returns, and then reloads the given rows or items without an animation (#271).
+- `UIApplication.appInterfaceOrientation()` reads a visible inactive window before one in the background while no window is active, for example while Control Center is open (#272).
 
 ### Packaging, tooling, and documentation
 

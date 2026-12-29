@@ -6,9 +6,14 @@
         @MainActor protocol SceneWindowing {
             var activationState: UIScene.ActivationState { get }
             var windows: [UIWindow] { get }
+            var activeAppearance: UIUserInterfaceActiveAppearance { get }
         }
 
-        extension UIWindowScene: SceneWindowing {}
+        extension UIWindowScene: SceneWindowing {
+            var activeAppearance: UIUserInterfaceActiveAppearance {
+                traitCollection.activeAppearance
+            }
+        }
 
         extension SceneWindowing {
             var keyWindow: UIWindow? {

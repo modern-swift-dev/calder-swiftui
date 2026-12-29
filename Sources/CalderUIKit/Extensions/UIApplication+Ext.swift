@@ -52,8 +52,10 @@
             public extension UIApplication {
                 /// Returns the current user interface orientation of the application.
                 ///
-                /// The orientation comes from the foreground-active window scene. While no scene is active, such as
-                /// during launch, it comes from any other connected window scene.
+                /// The orientation comes from the foreground-active window scene, starting with the one in use. While no
+                /// scene is active, such as during launch or while Control Center is open, it comes from a visible
+                /// inactive one, and otherwise from any connected window scene. If you have a view, read
+                /// `view.window?.windowScene` instead.
                 /// - Returns: The scene's `interfaceOrientation`, or `.unknown` if no window scene is connected.
                 func appInterfaceOrientation() -> UIInterfaceOrientation {
                     SceneLookup.foregroundActiveOrAny(in: connectedScenes.compactMap { $0 as? UIWindowScene })?.interfaceOrientation ?? .unknown

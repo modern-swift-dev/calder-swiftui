@@ -8,6 +8,7 @@
         private struct FakeScene: SceneWindowing {
             var activationState: UIScene.ActivationState
             var windows: [UIWindow]
+            var activeAppearance = UIUserInterfaceActiveAppearance.inactive
         }
 
         private final class KeyWindow: UIWindow {
@@ -41,6 +42,29 @@
             #expect(SceneLookup.window(in: [first, second], for: .foregroundActive) === key)
         }
 
+        @Test func `the scene in use comes before another scene with a key window`() {
+            let otherKey = KeyWindow()
+            let usedKey = KeyWindow()
+            let other = FakeScene(activationState: .foregroundActive, windows: [otherKey])
+            let used = FakeScene(activationState: .foregroundActive, windows: [usedKey], activeAppearance: .active)
+            let scenes = [other, used]
+
+            #expect(SceneLookup.keyWindow(in: scenes, for: .foregroundActive) === usedKey)
+            #expect(SceneLookup.window(in: scenes, for: .foregroundActive) === usedKey)
+            #expect(SceneLookup.windows(in: scenes, for: .foregroundActive) == [usedKey, otherKey])
+            #expect(SceneLookup.keyWindows(in: scenes, for: .foregroundActive) == [usedKey, otherKey])
+            #expect(SceneLookup.foregroundActiveOrAny(in: scenes)?.windows == [usedKey])
+        }
+
+        @Test func `a scene in use without a key window leaves the key window to the next scene`() {
+            let key = KeyWindow()
+            let other = FakeScene(activationState: .foregroundActive, windows: [key])
+            let used = FakeScene(activationState: .foregroundActive, windows: [UIWindow()], activeAppearance: .active)
+
+            #expect(SceneLookup.scenes(in: [other, used], for: .foregroundActive).first?.activeAppearance == .active)
+            #expect(SceneLookup.keyWindow(in: [other, used], for: .foregroundActive) === key)
+        }
+
         @Test func `window falls back to the last window of the first scene that has windows`() {
             let empty = FakeScene(activationState: .foregroundInactive, windows: [])
             let firstWindow = UIWindow()
@@ -66,11 +90,12 @@
             #expect(SceneLookup.foregroundActiveOrAny(in: [background, active])?.activationState == .foregroundActive)
         }
 
-        @Test func `foreground active or any falls back to any scene`() {
-            let background = FakeScene(activationState: .background, windows: [])
+        @Test func `foreground active or any prefers a visible inactive scene to a background one`() {
+            let background = FakeScene(activationState: .background, windows: [KeyWindow()])
             let inactive = FakeScene(activationState: .foregroundInactive, windows: [])
 
-            #expect(SceneLookup.foregroundActiveOrAny(in: [background, inactive])?.activationState == .background)
+            #expect(SceneLookup.foregroundActiveOrAny(in: [background, inactive])?.activationState == .foregroundInactive)
+            #expect(SceneLookup.foregroundActiveOrAny(in: [background])?.activationState == .background)
             #expect(SceneLookup.foregroundActiveOrAny(in: [FakeScene]()) == nil)
         }
     }

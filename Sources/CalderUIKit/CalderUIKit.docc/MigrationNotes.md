@@ -71,6 +71,8 @@ Child view controller helpers send each containment callback once, in the order 
 
 The `UIApplication` scene and window lookups (`session(for:)`, `scene(for:)`, `windowScene(for:)`, `window(for:)`, `windows(for:)`, `keyWindow(for:)`, `keyWindows(for:)`, `topMostPresentedViewController(for:)`, and their plural forms) now search every scene in the requested activation state, such as both scenes of an iPad Split View, instead of one scene picked from an unordered set. Scenes that hold a key window come first, so `window(for:)` and `keyWindow(for:)` return the key window when any scene has one. The lookups read the application they are called on rather than `UIApplication.shared`.
 
+Since every scene can have a key window, the scene with the active appearance now comes before the others. When you have a view, its own scene, `view.window?.windowScene`, is still the safer choice.
+
 When a second `transition(fromChild:toNewChild:inContainerView:duration:delay:completion:)` starts away from a child that an earlier, unfinished transition is still adding, that child now receives `willMove(toParent:)` with `nil` and later `didMove(toParent:)` with `nil`, without the `didMove(toParent:)` for the first transition that used to follow `willMove(toParent: nil)`. Code that reacted to that late callback no longer sees it.
 
 Transitions and fades of child view controllers can overlap, and the child requested last stays. Bringing back a child that is still leaving with one of them sends it `willMove(toParent:)` and `didMove(toParent:)` with the parent, without a `didMove(toParent:)` with `nil`, because it never left. `transition(fromChild:toNewChild:inContainerView:duration:delay:completion:)` calls `completion` before it returns when both children are the same; it used to skip it. Once a transition or fade has removed a child, its view has the opacity it had before instead of `0`, so remove code that resets it.
@@ -85,7 +87,7 @@ Transitions and fades of child view controllers can overlap, and the child reque
 
 `UIDevice.isCar` is deprecated. `UIDevice.current.userInterfaceIdiom` never reports `.carPlay`, so the property was always `false`. Check `traitCollection.userInterfaceIdiom == .carPlay` on a view controller or screen in the CarPlay scene instead.
 
-`UIApplication.appInterfaceOrientation()` now falls back to the orientation of any connected window scene when no scene is foreground-active, such as during launch, and returns `.unknown` instead of `.portrait` when there is no window scene.
+`UIApplication.appInterfaceOrientation()` now falls back to the orientation of any connected window scene when no scene is foreground-active, such as during launch, and returns `.unknown` instead of `.portrait` when there is no window scene. A visible inactive scene, such as behind Control Center, comes before one in the background.
 
 ### Tables and collections
 

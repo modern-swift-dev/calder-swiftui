@@ -4,17 +4,23 @@
 
         /// The rules `UIApplication` uses to pick scenes and windows out of all connected scenes.
         ///
-        /// Every scene in the requested activation state is considered, and the scene that holds a key window comes first.
+        /// Every scene in the requested activation state is considered. The scene with the active appearance, which is the
+        /// one the user is working in, comes first. Among the others, those that hold a key window come first: every
+        /// scene can have one, so a key window alone doesn't tell which scene is in use.
         @MainActor enum SceneLookup {
 
             static func scenes<Scene: SceneWindowing>(in scenes: [Scene], for state: UIScene.ActivationState) -> [Scene] {
                 let matching = scenes.filter { $0.activationState == state }
-                return matching.filter { $0.keyWindow != nil } + matching.filter { $0.keyWindow == nil }
+                let ranked = matching.filter { $0.keyWindow != nil } + matching.filter { $0.keyWindow == nil }
+                return ranked.filter { $0.activeAppearance == .active } + ranked.filter { $0.activeAppearance != .active }
             }
 
-            /// The scene to read state such as the interface orientation from: the first foreground-active scene, otherwise any scene.
+            /// The scene to read state such as the interface orientation from: the first foreground-active scene, then a visible
+            /// inactive one, otherwise any scene.
             static func foregroundActiveOrAny<Scene: SceneWindowing>(in scenes: [Scene]) -> Scene? {
-                self.scenes(in: scenes, for: .foregroundActive).first ?? scenes.first
+                self.scenes(in: scenes, for: .foregroundActive).first
+                    ?? self.scenes(in: scenes, for: .foregroundInactive).first
+                    ?? scenes.first
             }
 
             static func keyWindow(in scenes: [some SceneWindowing], for state: UIScene.ActivationState) -> UIWindow? {
