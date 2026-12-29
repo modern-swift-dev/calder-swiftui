@@ -33,6 +33,16 @@
                     window.makeKeyAndVisible()
                 }
             }
+
+            /// Returns the activity UIKit saves for the scene, and hands back when the scene is created again.
+            ///
+            /// The default implementation returns the scene's `userActivity`, which
+            /// ``UIKit/UIViewController/saveState(_:)`` sets. Subclasses can override it to return their own activity.
+            /// - Parameter scene: The scene whose state UIKit is about to save.
+            /// - Returns: The activity to save, or `nil` to save no state.
+            open func stateRestorationActivity(for scene: UIScene) -> NSUserActivity? {
+                scene.userActivity
+            }
         }
 
         #if canImport(SwiftUI)
@@ -75,6 +85,16 @@
                         self.window = window
                         window.makeKeyAndVisible()
                     }
+                }
+
+                /// Returns the activity UIKit saves for the scene, and hands back when the scene is created again.
+                ///
+                /// The default implementation returns the scene's `userActivity`, which
+                /// ``UIKit/UIViewController/saveState(_:)`` sets. Subclasses can override it to return their own activity.
+                /// - Parameter scene: The scene whose state UIKit is about to save.
+                /// - Returns: The activity to save, or `nil` to save no state.
+                open func stateRestorationActivity(for scene: UIScene) -> NSUserActivity? {
+                    scene.userActivity
                 }
             }
         #endif

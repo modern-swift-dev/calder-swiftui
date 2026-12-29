@@ -69,6 +69,8 @@ Child view controller helpers send each containment callback once, in the order 
 
 `SelfSizingWebView` is now `open` and its `intrinsicContentSize` is overridable. `UIKitSceneDelegate.scene(_:willConnectTo:options:)` and `SwiftUISceneDelegate.scene(_:willConnectTo:options:)` are now `open`, so a subclass in another module can override them; call `super` to keep the default window setup. No changes are needed for existing code.
 
+`UIKitSceneDelegate` and `SwiftUISceneDelegate` now implement `stateRestorationActivity(for:)`, which returns the scene's `userActivity`, so UIKit saves the activity you pass to `saveState(_:)`. If your subclass already implements that method, add `override`. `createRootViewController(_:)` and `createRootView(_:)` can now receive this activity after a relaunch, so check its `activityType` if you also handle other activities. To save no state, override the method and return `nil`.
+
 The `UIApplication` scene and window lookups (`session(for:)`, `scene(for:)`, `windowScene(for:)`, `window(for:)`, `windows(for:)`, `keyWindow(for:)`, `keyWindows(for:)`, `topMostPresentedViewController(for:)`, and their plural forms) now search every scene in the requested activation state, such as both scenes of an iPad Split View, instead of one scene picked from an unordered set. Scenes that hold a key window come first, so `window(for:)` and `keyWindow(for:)` return the key window when any scene has one. The lookups read the application they are called on rather than `UIApplication.shared`.
 
 Since every scene can have a key window, the scene with the active appearance now comes before the others. When you have a view, its own scene, `view.window?.windowScene`, is still the safer choice.

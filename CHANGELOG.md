@@ -25,6 +25,7 @@
 ### Source-breaking changes
 
 - `ImagePickerError` has a new case, `cannotPresent`. A `switch` over the error without a `default` has to handle it (#269).
+- `UIKitSceneDelegate` and `SwiftUISceneDelegate` implement `stateRestorationActivity(for:)`. A subclass that already implements it has to add `override` (#274).
 
 ### Deprecations
 
@@ -95,6 +96,7 @@
 - `UIApplication.appInterfaceOrientation()` reads a visible inactive window before one in the background while no window is active, for example while Control Center is open (#272).
 - `UIApplication.displayName` falls back to `CFBundleName`, as the system does, when the app has no `CFBundleDisplayName`. It used to be empty (#273).
 - `openAppStore(country:appName:storeId:)` and `openAppStoreWriteReview(country:appName:storeId:)` escape the app's name, so a name with "?", "#", or "/" no longer cuts off the ID and the review action (#273).
+- An activity passed to `UIViewController.saveState(_:)` comes back when the system recreates a scene that uses `UIKitSceneDelegate` or `SwiftUISceneDelegate`, for example after it ended the app. The delegates didn't return it to UIKit, so it was never saved (#274).
 
 ### Packaging, tooling, and documentation
 
