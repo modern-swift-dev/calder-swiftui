@@ -236,8 +236,12 @@ of ``PercentView`` is the width and height of the view, while ``PercentageCircle
 
 Charts support Audio Graphs. ``VerticalBarChart``, ``HorizontalBarChart``, ``LineChart``, and
 ``ParetoChart`` describe their axes and values to VoiceOver with localized titles and
-locale-formatted values. The Pareto cumulative line is read as percentages, such as "100%", instead
-of the bar-axis value it is plotted at.
+locale-formatted values.
+
+VoiceOver reads each bar once, with its name and value, each Pareto category with its value and
+cumulative percentage, such as "330, 45.45%", and each line chart point with its date and value. Points
+that share a name or a date are read together, with each value. In a line chart with more than about ten
+points, Swift Charts reads ranges of neighboring points instead; the Audio Graph has every point.
 
 Charts without data points show an empty state instead of empty axes. By default it is
 `GenericState.empty` with a localized "No data" message; pass `emptyState:` to show another

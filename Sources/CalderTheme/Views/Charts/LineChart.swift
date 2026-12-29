@@ -256,7 +256,9 @@
 
         /// The chart drawn when there are data points.
         private var chartContent: some View {
-            VStack(alignment: .leading, spacing: .spacingMedium) {
+            let dateStyle = dateStyle(locale: locale)
+            let spokenValues = ChartSpokenValues(plottedPoints.map { (id: $0.id, position: $0.date, value: $0.value) }, locale: locale)
+            return VStack(alignment: .leading, spacing: .spacingMedium) {
                 Chart {
 
                     // Line Chart for Cumulative Percentage
@@ -268,6 +270,9 @@
                         .lineStyle(StrokeStyle(lineWidth: 2))
                         .foregroundStyle(theme.error)
                         .interpolationMethod(.linear)
+                        .accessibilityLabel(Text(data.date, format: dateStyle))
+                        .accessibilityValue(Text(verbatim: spokenValues[data.id] ?? ""))
+                        .accessibilityHidden(spokenValues[data.id] == nil)
                     }
 
                     // Circle Markers on Line Chart
@@ -282,6 +287,7 @@
                                 .fill(theme.error)
                                 .frame(width: 10, height: 10)
                         }
+                        .accessibilityHidden(true)
                     }
 
                     // Rule at the selected date
@@ -327,6 +333,15 @@
             .padding(.spacingLarge)
         }
 
+        /// The style VoiceOver and Audio Graphs use for dates: an abbreviated date, with the time when
+        /// several points fall on the same day.
+        /// - Parameter locale: The locale used to format the dates.
+        /// - Returns: The format style.
+        private func dateStyle(locale: Locale) -> Date.FormatStyle {
+            let days = Set(dataPoints.map { Calendar.current.startOfDay(for: $0.date) })
+            return Date.FormatStyle(date: .abbreviated, time: days.count < dataPoints.count ? .shortened : .omitted, locale: locale)
+        }
+
         /// The Audio Graphs description of the chart: one continuous series of the data points, in
         /// input order, with dates on the X-axis described as abbreviated dates. The descriptions include
         /// the time when several points fall on the same day.
@@ -339,8 +354,7 @@
             let points = plottedPoints.map { (date: $0.date.timeIntervalSince1970, value: Double($0.value)) }
             let dates = points.map(\.date)
             let dateRange = (dates.min() ?? 0) ... (dates.max() ?? 0)
-            let days = Set(dataPoints.map { Calendar.current.startOfDay(for: $0.date) })
-            let dateStyle = Date.FormatStyle(date: .abbreviated, time: days.count < dataPoints.count ? .shortened : .omitted, locale: locale)
+            let dateStyle = dateStyle(locale: locale)
             return ChartDescriptor {
                 AXChartDescriptor(
                     title: title,

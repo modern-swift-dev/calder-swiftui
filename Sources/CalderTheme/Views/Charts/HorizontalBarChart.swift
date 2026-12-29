@@ -188,7 +188,8 @@
 
         /// The chart drawn when there are data points.
         private var chartContent: some View {
-            VStack(alignment: .leading, spacing: .spacingMedium) {
+            let spokenValues = ChartSpokenValues(plottedPoints.map { (id: $0.id, position: $0.name, value: $0.value) }, locale: locale)
+            return VStack(alignment: .leading, spacing: .spacingMedium) {
                 Chart {
                     // Bar Chart for Absolute Values
                     ForEach(plottedPoints) { data in
@@ -203,6 +204,9 @@
                         }
                         .foregroundStyle(by: .value(xAxisLabelText.text, data.name))
                         .opacity(opacity(forCategory: data.name))
+                        .accessibilityLabel(Text(verbatim: data.name))
+                        .accessibilityValue(Text(verbatim: spokenValues[data.id] ?? ""))
+                        .accessibilityHidden(spokenValues[data.id] == nil)
                     }
                 }
                 .chartYSelection(optional: selection)

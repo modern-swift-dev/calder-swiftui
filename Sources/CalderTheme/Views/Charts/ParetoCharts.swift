@@ -177,8 +177,8 @@
         /// Points that share a name are merged into one category with the sum of their values, and categories
         /// with equal values keep their input order.
         /// Bar values and the percentage axis are formatted for the environment's locale.
-        /// The chart provides an Audio Graphs descriptor, and VoiceOver reads the cumulative line
-        /// as percentages.
+        /// The chart provides an Audio Graphs descriptor, and VoiceOver reads each category once,
+        /// with its value and its cumulative percentage.
         /// - Parameters:
         ///   - title: The title of the chart, displayed unchanged.
         ///   - nbMarks: The requested number of intervals on each Y-axis. Defaults to 5.
@@ -215,8 +215,8 @@
         /// Points that share a name are merged into one category with the sum of their values, and categories
         /// with equal values keep their input order.
         /// Bar values and the percentage axis are formatted for the environment's locale.
-        /// The chart provides an Audio Graphs descriptor, and VoiceOver reads the cumulative line
-        /// as percentages.
+        /// The chart provides an Audio Graphs descriptor, and VoiceOver reads each category once,
+        /// with its value and its cumulative percentage.
         /// - Parameters:
         ///   - title: The localized title of the chart.
         ///   - nbMarks: The requested number of intervals on each Y-axis. Defaults to 5.
@@ -296,6 +296,8 @@
                                 .foregroundStyle(theme.text3)
                         }
                         .foregroundStyle(by: .value(xAxisLabelText.text, data.name))
+                        .accessibilityLabel(Text(verbatim: data.name))
+                        .accessibilityValue(Text(verbatim: accessibilityValue(of: data, locale: locale)))
                     }
 
                     // Line Chart for Cumulative Percentage
@@ -307,7 +309,7 @@
                         .lineStyle(StrokeStyle(lineWidth: 2))
                         .foregroundStyle(theme.error)
                         .interpolationMethod(.linear)
-                        .accessibilityValue(Text(data.share, format: .chartPercent(locale: locale)))
+                        .accessibilityHidden(true)
                     }
 
                     // Circle Markers on Line Chart
@@ -322,7 +324,7 @@
                                 .fill(theme.error)
                                 .frame(width: 10, height: 10)
                         }
-                        .accessibilityValue(Text(data.share, format: .chartPercent(locale: locale)))
+                        .accessibilityHidden(true)
                     }
                 }
                 .chartYAxisLabel(position: .leading) {
@@ -388,6 +390,16 @@
             .chartLegend(.visible)
             .chartLegend(position: .bottom, alignment: .center, spacing: .spacingSmall)
             .padding(.spacingLarge)
+        }
+
+        /// The value VoiceOver reads for a category: its count and its cumulative percentage.
+        /// - Parameters:
+        ///   - point: The category.
+        ///   - locale: The locale used to format the values.
+        /// - Returns: The localised values, such as "330, 45.45%".
+        private func accessibilityValue(of point: DataPoint, locale: Locale) -> String {
+            [point.value.formatted(.number.locale(locale)), point.share.formatted(.chartPercent(locale: locale))]
+                .formatted(.list(type: .and, width: .narrow).locale(locale))
         }
 
         /// Computes evenly spaced Y-axis values for the left axis.

@@ -132,6 +132,7 @@
 - The Audio Graph of `LineChart` includes the time when several points fall on the same day, instead of giving them all the same date (#227).
 - `PercentageCircle` and `PercentView` treat a value that isn't finite, such as 0/0, as zero in the text, the ring, and the accessibility value. `PercentageCircle` used to show "NaN%" inside a full ring (#228).
 - The value axis of `VerticalBarChart` fits points that share a name, which are stacked. The bars used to run through the title (#229).
+- VoiceOver reads each chart mark once, with the right value: a `ParetoChart` category with its value and cumulative percentage instead of a total and an average, a bar with its name once instead of twice, and a `LineChart` point with its date and value instead of a range (#230).
 
 ### Packaging, tooling, and documentation
 
