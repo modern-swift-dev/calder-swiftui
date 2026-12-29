@@ -111,6 +111,35 @@
                 #expect(try await host.reaches(height: 900))
             }
 
+            /// 40 lines of 20 points.
+            private static let longText = "<div style='font-size:10px;line-height:20px'>\(String(repeating: "Text<br>", count: 40))</div>"
+
+            @Test(.timeLimit(.minutes(2)), arguments: documentTypes)
+            func `the height leaves out text clipped by a collapsed panel`(documentType: String) async throws {
+                let host = HostedWebView()
+                host.webView.loadHTMLString(
+                    Self.page("<div style='height:100px'></div><div id='panel' style='overflow:hidden'>\(Self.longText)</div>", documentType: documentType),
+                    baseURL: nil
+                )
+                #expect(try await host.reaches(height: 900))
+
+                try await host.webView.evaluateJavaScript("document.getElementById('panel').style.maxHeight = '0'; 0")
+
+                #expect(try await host.reaches(height: 100))
+            }
+
+            @Test(.timeLimit(.minutes(2))) func `the height follows text that overflows its container`() async throws {
+                let host = HostedWebView()
+                host.webView.loadHTMLString(Self.page("<div style='height:200px'><div id='text'>\(Self.longText)</div></div>"), baseURL: nil)
+                #expect(try await host.reaches(height: 800))
+
+                try await host.webView.evaluateJavaScript(
+                    "document.getElementById('text').innerHTML = \"<div style='font-size:10px;line-height:20px'>\" + 'Text<br>'.repeat(20) + '</div>'; 0"
+                )
+
+                #expect(try await host.reaches(height: 400))
+            }
+
             @Test(.timeLimit(.minutes(2)), arguments: documentTypes)
             func `the height follows a shorter page`(documentType: String) async throws {
                 let host = HostedWebView()

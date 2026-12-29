@@ -65,6 +65,31 @@
             let excess = 0;
             let reported = null;
 
+            // The bottom edge of the body's children, and of text that overflows them without being clipped.
+            const contentBottom = (body) => {
+                const range = document.createRange();
+                let bottom = 0;
+                const include = (rect) => {
+                    if (rect.width !== 0 || rect.height !== 0) {
+                        bottom = Math.max(bottom, rect.bottom + window.scrollY);
+                    }
+                };
+                const nodes = document.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        range.selectNodeContents(node);
+                        include(range.getBoundingClientRect());
+                        return NodeFilter.FILTER_SKIP;
+                    }
+                    const clips = getComputedStyle(node).overflowY !== 'visible';
+                    if (clips || node.parentNode === body) {
+                        include(node.getBoundingClientRect());
+                    }
+                    return clips ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+                });
+                nodes.nextNode();
+                return bottom;
+            };
+
             const measure = () => {
                 const body = document.body;
                 if (!body) {
@@ -74,9 +99,7 @@
                 const width = scroller.clientWidth;
                 const viewport = scroller.clientHeight;
                 const scrollHeight = scroller.scrollHeight;
-                const content = document.createRange();
-                content.selectNodeContents(body);
-                const bottom = content.getBoundingClientRect().bottom + window.scrollY;
+                const bottom = contentBottom(body);
 
                 const overflows = scrollHeight > viewport;
                 if (overflows) {
