@@ -11,10 +11,12 @@
         /// leaves the view presented; selecting a single item dismisses it. Selected rows
         /// carry the `isSelected` accessibility trait.
         ///
-        /// When the data source's items change, the view keeps the binding in sync: selected
-        /// items that were loaded and are no longer in the data source, such as after
-        /// `remove(_:)` or a reload, leave the selection, and the other selected items are
-        /// replaced with their loaded values. Selected items that haven't been loaded stay selected.
+        /// When the data source changes, the view keeps the binding in sync. Items removed explicitly,
+        /// such as with `remove(_:)`, leave the selection. A refresh deselects a missing item only
+        /// once the refreshed list has no more pages; until then the item can be on a later page, so it
+        /// stays selected and counts towards the limit. Selected items that haven't been loaded stay
+        /// selected, and loaded ones are replaced with their loaded values. Passing another data source
+        /// keeps the selection.
         struct Selection<DataType: Identifiable & Sendable, Content: View, Header: View, Footer: View>: View {
 
             /// Defines the selection mode for the list.
@@ -177,21 +179,22 @@
                 }
             }
 
-            /// The loaded item IDs and the revision of the data source's items, used to observe item changes.
-            private struct LoadedItems: Equatable {
-                let ids: [DataType.ID]
-                let revision: Int
+            /// The parts of the data source that affect the selection, used to observe its changes.
+            private struct SourceContent: Equatable {
+                let source: ObjectIdentifier
+                let itemsRevision: Int
+                let removedIDs: Set<DataType.ID>
             }
 
-            /// Removes selected items that were loaded before an item change and are no longer
-            /// loaded, and replaces the other selected items with their loaded values.
-            /// - Parameter previousIDs: The IDs of the items loaded before the change.
-            private func reconcileSelection(previousIDs: [DataType.ID]) {
+            /// Removes the selected items that are gone from the data source since the last change, and
+            /// replaces the other selected items with their loaded values.
+            private func reconcileSelection(from previous: SourceContent, to current: SourceContent) {
                 guard !selection.isEmpty else {
                     return
                 }
+                // Another data source never had the items selected from the previous one.
+                let removed = previous.source == current.source ? current.removedIDs.subtracting(previous.removedIDs) : []
                 let loaded = Dictionary(model.items.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
-                let removed = Set(previousIDs).subtracting(loaded.keys)
                 selection = selection.compactMap { selected in
                     removed.contains(selected.id) ? nil : loaded[selected.id] ?? selected
                 }
@@ -237,8 +240,12 @@
                     header: tableHeader,
                     footer: tableFooter
                 )
-                .onChange(of: LoadedItems(ids: model.items.map(\.id), revision: model.itemsRevision)) { previous, _ in
-                    reconcileSelection(previousIDs: previous.ids)
+                .onChange(of: SourceContent(
+                    source: ObjectIdentifier(model),
+                    itemsRevision: model.itemsRevision,
+                    removedIDs: model.removedIDs
+                )) { previous, current in
+                    reconcileSelection(from: previous, to: current)
                 }
             }
         }

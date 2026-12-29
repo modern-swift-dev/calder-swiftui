@@ -6,6 +6,7 @@
 
 - On macOS, `Color.secondarySystemBackground`, `Color.tertiarySystemBackground`, and their grouped versions have their own values, so a card stands out from its background in light and dark mode. They all had the window's colour on recent macOS versions. This visibly changes views that use them, including `background2`, `background3`, and `textField` in the default `CalderTheme` theme. On tvOS, `Color.systemGray2` to `Color.systemGray6` have the values of iOS instead of one and the same grey (#256).
 - `darken` and `lighten` keep a colour's opacity, so `Color.clear.darken()` stays clear. They used to make translucent colours more opaque. `LinearGradient(darken:)` and `LinearGradient(lighten:)` change in the same way (#255).
+- Refreshing a `PaginatedList.Selection` keeps selected items that aren't in the new first page while the list has more pages, instead of deselecting them. They count towards the selection limit, and are deselected once the last page is loaded without them. Items removed explicitly are always deselected, even when they aren't loaded, and passing another `DataSource` keeps the selection (#210).
 
 ### Additions
 

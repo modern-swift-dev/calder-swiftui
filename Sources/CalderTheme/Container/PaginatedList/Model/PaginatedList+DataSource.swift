@@ -51,6 +51,14 @@
             /// A value that changes whenever `items` changes, including value changes that keep every ID.
             private(set) var itemsRevision = 0
 
+            /// The IDs of items that are gone: removed explicitly, or missing after a refresh although
+            /// every page is loaded. An ID leaves the set when an item with that ID is loaded again.
+            private(set) var removedIDs: Set<DataType.ID> = []
+
+            /// The IDs of items that a new first page replaced and that no page has had since. They can
+            /// still be on a page that isn't loaded, so they aren't removed until the last page is loaded.
+            private var missingIDs: Set<DataType.ID> = []
+
             /// The error from the most recent failed next-page request, if any.
             ///
             /// A failure keeps the loaded items and the current page, so calling ``next()``
@@ -202,16 +210,20 @@
             }
 
             /// Removes a specific item from the data source.
-            /// After removal, the view state is recalculated. Nothing changes when no loaded item has its ID.
+            /// After removal, the view state is recalculated. The items and state don't change when no loaded item
+            /// has its ID, but a ``PaginatedList/Selection`` deselects it.
             /// - Parameter item: The item to remove.
             public func remove(_ item: DataType) {
                 remove(id: item.id)
             }
 
             /// Removes an item from the data source by its ID.
-            /// After removal, the view state is recalculated. Nothing changes when no loaded item has the ID.
+            /// After removal, the view state is recalculated. The items and state don't change when no loaded item
+            /// has the ID, but a ``PaginatedList/Selection`` deselects it.
             /// - Parameter id: The ID of the item to remove.
             public func remove(id: DataType.ID) {
+                missingIDs.remove(id)
+                removedIDs.insert(id)
                 guard let index = items.firstIndex(where: { $0.id == id }) else {
                     return
                 }
@@ -227,6 +239,8 @@
             ///   - append: If `true`, the item is appended if it doesn't exist. If `false`, it's inserted at the beginning. Defaults to `true`.
             ///   - computeState: If `true`, the view state is recalculated after the operation. Defaults to `true`.
             public func upsert(_ item: DataType, append: Bool = true, computeState: Bool = true) {
+                missingIDs.remove(item.id)
+                removedIDs.remove(item.id)
                 if let index = items.firstIndex(where: { $0.id == item.id }) {
                     items[index] = item
                 } else if append {
@@ -268,6 +282,8 @@
                     upsert(item)
                     return
                 }
+                missingIDs.remove(item.id)
+                removedIDs.remove(item.id)
                 items.removeAll { $0.id == item.id }
                 if let index = items.firstIndex(where: { $0.id == id }) {
                     items.insert(item, at: items.index(after: index))
@@ -283,6 +299,7 @@
                     return
                 }
                 items = Self.upserting(page.results, into: items)
+                updateRemovedIDs()
                 calculateViewState()
             }
 
@@ -312,8 +329,21 @@
             }
 
             private func setItems(_ values: [DataType]) {
+                missingIDs.formUnion(items.map(\.id))
                 items = Self.upserting(values, into: [])
+                updateRemovedIDs()
                 calculateViewState()
+            }
+
+            /// Settles which items are gone after a page was loaded or replaced.
+            private func updateRemovedIDs() {
+                let loadedIDs = items.map(\.id)
+                missingIDs.subtract(loadedIDs)
+                removedIDs.subtract(loadedIDs)
+                if !hasNext {
+                    removedIDs.formUnion(missingIDs)
+                    missingIDs = []
+                }
             }
 
             /// Updates the items that `values` replace by ID and appends the others, in linear time.
@@ -337,6 +367,9 @@
                 cancellationRestorePoint = nil
                 currentPage = nil
                 count = nil
+                removedIDs.formUnion(missingIDs)
+                removedIDs.formUnion(items.map(\.id))
+                missingIDs = []
                 items = []
                 calculateViewState()
             }
@@ -464,6 +497,7 @@
                         calculateViewState()
                     } else {
                         count = nil
+                        missingIDs.formUnion(items.map(\.id))
                         items = []
                         state = .error(error.localizedDescription)
                     }
@@ -569,8 +603,10 @@
                     if newPage.reportsTotal, let total = newPage.count {
                         count = total
                     }
-                    appendAll(newPage)
-                    // An empty last page changes the state although it adds no items.
+                    if !newPage.results.isEmpty {
+                        items = Self.upserting(newPage.results, into: items)
+                    }
+                    updateRemovedIDs()
                     calculateViewState()
                 } catch {
                     guard requestId == currentRequestId, !Task.isCancelled else {

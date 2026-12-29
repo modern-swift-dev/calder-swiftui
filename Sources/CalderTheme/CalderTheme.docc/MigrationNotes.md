@@ -34,8 +34,12 @@ server's total with the size of that page. `DataSource.init(items:)` merges item
 as `replaceAll(values:)` does, and both count such items once.
 
 `PaginatedList.Selection` writes to its selection binding when the data source's items change:
-selected items removed from the data source, or missing after a reload, are deselected, and the
-remaining selected items take their newly loaded values.
+selected items removed from the data source are deselected, and the remaining selected items take
+their newly loaded values. After a reload, a selected item that isn't in the first page stays
+selected while the list has more pages, and is deselected once the last page is loaded without it.
+Previously a reload deselected every item missing from the first page. The selection can therefore
+contain items that aren't loaded at the moment, which still count towards `multi(max:)`. To clear it
+on a refresh, empty the binding yourself.
 
 ``PaginatedList`` is a caseless enum rather than a class. Code that created a `PaginatedList()`
 instance or subclassed it no longer compiles; refer to the nested types, such as

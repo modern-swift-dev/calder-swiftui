@@ -32,5 +32,21 @@
             #expect(activated)
             #expect(state.selection.map(\.id) == [2])
         }
+
+        @Test func `a selected item that isn't loaded counts towards the limit`() {
+            let source = PaginatedList.DataSource(items: [Entry(id: 1)])
+            let list = PaginatedList.Selection(
+                isPresented: .constant(true),
+                selection: .constant([Entry(id: 45)]),
+                mode: .multi(max: 1),
+                model: source
+            ) { entry in
+                Text(verbatim: "Row \(entry.id)")
+            }
+
+            let row = AccessibilityTree.elements(of: list).first { $0.label == "Row 1" }
+
+            #expect(row?.traits.contains(.notEnabled) == true)
+        }
     }
 #endif
