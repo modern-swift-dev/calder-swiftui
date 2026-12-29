@@ -8,7 +8,9 @@
         /// A SwiftUI view for a multi-line text input area, similar to `UITextView`.
         ///
         /// This view provides features such as placeholder text, character limit, and visual feedback for invalid input.
-        /// Text longer than `maxLength` is cut when the view appears and whenever it changes, and a negative `maxLength` counts as 0.
+        /// Text longer than `maxLength` is cut when the view appears and when the limit is lowered. While editing, only the text being
+        /// inserted is shortened, so the rest of the text and the caret stay in place. Text that is being composed, for example in
+        /// Chinese, Japanese, or Korean, can exceed the limit until it's committed. A negative `maxLength` counts as 0.
         public struct TextView: View {
 
             @Environment(\.theme) var theme
@@ -18,6 +20,11 @@
 
             /// Focus state for the text area, allowing programmatic control of focus.
             @FocusState var isFocused
+
+            /// The selection of the editor, used to cut text at the caret and to keep the caret in place.
+            @State private var selection: TextSelection?
+            /// Whether text is being composed in the editor. It isn't cut until it's committed.
+            @State private var isComposing = false
 
             /// A boolean indicating if the current input is considered invalid.
             let invalid: Bool
@@ -119,7 +126,7 @@
                     // adapt with the UITextView. It is unfortunately not supported in SwiftUI
                     HStack(alignment: .center, spacing: 0) {
                         ZStack(alignment: .topLeading) {
-                            TextEditor(text: $text)
+                            TextEditor(text: $text, selection: $selection)
                                 .font(.body)
                                 .foregroundStyle(theme.text1)
                                 .scrollContentBackground(.hidden)
@@ -127,10 +134,15 @@
                                 .focused($isFocused)
                                 .accessibilityLabel(placeholder?.text ?? Text(verbatim: ""))
                                 .accessibilityHint(invalidMessage?.text ?? Text(verbatim: ""))
-                                .onChange(of: text, initial: true) {
-                                    if let maxLength, text.count > maxLength {
-                                        text = String(text.prefix(maxLength))
-                                    }
+                                .modifier(TextCompositionModifier(isFocused: isFocused, isComposing: $isComposing))
+                                .onChange(of: text, initial: true) { previousText, _ in
+                                    enforceMaxLength(previousText: previousText)
+                                }
+                                .onChange(of: isComposing) {
+                                    enforceMaxLength(previousText: text)
+                                }
+                                .onChange(of: maxLength) {
+                                    enforceMaxLength(previousText: text)
                                 }
 
                             if !isFocused, let placeholder, text.isEmpty {
@@ -182,6 +194,26 @@
                         }
                     }
                 }
+            }
+
+            /// Cuts text that exceeds the limit, unless it's being composed.
+            /// - Parameter previousText: The text before the change, used to find what was inserted.
+            private func enforceMaxLength(previousText: String) {
+                var caret: String.Index?
+                // On macOS, SwiftUI also reports the selection of other text views while this one isn't focused.
+                if isFocused, case let .selection(range) = selection?.indices, range.upperBound <= text.endIndex {
+                    caret = range.upperBound
+                }
+                guard let maxLength, !isComposing, let excess = text.excess(over: maxLength, previous: previousText, caret: caret) else {
+                    return
+                }
+                var newText = text
+                newText.removeSubrange(excess)
+                if let caret {
+                    let offset = min(caret, excess.lowerBound).utf16Offset(in: text)
+                    selection = TextSelection(insertionPoint: String.Index(utf16Offset: offset, in: newText))
+                }
+                text = newText
             }
 
             /// The character counter shown below the text area, such as "12 / 100 characters".

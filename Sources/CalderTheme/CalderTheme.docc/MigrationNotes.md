@@ -126,8 +126,10 @@ full and round-trips unchanged; typing a longer number is still rejected, and de
 time is accepted.
 
 `TextView` and `AttributedTextView` treat a negative `maxLength` as 0 instead of trapping. They cut text
-that is already longer than `maxLength` when the view appears, so the character counter never reads
-more than the limit.
+that is already longer than `maxLength` when the view appears or when the limit is lowered. While editing,
+they shorten the inserted text instead of the end of the text. Text that is being composed, for example in
+Chinese, Japanese, or Korean, isn't cut until it's committed, so the bound text and the character counter can
+exceed the limit for a moment.
 
 `AttributedTextView` shows the same character counter as `TextView` below the editor when `maxLength` is
 set, so views that set a limit grow by one caption line.

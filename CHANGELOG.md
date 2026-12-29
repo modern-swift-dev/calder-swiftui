@@ -37,6 +37,7 @@
 - `InputNumber` and `InputDecimal` show the stored value when the binding stores another one, for example to clamp it, and reformat their text when they lose focus. Rejecting a character no longer moves the caret to the end of the number (#197).
 - `InputPassword` changes the password's visibility only from its eye button: in a `Form` or `List`, tapping anywhere else on the row used to reveal it. The field keeps the focus when the visibility changes, and the button has no border on macOS (#198).
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
+- `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
 
 ### Packaging, tooling, and documentation
 
