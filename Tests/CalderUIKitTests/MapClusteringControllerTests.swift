@@ -255,5 +255,96 @@
             }
             #expect(aboveThresholdController.clusters().count == 1)
         }
+
+        // MARK: - Zooming
+
+        private func clusterize(_ controller: MapClusteringController, clusterOnlyIfMoreThan: Int) async {
+            await withCheckedContinuation { continuation in
+                controller.clusterize(clusterOnlyIfMoreThan: clusterOnlyIfMoreThan) { continuation.resume() }
+            }
+        }
+
+        private func zoom(_ map: TestMap, to longitudeDelta: CLLocationDegrees, _ controller: MapClusteringController) async {
+            map.region.span.longitudeDelta = longitudeDelta
+            await withCheckedContinuation { continuation in
+                controller.mapViewRegionDidChange { continuation.resume() }
+            }
+        }
+
+        @Test func `zooming keeps clusters of fewer annotations than the default threshold`() async {
+            let map = TestMap()
+            map.annotations = (0 ..< 10).map { Annotation(id: "\($0)", latitude: 45 + Double($0) * 0.0001) }
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+            await clusterize(controller, clusterOnlyIfMoreThan: 5)
+            #expect(controller.clusters().map(\.annotationCount) == [10])
+
+            await zoom(map, to: 1.5, controller)
+
+            #expect(controller.clusters().map(\.annotationCount) == [10])
+            #expect(controller.clusterables().isEmpty)
+        }
+
+        @Test func `zooming doesn't cluster fewer annotations than the last threshold`() async {
+            let map = TestMap()
+            map.annotations = (0 ..< 25).map { Annotation(id: "\($0)", latitude: 45 + Double($0) * 0.0001) }
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+            await clusterize(controller, clusterOnlyIfMoreThan: 5)
+            await clusterize(controller, clusterOnlyIfMoreThan: 30)
+
+            await zoom(map, to: 1.5, controller)
+
+            #expect(controller.clusters().isEmpty)
+            #expect(controller.clusterables().count == 25)
+        }
+
+        @Test(arguments: [(0.0247, 0.03, 0.0246), (0.005, 0.014, 0.0005), (0.02, 0.0201, 0.0199)])
+        func `clusters break up when the span crosses the minimum`(
+            minimum: CLLocationDegrees,
+            from: CLLocationDegrees,
+            to: CLLocationDegrees
+        ) async {
+            let map = TestMap()
+            map.region.span.longitudeDelta = from
+            map.annotations = [Annotation(id: "first"), Annotation(id: "second", latitude: 45.00001)]
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: minimum)
+            await clusterize(controller, clusterOnlyIfMoreThan: 1)
+            #expect(controller.clusters().count == 1)
+
+            await zoom(map, to: to, controller)
+
+            #expect(controller.clusters().isEmpty)
+            #expect(controller.clusterables().count == 2)
+
+            await zoom(map, to: from, controller)
+
+            #expect(controller.clusters().count == 1)
+        }
+
+        @Test func `a zoom re-clusters when it's large for the current span`() async {
+            let map = TestMap()
+            map.region.span.longitudeDelta = 0.1
+            // Within a tenth of a span of 0.1 degrees, but not of 0.09 degrees.
+            map.annotations = [Annotation(id: "first"), Annotation(id: "second", latitude: 45.0095)]
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+            await clusterize(controller, clusterOnlyIfMoreThan: 1)
+            #expect(controller.clusters().count == 1)
+
+            await zoom(map, to: 0.09, controller)
+
+            #expect(controller.clusters().isEmpty)
+        }
+
+        @Test func `a zoom doesn't re-cluster when it's small for the current span`() async {
+            let map = TestMap()
+            map.region.span.longitudeDelta = 10
+            // Within a tenth of a span of 10.1 degrees, but not of 10 degrees.
+            map.annotations = [Annotation(id: "first"), Annotation(id: "second", latitude: 46.005)]
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+            await clusterize(controller, clusterOnlyIfMoreThan: 1)
+
+            await zoom(map, to: 10.1, controller)
+
+            #expect(controller.clusters().isEmpty)
+        }
     }
 #endif

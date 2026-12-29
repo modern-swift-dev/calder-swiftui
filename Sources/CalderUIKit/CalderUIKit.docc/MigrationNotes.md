@@ -31,6 +31,8 @@ Clustering requests now finish their map updates in submission order. Consecutiv
 
 `MapClusteringController` now honors an explicitly supplied `minLongitudeDeltaToCluster`; omit the argument to retain the device-dependent default.
 
+`MapClusteringController.mapViewRegionDidChange(completion:)` now clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, and always re-clusters when the visible longitude span crosses `minLongitudeDeltaToCluster`. `longitudeDeltaDiffToleranceFactor` is now a fraction of the visible span instead of degrees. If you pass your own value, divide it by the span you chose it for; the default stays `0.015`, now 1.5% of the span.
+
 `MapClusteringController.clusterize(newAnnotations:removedAnnotations:clusterOnlyIfMoreThan:completion:)` and `mapViewRegionDidChange(completion:)` now call their completion exactly once on every path, including when the map has been released or removed from its superview, when there is nothing to cluster, and when a region change does not require re-clustering. Completions run on the main actor after previously submitted requests.
 
 The `center()` helpers on sequences of coordinates, locations, and annotations now return the spherical mean instead of the bounding-box midpoint, so centers across the antimeridian are correct. Results for other inputs shift slightly toward where the points are concentrated. Empty sequences, and sequences whose mean is undefined such as two antipodal points, now return `kCLLocationCoordinate2DInvalid` instead of `(0, 0)`; check the result with `CLLocationCoordinate2DIsValid(_:)`.

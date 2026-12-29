@@ -70,7 +70,7 @@
             public enum ExplodingMode {
                 /// Return only individual, non-clustered annotations.
                 case clusterable
-                /// Return only clustered annotations (the cluster objects themselves).
+                /// Return only the annotations inside the clusters. For the cluster objects, use ``MapClusteringController/clusters()``.
                 case clustered
                 /// Return both individual and clustered annotations (with clustered annotations' internal members included).
                 case both
@@ -79,10 +79,10 @@
             /// Minimal Longitude Delta to consider for clusterization
             let minLongitudeDeltaToCluster: CLLocationDegrees
 
-            /// Size of a cluster
+            /// The clustering radius, as a fraction of the map's visible longitude span.
             fileprivate let clusterSize: CLLocationDegrees
 
-            /// Longitude Delta Tolerance factor, usign when the viewport moves on the map
+            /// The change of the longitude span that a zoom needs to re-cluster, as a fraction of the current span
             fileprivate let longitudeDeltaDiffToleranceFactor: CLLocationDegrees
 
             /// The map view
@@ -91,14 +91,21 @@
             /// The Last Delta of the map
             fileprivate var lastLongitudeDeltaUsedForClustering: CLLocationDegrees = 0.0
 
+            /// The threshold last passed to `clusterize`, for the passes that a zoom starts.
+            private var clusterOnlyIfMoreThan = 20
+
             /// The serial q
             private lazy var serialQ = AsyncOperationSerialQueue()
 
             /// Initializer methods
             /// - parameter mapView: The Map
-            /// - parameter clusterSize: Cluster Size in degrees
-            /// - parameter longitudeDeltaDiffToleranceFactor: The tolerance of the delta when the viewport moves
-            /// - parameter minLongitudeDeltaToCluster: Minimal Longitude Delta to cluster
+            /// - parameter clusterSize: The clustering radius, as a fraction of the map's visible longitude span: with
+            ///   `0.1`, annotations up to 1 degree apart form a cluster when the map shows 10 degrees. The default is
+            ///   about `0.025`, or `0.05` when both size classes are regular.
+            /// - parameter longitudeDeltaDiffToleranceFactor: How much the visible longitude span has to change for a
+            ///   zoom to re-cluster, as a fraction of the current span.
+            /// - parameter minLongitudeDeltaToCluster: The visible longitude span, in degrees, at and below which
+            ///   there are no clusters. The default is about `0.025`, or `0.05` when both size classes are regular.
             public init(
                 mapView: MKMapView,
                 clusterSize: CLLocationDegrees? = nil,
@@ -114,9 +121,11 @@
             /// Creates a controller, ignoring `batchSize`.
             /// - Parameters:
             ///   - mapView: The map.
-            ///   - clusterSize: The cluster size in degrees.
-            ///   - longitudeDeltaDiffToleranceFactor: The tolerance of the delta when the viewport moves.
-            ///   - minLongitudeDeltaToCluster: The minimal longitude delta to cluster.
+            ///   - clusterSize: The clustering radius, as a fraction of the map's visible longitude span.
+            ///   - longitudeDeltaDiffToleranceFactor: How much the visible longitude span has to change for a zoom to
+            ///     re-cluster, as a fraction of the current span.
+            ///   - minLongitudeDeltaToCluster: The visible longitude span, in degrees, at and below which there are no
+            ///     clusters.
             ///   - batchSize: Ignored.
             @available(*, deprecated, message: "batchSize never had an effect. Remove the argument.")
             public convenience init(
@@ -146,7 +155,7 @@
                 self.longitudeDeltaDiffToleranceFactor = longitudeDeltaDiffToleranceFactor
             }
 
-            /// Return the default cluster size in degrees
+            /// Returns the default clustering radius, as a fraction of the map's visible longitude span.
             class func getDefaultClusterSize(_ view: MKMapView) -> CLLocationDegrees {
                 let sizeClasses = (view.traitCollection.horizontalSizeClass, view.traitCollection.verticalSizeClass)
                 switch sizeClasses {
@@ -180,9 +189,11 @@
                 }
             }
 
-            /// Returns a list of `MapClusterable` annotations currently displayed on the map.
-            /// - Parameter mode: The `ExplodingMode` to determine which types of annotations (clusterable, clustered, or both) to include. Defaults to `.clusterable`.
-            /// - Returns: An array of `MapClusterable` annotations.
+            /// Returns a list of `MapClusterable` annotations currently displayed on the map, on their own or in a cluster.
+            /// - Parameter mode: Whether to include the annotations outside clusters (`.clusterable`), those inside
+            ///   clusters (`.clustered`), or both. Defaults to `.clusterable`.
+            /// - Returns: An array of `MapClusterable` annotations. It never contains the clusters themselves, which
+            ///   ``clusters()`` returns.
             public func clusterables(mode: ExplodingMode = .clusterable) -> [any MapClusterable] {
                 var clusterables = [any MapClusterable]()
                 if let map {
@@ -217,19 +228,28 @@
             }
 
             /// Callback for when the MapView's region changes.
-            /// This method triggers re-clustering if the longitude delta difference exceeds the tolerance factor.
+            ///
+            /// Re-clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, when the visible longitude
+            /// span has changed by more than the tolerance factor times the current span, or has crossed
+            /// `minLongitudeDeltaToCluster`.
             /// - Parameter completion: An optional closure called exactly once, on the main actor, after the
             ///   clustering process completes or, when no re-clustering is needed, after all previously submitted
             ///   requests complete.
             public func mapViewRegionDidChange(completion: (() -> Void)?) {
                 // Prevent re-clustering on a simple map view pan
-                guard let map, fabs(lastLongitudeDeltaUsedForClustering - map.region.span.longitudeDelta) > longitudeDeltaDiffToleranceFactor else {
+                guard let map, needsClustering(longitudeDelta: map.region.span.longitudeDelta) else {
                     serialQ.enqueue {
                         completion?()
                     }
                     return
                 }
-                clusterize(completion: completion)
+                clusterize(clusterOnlyIfMoreThan: clusterOnlyIfMoreThan, completion: completion)
+            }
+
+            private func needsClustering(longitudeDelta: CLLocationDegrees) -> Bool {
+                let last = lastLongitudeDeltaUsedForClustering
+                return (last > minLongitudeDeltaToCluster) != (longitudeDelta > minLongitudeDeltaToCluster)
+                    || abs(last - longitudeDelta) > longitudeDelta * longitudeDeltaDiffToleranceFactor
             }
 
             /// Performs the clustering logic on the map.
@@ -238,6 +258,7 @@
             ///   - newAnnotations: An array of new `MapClusterable` annotations to add to the map. Defaults to an empty array.
             ///   - removedAnnotations: An array of `MapClusterable` annotations to remove from the map, matched by `id`. Defaults to an empty array.
             ///   - clusterOnlyIfMoreThan: Clustering only starts when there are more clusterable annotations than this. Defaults to 20.
+            ///     It also applies when ``mapViewRegionDidChange(completion:)`` re-clusters after this call.
             ///   - completion: An optional closure called exactly once, on the main actor, after the clustering process
             ///     completes. It is also called when the request has nothing to do, such as when the map has been
             ///     released or removed from its superview, or when there are no annotations to cluster.
@@ -247,6 +268,7 @@
                 clusterOnlyIfMoreThan: Int = 20,
                 completion: (() -> Void)?
             ) {
+                self.clusterOnlyIfMoreThan = clusterOnlyIfMoreThan
 
                 serialQ.enqueue { [weak self] in
                     defer {

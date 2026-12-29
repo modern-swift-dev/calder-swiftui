@@ -9,6 +9,7 @@
 - Refreshing a `PaginatedList.Selection` keeps selected items that aren't in the new first page while the list has more pages, instead of deselecting them. They count towards the selection limit, and are deselected once the last page is loaded without them. Items removed explicitly are always deselected, even when they aren't loaded, and passing another `DataSource` keeps the selection (#210).
 - `InputDecimal` parses and displays numbers in the environment's locale, as `InputNumber` with a `Double` binding does. In `en_US`, "1,234" stores 1234 instead of 1.234; in `fr_FR`, 12.5 is displayed as "12,5" instead of "12.5". The field also accepts the decimal separator of the device's keyboard and the Arabic one. A comma is no longer a decimal separator in every locale (#195).
 - `AttributedTextView` draws its border when it isn't focused, as `TextView` does. Pass `displayTextViewBorder: false` to hide it (#201).
+- The `longitudeDeltaDiffToleranceFactor` of `MapClusteringController` is a fraction of the visible longitude span instead of degrees. With the default of `0.015`, a zoom re-clusters when it changes the span by more than 1.5% (#217).
 
 ### Deprecations
 
@@ -44,6 +45,8 @@
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 - `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
 - The inputs and text views show their `invalidMessage`, and give it to VoiceOver as the hint, only while `invalid` is `true`. An invalid `TextView` or `AttributedTextView` draws its error border even when `displayTextViewBorder` is `false` (#201).
+- `MapClusteringController.mapViewRegionDidChange(completion:)` clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, instead of always 20, so clusters of fewer annotations no longer break up at the first zoom (#217).
+- Map clusters break up as soon as the visible span crosses `minLongitudeDeltaToCluster`. At street level, they used to stay on screen (#217).
 - `boundingRect()` returns the narrower rectangle for overlays on both sides of the 180th meridian. It used to span the whole world, so `MKMapView.center(on:)` and `center(on:edges:)` showed longitude 0 instead of the overlays (#216).
 - The `centerAndZoomOn...` helpers of `MKMapView` and `coordinateRegion(padding:)` skip invalid coordinates, such as the one `center()` returns for an empty list. Only invalid ones used to crash, and one beside valid ones gave a region covering much of the world. Without a valid coordinate, the map stays where it is (#215).
 - `CLLocationCoordinate2D.isNear(...)` returns `false` when a coordinate is NaN, so clustering no longer puts such an annotation in a cluster with others (#215).
@@ -55,6 +58,7 @@
 
 ### Packaging, tooling, and documentation
 
+- The documentation of `MapClusteringController` says that `clusterSize` is a fraction of the visible longitude span, not degrees, and that `clusterables(mode: .clustered)` returns the annotations inside the clusters, not the clusters (#217).
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).
 - The README and the getting-started page explain why Calder can't be combined with the original `swift-snapshot-testing` and `swift-markdown-ui` packages, and how to use the forks instead (#277).
 - The documentation of the synchronous `reload()` of a paginated `DataSource` states that the returned task keeps the data source alive until the request ends. It used to say the opposite (#211).
