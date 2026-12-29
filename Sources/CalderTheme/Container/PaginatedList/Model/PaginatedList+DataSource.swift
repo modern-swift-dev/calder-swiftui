@@ -54,7 +54,9 @@
             ///
             /// A failure keeps the loaded items and the current page, so calling ``next()``
             /// requests the failed page again. The error is cleared when a next-page request
-            /// starts, and when the source reloads or is cleared. Cancellation does not set it.
+            /// starts, and when the source reloads or is cleared. Cancelling the task that called
+            /// ``next()`` does not set it. A `CancellationError` that the loader throws while that task
+            /// isn't cancelled, for example because a shared task was cancelled, does.
             public private(set) var nextPageError: any Error?
 
             /// The error from the most recent failed refresh, if any.
@@ -68,8 +70,13 @@
             public private(set) var refreshError: any Error?
 
             /// A value that changes whenever a list must request the next page again: after each loaded
-            /// next page, and when a reload, replacement, or clear discards a request in flight.
+            /// next page, when a reload, replacement, or clear discards a request in flight, and when a
+            /// request ends cancelled after another ``next()`` call was ignored because of it.
             private(set) var nextPageTrigger = 0
+
+            /// A value that changes when a list must request a missing first page again: when a request
+            /// ends cancelled after a ``load()`` call was ignored because of it.
+            private(set) var firstPageTrigger = 0
 
             /// The most recently loaded page of data.
             private var currentPage: Results<DataType>?
@@ -77,6 +84,10 @@
             private var currentRequestId: UUID = .init()
             private var isLoadingFirstPage = false
             private var isLoadingNextPage = false
+            /// Whether a ``load()`` call was ignored because of the active first-page request.
+            private var hasIgnoredLoad = false
+            /// Whether a ``next()`` call was ignored because of the active next-page request.
+            private var hasIgnoredNext = false
             /// The page and state to restore if the active first-page request is cancelled.
             ///
             /// Captured when a first-page request starts while no other first-page request is
@@ -326,8 +337,15 @@
             /// state to `.error` with the error's description, or keeps displayed items and sets
             /// ``refreshError``. Cancellation keeps the items and restores the state from before
             /// loading, so the load can be retried.
+            ///
+            /// The call is ignored while another request loads the first page. If that request is
+            /// cancelled, a visible list loads the page again.
             public func load() async {
-                guard let firstPageLoader, currentPage == nil, !isLoadingFirstPage, !Task.isCancelled else {
+                guard let firstPageLoader, currentPage == nil, !Task.isCancelled else {
+                    return
+                }
+                guard !isLoadingFirstPage else {
+                    hasIgnoredLoad = true
                     return
                 }
                 await loadFirstPage(with: firstPageLoader)
@@ -347,6 +365,7 @@
                 currentPage = nil
                 let requestId = currentRequestId
                 isLoadingFirstPage = true
+                hasIgnoredLoad = false
                 if !isRefreshing {
                     state = .loading
                 }
@@ -396,6 +415,9 @@
                     return
                 }
                 currentPage = restorePoint.page
+                if hasIgnoredLoad {
+                    firstPageTrigger &+= 1
+                }
                 switch restorePoint.state {
                     case .displaying,
                          .empty:
@@ -438,21 +460,29 @@
             /// Loads the next page of data if available.
             ///
             /// This method checks if there's a next page and uses the `nextPageLoader` to fetch it.
-            /// Overlapping next-page calls are ignored. Cancellation and failure preserve the
+            /// Overlapping next-page calls are ignored; if the active request is cancelled, a visible
+            /// loading row requests the page again. Cancellation and failure preserve the
             /// loaded items and the current page so the same page can be requested again;
             /// a failure is exposed through ``nextPageError``. Results from before a reload
             /// or clear are discarded.
             public func next() async {
-                guard let page = currentPage, page.hasNext,
-                      !isLoadingNextPage, !isLoadingFirstPage, !Task.isCancelled else {
+                guard let page = currentPage, page.hasNext, !isLoadingFirstPage, !Task.isCancelled else {
+                    return
+                }
+                guard !isLoadingNextPage else {
+                    hasIgnoredNext = true
                     return
                 }
                 let requestId = currentRequestId
                 isLoadingNextPage = true
+                hasIgnoredNext = false
                 nextPageError = nil
                 defer {
                     if requestId == currentRequestId {
                         isLoadingNextPage = false
+                        if Task.isCancelled, hasIgnoredNext {
+                            nextPageTrigger &+= 1
+                        }
                     }
                 }
 
@@ -468,8 +498,7 @@
                     }
                     appendAll(newPage)
                 } catch {
-                    guard requestId == currentRequestId,
-                          !Task.isCancelled, !(error is CancellationError) else {
+                    guard requestId == currentRequestId, !Task.isCancelled else {
                         return
                     }
                     os_log("%{private}@", log: .default, type: .error, String(describing: error))

@@ -178,6 +178,12 @@ The grouped list requests the next page when its end is reached, whichever secti
 Every list requests the following page after a page that adds no new items, including an empty
 first page.
 
+When the loading row scrolls off screen, its request is cancelled and its result is discarded. If
+the row is visible again by the time that request ends, the list requests the page again. A loader
+that throws `CancellationError` while its own task isn't cancelled, for example because it awaits a
+shared task that was cancelled, has failed: the error is exposed as `nextPageError`, with a row to
+retry. A page that fills the screen doesn't request the following page until people scroll to it.
+
 ### Cancel and replace content
 
 Cancelling a first-page load or reload keeps the loaded items and restores the page and state

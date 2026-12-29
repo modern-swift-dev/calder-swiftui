@@ -107,6 +107,7 @@
             /// A `List` with the header, one row per loaded item, a loading or retry row while the data source has
             /// more pages, and the footer. It loads the first page when it appears if the data source has none.
             public var body: some View {
+                let nextPageLoad = LoadTask.ID(source: ObjectIdentifier(dataSource), trigger: dataSource.nextPageTrigger)
                 List {
                     tableHeader()
                         .listRowInsets(EdgeInsets())
@@ -134,7 +135,9 @@
                         }
 
                         // A page can add no new items, so the trigger follows all items and
-                        // restarts after every loaded page and every discarded request.
+                        // restarts after every loaded page and every discarded request. The row also
+                        // takes it as its identity: a list creates the new row only when it is still on
+                        // screen, so a page that fills the screen doesn't request the following one.
                         if dataSource.hasNext {
                             Group {
                                 if dataSource.nextPageError != nil {
@@ -145,9 +148,10 @@
                                     }
                                 } else {
                                     LoadingState()
-                                        .modifier(LoadTask(source: ObjectIdentifier(dataSource), trigger: dataSource.nextPageTrigger) {
+                                        .modifier(LoadTask(id: nextPageLoad) {
                                             await dataSource.next()
                                         })
+                                        .id(nextPageLoad)
                                 }
                             }
                             .listRowInsets(EdgeInsets())
@@ -188,7 +192,7 @@
                     .listRowBackground(Color.clear)
                 }
                 // The list loads a missing first page when it appears or gets another data source, not when its lazy last row does.
-                .modifier(LoadTask(source: ObjectIdentifier(dataSource)) {
+                .modifier(LoadTask(id: LoadTask.ID(source: ObjectIdentifier(dataSource), trigger: dataSource.firstPageTrigger)) {
                     await dataSource.load()
                 })
             }

@@ -9,21 +9,21 @@
         /// doesn't export the result type of `task`, so a body that contains it fails to link when another module
         /// specializes it in an optimized build. A modifier keeps that type inside CalderTheme.
         struct LoadTask: ViewModifier {
-            private struct ID: Equatable {
+            /// Identifies one load: a different value cancels the running task and starts another.
+            struct ID: Hashable {
+                /// The data source to load.
                 let source: ObjectIdentifier
+                /// The data source's trigger for the page to load.
                 let trigger: Int
             }
 
-            /// The data source to load. Replacing it restarts the task, so the task never loads the old one.
-            let source: ObjectIdentifier
-            /// The value that restarts the task when it changes. The default constant runs the task once for
-            /// each data source and each time the view appears.
-            var trigger = 0
-            /// The work to run. SwiftUI cancels it when the view disappears, or `source` or `trigger` changes.
+            /// The load to run. The task restarts when it changes, so it never loads a data source that was replaced.
+            let id: ID
+            /// The work to run. SwiftUI cancels it when the view disappears or `id` changes.
             let action: @MainActor () async -> Void
 
             func body(content: Content) -> some View {
-                content.task(id: ID(source: source, trigger: trigger)) { @MainActor in
+                content.task(id: id) { @MainActor in
                     await action()
                 }
             }

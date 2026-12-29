@@ -419,5 +419,25 @@
             #expect(loader.calls == 2)
             #expect(source.items.map(\.id) == [1, 2])
         }
+
+        @Test func `a cancellation error thrown while the task isn't cancelled can be retried`() async {
+            let source = PaginatedList.DataSource<Item>(items: [])
+            var calls = 0
+            await source.configureAndLoad(firstPageLoader: { .init(next: nil, hasNext: true, results: [Item(id: 1)]) }, nextPageLoader: { _ in
+                calls += 1
+                if calls == 1 {
+                    throw CancellationError()
+                }
+                return .init(results: [Item(id: 2)])
+            })
+
+            await source.next()
+            #expect(source.nextPageError is CancellationError)
+            #expect(source.items.map(\.id) == [1])
+
+            await source.next()
+            #expect(source.nextPageError == nil)
+            #expect(source.items.map(\.id) == [1, 2])
+        }
     }
 #endif

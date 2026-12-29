@@ -86,7 +86,8 @@ to any `PaginatedList` view.
 
 The data source and its loaders run on `@MainActor`. Reloading or clearing it
 invalidates earlier requests, including outstanding next-page loads. Concurrent
-requests for the same page are ignored; cancelled requests do not report errors.
+requests for the same page are ignored. A request whose task is cancelled reports no
+error, and a loading row that is still visible requests its page again.
 
 `PaginatedList.Selection` writes every selection or deselection to its binding.
 Multi-selection remains presented so callers can provide their own dismissal UI;
