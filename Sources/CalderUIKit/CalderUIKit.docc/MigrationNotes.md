@@ -77,6 +77,8 @@ Transitions and fades of child view controllers can overlap, and the child reque
 
 `fadeIn(in:duration:delay:completion:)` now pins the view to the parent's view. If you add your own constraints to place the view, they conflict with these: call `addChildViewController(_:toContainerView:)` and animate the view's `alpha` instead.
 
+`DelegatingSplitViewController.childViewControllerForDelegation` is now the visible child in two more cases. When the split view is collapsed, it's the top view controller of the navigation controller UIKit shows the columns in, not always the primary column. In the `.oneOverSecondary` display mode of a split view with three columns, it's the supplementary column, not the hidden primary one. The class also overrides `viewDidLayoutSubviews()`; a subclass that overrides it has to call `super`.
+
 ### Application helpers
 
 `UIApplication.suspendApplication()` and `UIApplication.exitApplication(_:code:)` are deprecated. `suspendApplication()` no longer sends a private selector and does nothing. `exitApplication(_:code:)` waits without blocking the main thread and no longer suspends the app before exiting. Apps should let the user leave instead of suspending or terminating themselves.
