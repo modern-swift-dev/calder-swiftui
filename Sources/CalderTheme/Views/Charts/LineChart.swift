@@ -271,7 +271,7 @@
             let dateStyle = dateStyle(locale: locale)
             let spokenValues = ChartSpokenValues(points.map { (id: $0.id, position: $0.date, value: $0.value) }, locale: locale)
             return ViewThatFits(in: .horizontal) {
-                ChartFittingLayout(axis: .horizontal, count: Set(points.map(\.date)).count) {
+                ChartFittingLayout(axis: .horizontal, count: Self.markerSlots(for: points.map(\.date))) {
                     chart(points, showsMarkers: true, dateStyle: dateStyle, spokenValues: spokenValues)
                     valueAxisSample.hidden()
                     Color.clear.frame(width: Self.markerSize, height: 0)
@@ -279,6 +279,19 @@
                 chart(points, showsMarkers: false, dateStyle: dateStyle, spokenValues: spokenValues)
             }
             .padding(.spacingLarge)
+        }
+
+        /// How many markers would fill the chart if all points were as close together as most are.
+        ///
+        /// It is the number of dates when these are evenly spaced, and more when a few dates are far from the others.
+        private static func markerSlots(for dates: [Date]) -> Int {
+            let dates = Set(dates).sorted()
+            let gaps = zip(dates.dropFirst(), dates).map { $0.timeIntervalSince($1) }.sorted()
+            guard let first = dates.first, let last = dates.last, !gaps.isEmpty else {
+                return dates.count
+            }
+            let slots = last.timeIntervalSince(first) / gaps[gaps.count / 2] + 1
+            return max(dates.count, Int(exactly: slots.rounded()) ?? .max)
         }
 
         /// A view as wide as the labels and the title of the Y-axis.

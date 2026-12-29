@@ -43,6 +43,14 @@
             #expect(abs(lineHeight(in: bitmap) - expectedHeight) <= 1)
         }
 
+        @Test func `a point far from the others doesn't keep the markers of points that are close together`() throws {
+            let dates = [Self.date.addingTimeInterval(-86400)] + points(20).map(\.date)
+            let chart = LineChart(title: "", xAxisLabel: "", leftYAxisTitle: "", points: dates.map { .init(date: $0, value: 5) })
+            let bitmap = try #require(RenderedBitmap(rendering: chart.frame(width: Self.size.width, height: Self.size.height)))
+
+            #expect(abs(lineHeight(in: bitmap) - 2) <= 1)
+        }
+
         private func points(_ count: Int) -> [(date: Date, value: Int)] {
             (0 ..< count).map { (Self.date.addingTimeInterval(Double($0) * 60), $0 * 7 % 100) }
         }
