@@ -66,11 +66,7 @@
             guard showPercent, total > 0 else {
                 return nil
             }
-            return (Double(value) / Double(total)).formatted(
-                .percent
-                    .precision(.fractionLength(0 ... 2))
-                    .locale(locale)
-            )
+            return (Double(value) / Double(total)).formatted(.chartPercent(locale: locale))
         }
 
         /// Initializes a `PercentBar` view.

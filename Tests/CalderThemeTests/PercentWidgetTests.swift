@@ -42,6 +42,41 @@
             #expect(PercentageCircle(percent: 0.25).accessibilityPercent(locale: Self.french) == "25\u{00A0}%")
         }
 
+        @Test(arguments: [(1.0 / 3, "33.33%"), (0.5, "50%"), (0.99999999, "100%")])
+        func `percentages have at most two fraction digits`(value: Double, expected: String) {
+            #expect(PercentageCircle(percent: value).displayText(locale: Self.english) == expected)
+            #expect(PercentageCircle(percent: value).accessibilityPercent(locale: Self.english) == expected)
+            #expect(PercentView(value: value).accessibilityPercent(locale: Self.english) == expected)
+        }
+
+        @Test(arguments: [Double.nan, .infinity, -.infinity])
+        func `a percentage that is not finite is shown and announced as zero`(value: Double) throws {
+            #expect(PercentageCircle(percent: value).text == "-")
+            #expect(PercentageCircle(percent: value).accessibilityPercent(locale: Self.english) == "0%")
+            #expect(PercentView(value: value).accessibilityPercent(locale: Self.english) == "0%")
+            #expect(try bitmap(PercentageCircle(percent: value)) == bitmap(PercentageCircle(percent: 0)))
+            #expect(try bitmap(PercentView(value: value)) == bitmap(PercentView(value: 0)))
+        }
+
+        @Test func `a fraction stays on one line inside a small percentage circle`() throws {
+            let circle = try bitmap(PercentageCircle(percent: 1.0 / 3, radius: 25))
+
+            let inkedRows = (6 ..< 44).filter { y in (15 ..< 35).contains { circle.pixel(x: $0, y: y).alpha > 60 } }
+
+            #expect(try #require(inkedRows.last) - #require(inkedRows.first) < 18)
+        }
+
+        @Test func `percent view is as wide and high as its radius parameter`() throws {
+            let view = try bitmap(PercentView(value: 0.5, radius: 60))
+
+            #expect(view.width == 60)
+            #expect(view.height == 60)
+        }
+
+        private func bitmap(_ view: some View) throws -> RenderedBitmap {
+            try #require(RenderedBitmap(rendering: view.environment(\.locale, Self.english)))
+        }
+
         #if os(iOS)
             @Test func `percent view is announced with its percentage`() throws {
                 let elements = AccessibilityTree.elements(of: PercentView(value: 0.4).environment(\.locale, Self.english))

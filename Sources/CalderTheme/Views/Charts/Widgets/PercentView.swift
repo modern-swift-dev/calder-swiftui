@@ -11,20 +11,23 @@
 
         /// The percentage value, from 0.0 to 1.0 (will be clamped internally).
         let value: Double
-        /// The overall radius of the circle.
+        /// The width and height of the view, which is the diameter of the circle.
         let radius: CGFloat
         /// The width of the circle's border.
         let borderWidth: CGFloat
 
-        /// The value clamped to the documented 0.0 to 1.0 range.
+        /// The value clamped to the documented 0.0 to 1.0 range, or zero when it isn't finite.
         var clampedValue: Double {
-            min(max(0, value), 1)
+            value.isFinite ? min(max(0, value), 1) : 0
         }
 
         /// Initializes a `PercentView`.
         /// - Parameters:
-        ///   - value: The percentage value (0.0 to 1.0). Values outside this range are clamped.
-        ///   - radius: The overall radius of the circle. Defaults to 40.
+        ///   - value: The percentage value (0.0 to 1.0). Values outside this range are clamped, and
+        ///     a value that isn't finite, such as `0.0 / 0.0`, counts as zero.
+        ///   - radius: The width and height of the view, which is the diameter of the circle and not its
+        ///     radius. Defaults to 40. ``PercentageCircle`` takes a true radius, so it is twice as wide
+        ///     for the same number.
         ///   - borderWidth: The width of the circle's border. Defaults to 1.0.
         public init(value: Double, radius: CGFloat = 40, borderWidth: CGFloat = 1.0) {
             self.value = value
@@ -63,7 +66,7 @@
         /// - Parameter locale: The locale used to format the percentage.
         /// - Returns: The localised percentage, such as "25%".
         func accessibilityPercent(locale: Locale) -> String {
-            clampedValue.formatted(.percent.locale(locale))
+            clampedValue.formatted(.chartPercent(locale: locale))
         }
     }
 

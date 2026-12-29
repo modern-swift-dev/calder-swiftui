@@ -5,7 +5,8 @@
     /// A SwiftUI view that displays a percentage value within a circular progress indicator.
     ///
     /// The view is a single accessibility element whose value is the percentage, formatted for the
-    /// environment's locale. Zero or negative values are announced as zero percent rather than "-".
+    /// environment's locale. Zero, negative, and non-finite values are announced as zero percent rather
+    /// than "-".
     public struct PercentageCircle: View {
         /// The theme of the environment.
         @Environment(\.theme) private var theme
@@ -22,7 +23,12 @@
         /// The width of the circle's border.
         public let width: CGFloat
 
-        /// Formatted percentage text for the current locale. Returns "-" if percent is 0 or less.
+        /// The percentage that is drawn and announced: never negative, and zero when ``percent`` isn't finite.
+        private var displayedPercent: Double {
+            percent.isFinite ? max(0, percent) : 0
+        }
+
+        /// Formatted percentage text for the current locale. Returns "-" if percent is 0 or less, or isn't finite.
         ///
         /// The circle itself displays the percentage formatted for the environment's locale.
         public var text: String {
@@ -31,18 +37,19 @@
 
         /// Formats the percentage displayed inside the circle.
         /// - Parameter locale: The locale used to format the percentage.
-        /// - Returns: The localised percentage, such as "25%", or "-" if percent is 0 or less.
+        /// - Returns: The localised percentage, such as "25%", or "-" if percent is 0 or less, or isn't finite.
         func displayText(locale: Locale) -> String {
-            if percent <= 0 {
+            if displayedPercent <= 0 {
                 return "-"
             }
 
-            return percent.formatted(.percent.locale(locale))
+            return displayedPercent.formatted(.chartPercent(locale: locale))
         }
 
         /// Initializes a `PercentageCircle` view.
         /// - Parameters:
-        ///   - percent: The percentage value (0.0 to 1.0).
+        ///   - percent: The percentage value (0.0 to 1.0). A value that isn't finite, such as `0.0 / 0.0`,
+        ///     counts as zero.
         ///   - radius: The radius of the circle. Defaults to 50.
         ///   - width: The width of the circle's border. Defaults to 4.0.
         public init(percent: Double, radius: CGFloat = 50, width: CGFloat = 4.0) {
@@ -58,13 +65,16 @@
                 .multilineTextAlignment(.center)
                 .font(.subheadline)
                 .foregroundStyle(theme.text1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, width)
                 .frame(width: radius * 2.0, height: radius * 2.0)
                 .overlay(
                     Circle()
                         .stroke(theme.background3, style: StrokeStyle(lineWidth: width))
                         .overlay(
                             Circle()
-                                .trim(from: max(0.0, 1.0 - percent), to: 1.0)
+                                .trim(from: max(0.0, 1.0 - displayedPercent), to: 1.0)
                                 .stroke(Color.accentColor, style: StrokeStyle(lineWidth: width))
                         )
 
@@ -77,7 +87,7 @@
         /// - Parameter locale: The locale used to format the percentage.
         /// - Returns: The localised percentage, such as "0%" or "25%".
         func accessibilityPercent(locale: Locale) -> String {
-            max(0, percent).formatted(.percent.locale(locale))
+            displayedPercent.formatted(.chartPercent(locale: locale))
         }
     }
 

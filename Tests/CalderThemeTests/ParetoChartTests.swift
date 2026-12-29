@@ -1,8 +1,25 @@
 #if canImport(SwiftUI)
+    import Accessibility
     @testable import CalderTheme
+    import Foundation
     import Testing
 
     @MainActor struct ParetoChartTests {
+        private static let english = Locale(identifier: "en_US")
+
+        @Test func `cumulative percentages have at most two fraction digits`() throws {
+            let chart = ParetoChart(
+                title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "",
+                points: [.init(name: "A", value: 7), .init(name: "B", value: 5), .init(name: "C", value: 2)]
+            )
+
+            #expect(chart.percentValue(for: 1, locale: Self.english) == "14.29%")
+            let axis = try #require(
+                chart.chartDescriptor(locale: Self.english).makeChartDescriptor().additionalAxes.first as? AXNumericDataAxisDescriptor
+            )
+            #expect(axis.valueDescriptionProvider(12.0 / 14) == "85.71%")
+        }
+
         @Test func `points are sorted by descending value before plotting`() {
             let points: [ParetoChart.RawDataPoint] = [
                 .init(name: "Small", value: 20),

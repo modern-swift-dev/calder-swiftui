@@ -29,6 +29,7 @@
 - `BarcodeGeneratorView` scales its code to fill the space it's given, keeping its proportions, so a frame sets the size of the code. It used to draw every code at a fixed size, so a Code 128 barcode for a short URL was cut off on an iPhone and couldn't be scanned. Give the view a frame where it now grows larger than you want (#220).
 - After it reports a code, `BarcodeScanner` stays paused until the result is reset to `nil`, as documented, also when it leaves the screen and comes back. It used to resume and could overwrite the result. `BarcodeScannerViewController` likewise waits for `start()` after it calls its `callback`, instead of scanning again as soon as it reappears (#222).
 - `BarcodeSelector` and `BarcodeSelectorViewController` ask for camera access when it's undetermined, as the scanner does, instead of telling people to allow it in Settings, where the app has no camera switch yet. After `stop()`, `BarcodeSelectorViewController` stays stopped until `start()`, also when it leaves the screen and comes back (#225).
+- `PercentageCircle`, `PercentView`, and `ParetoChart` show and announce percentages with at most two fraction digits, such as "33.33%" instead of "33.333333%", like `PercentBar`. `PercentageCircle` keeps its text on one line and shrinks it when it doesn't fit (#228).
 
 ### Source-breaking changes
 
@@ -127,6 +128,7 @@
 - The barcode scanner draws its crosshair with the `crossHairImageScaleModel` of its model instead of always stretching it (#226).
 - The VoiceOver Audio Graph of every chart follows the chart's data, labels, and locale. It used to keep describing the first data set after a reload, filter, or locale change (#227).
 - The Audio Graph of `LineChart` includes the time when several points fall on the same day, instead of giving them all the same date (#227).
+- `PercentageCircle` and `PercentView` treat a value that isn't finite, such as 0/0, as zero in the text, the ring, and the accessibility value. `PercentageCircle` used to show "NaN%" inside a full ring (#228).
 
 ### Packaging, tooling, and documentation
 
@@ -135,6 +137,7 @@
 - The README and the getting-started page explain why Calder can't be combined with the original `swift-snapshot-testing` and `swift-markdown-ui` packages, and how to use the forks instead (#277).
 - The documentation of the synchronous `reload()` of a paginated `DataSource` states that the returned task keeps the data source alive until the request ends. It used to say the opposite (#211).
 - The release documentation archive includes the iOS-only API, such as `BarcodeScanner`, `KeyboardObserver`, and the `UIView` extensions, next to the macOS API. It used to document macOS only. Building it needs the iOS platform (#278).
+- The documentation of `PercentView` says that `radius` is the width and height of the view, not half of it. The size is unchanged (#228).
 
 ## 1.4.0 (2026-12-24)
 

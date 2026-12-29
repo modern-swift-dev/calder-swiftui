@@ -305,7 +305,7 @@
                         .lineStyle(StrokeStyle(lineWidth: 2))
                         .foregroundStyle(theme.error)
                         .interpolationMethod(.linear)
-                        .accessibilityValue(Text(data.share, format: .percent.locale(locale)))
+                        .accessibilityValue(Text(data.share, format: .chartPercent(locale: locale)))
                     }
 
                     // Circle Markers on Line Chart
@@ -320,7 +320,7 @@
                                 .fill(theme.error)
                                 .frame(width: 10, height: 10)
                         }
-                        .accessibilityValue(Text(data.share, format: .percent.locale(locale)))
+                        .accessibilityValue(Text(data.share, format: .chartPercent(locale: locale)))
                     }
                 }
                 .chartYAxisLabel(position: .leading) {
@@ -430,7 +430,7 @@
                     ),
                     additionalAxes: [
                         AXNumericDataAxisDescriptor(title: shareTitle, range: 0 ... 1, gridlinePositions: []) { share in
-                            share.formatted(.percent.locale(locale))
+                            share.formatted(.chartPercent(locale: locale))
                         }
                     ],
                     series: [
@@ -450,7 +450,7 @@
         ///   - locale: The locale used to format the percentage.
         /// - Returns: A string representing the percentage.
         func percentValue(for value: Int, locale: Locale) -> String {
-            (maxValue > 0 ? Double(value) / Double(maxValue) : 0).formatted(.percent.locale(locale))
+            (maxValue > 0 ? Double(value) / Double(maxValue) : 0).formatted(.chartPercent(locale: locale))
         }
     }
 
