@@ -210,6 +210,8 @@
                     }
                 }
                 .chartYSelection(optional: selection)
+                .chartVerticalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)
+                .chartHorizontalAxisLabel(yAxisTitleText, color: theme.text3, locale: locale)
                 .chartLegend(.hidden)
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }

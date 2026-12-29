@@ -230,6 +230,9 @@ names stay `String` values. Bar annotations, ``PercentBar`` counts, ``Percentage
 Pareto percentage axis are formatted for the environment's locale. ``PercentBar`` combines its
 counts and suffix with a catalog string, so translations can reorder them.
 
+Charts draw their axis labels next to the axes. Earlier versions gave the X-axis labels, and both labels
+of ``HorizontalBarChart``, to VoiceOver only. An empty label isn't drawn and takes no space.
+
 Percentages in charts and in ``PercentBar``, ``PercentView``, and ``PercentageCircle`` have at most two
 fraction digits, both on screen and in VoiceOver. A value that isn't finite counts as zero. The `radius`
 of ``PercentView`` is the width and height of the view, while ``PercentageCircle`` takes a true radius.

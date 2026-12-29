@@ -287,11 +287,8 @@
                     }
                 }
                 .chartXSelection(optional: selection)
-                .chartYAxisLabel(position: .leading) {
-                    yAxisTitleText.text
-                        .font(.caption)
-                        .foregroundStyle(theme.text3)
-                }
+                .chartVerticalAxisLabel(yAxisTitleText, color: theme.text3, locale: locale)
+                .chartHorizontalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)
                 .chartXAxisLabel(position: .top, alignment: .center, spacing: .spacingLarge) {
                     titleText.text
                         .font(.subheadline)

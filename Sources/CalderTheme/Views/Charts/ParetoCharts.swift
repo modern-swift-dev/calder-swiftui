@@ -327,16 +327,9 @@
                         .accessibilityHidden(true)
                     }
                 }
-                .chartYAxisLabel(position: .leading) {
-                    leftYAxisTitleText.text
-                        .font(.caption)
-                        .foregroundStyle(theme.text3)
-                }
-                .chartYAxisLabel(position: .trailing) {
-                    rightYAxisTitleText.text
-                        .font(.caption)
-                        .foregroundStyle(theme.text3)
-                }
+                .chartVerticalAxisLabel(leftYAxisTitleText, color: theme.text3, locale: locale)
+                .chartVerticalAxisLabel(rightYAxisTitleText, position: .trailing, color: theme.text3, locale: locale)
+                .chartHorizontalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)
                 .chartXAxisLabel(position: .top, alignment: .center, spacing: .spacingLarge) {
                     titleText.text
                         .font(.subheadline)

@@ -32,6 +32,7 @@
 - `PercentageCircle`, `PercentView`, and `ParetoChart` show and announce percentages with at most two fraction digits, such as "33.33%" instead of "33.333333%", like `PercentBar`. `PercentageCircle` keeps its text on one line and shrinks it when it doesn't fit (#228).
 - `ParetoChart` merges points that share a name into one category with the sum of their values, because a category has only one rank. It used to stack them and to draw a line point for each (#229).
 - The value axis marks of `VerticalBarChart` and `ParetoChart` are evenly spaced. They used to be uneven when the range didn't divide evenly, such as 0, 12, 24, 36, 48, and 50, and could print on top of each other. The percentage axis of `ParetoChart` has its own even marks, such as 0%, 20%, and 40% (#229).
+- Charts draw their axis labels, as documented: the X-axis label of `LineChart`, `VerticalBarChart`, and `ParetoChart`, and both axis labels of `HorizontalBarChart`. The labels only reached VoiceOver before. The plots are slightly smaller; pass an empty label to draw none, which takes no space (#232).
 
 ### Source-breaking changes
 
