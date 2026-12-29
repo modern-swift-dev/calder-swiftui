@@ -418,6 +418,92 @@
             expectDisplaying(source.state)
         }
 
+        @Test(arguments: [45, nil]) func `a last page without a total keeps the count`(total: Int?) async {
+            let source = PaginatedList.DataSource<PaginatedListTestItem>(items: [])
+            await source.configureAndLoad {
+                PaginatedList.Results(count: total, next: nil, hasNext: true, results: (0 ..< 40).map { item($0) })
+            } nextPageLoader: { _ in
+                PaginatedList.Results(results: (40 ..< 45).map { item($0) })
+            }
+
+            await source.next()
+
+            #expect(source.items.count == 45)
+            #expect(source.count == total)
+        }
+
+        @Test func `initial items and replaced values merge repeated ids the same way`() {
+            let values = [item(1, title: "old"), item(2), item(1, title: "new")]
+            let initial = PaginatedList.DataSource(items: values)
+            let replaced = PaginatedList.DataSource<PaginatedListTestItem>(items: [])
+            replaced.replaceAll(values: values)
+
+            for source in [initial, replaced] {
+                #expect(ids(source) == [1, 2])
+                #expect(source.items.map(\.title) == ["new", "2"])
+                #expect(source.count == 2)
+                source.remove(id: 1)
+                #expect(ids(source) == [2])
+            }
+        }
+
+        @Test func `edits that change nothing keep an error state`() async {
+            let source = PaginatedList.DataSource<PaginatedListTestItem>(items: [])
+            await source.configureAndLoad {
+                throw PaginatedListDataSourceTestError.failed
+            } nextPageLoader: { _ in
+                PaginatedList.Results(results: [])
+            }
+
+            changeNothing(in: source)
+
+            guard case .error = source.state else {
+                Issue.record("Expected .error, got \(source.state)")
+                return
+            }
+        }
+
+        @Test func `the state stays loading while no items are loaded`() async {
+            let source = PaginatedList.DataSource<PaginatedListTestItem>(items: [])
+            await source.configureAndLoad {
+                changeNothing(in: source)
+                expectLoading(source.state)
+
+                source.upsert(item(7))
+                expectDisplaying(source.state)
+                source.remove(id: 7)
+                expectLoading(source.state)
+
+                return PaginatedList.Results(results: [item(1)])
+            } nextPageLoader: { _ in
+                PaginatedList.Results(results: [])
+            }
+
+            #expect(ids(source) == [1])
+            expectDisplaying(source.state)
+        }
+
+        @Test func `removing the last item during a refresh keeps the list displayed`() async {
+            let source = PaginatedList.DataSource(items: [item(1)])
+            await source.configureAndLoad {
+                source.remove(id: 1)
+                expectDisplaying(source.state)
+                return PaginatedList.Results(results: [])
+            } nextPageLoader: { _ in
+                PaginatedList.Results(results: [])
+            }
+
+            expectEmpty(source.state)
+        }
+
+        /// Makes every kind of edit that has no effect on a data source without items.
+        private func changeNothing(in source: PaginatedList.DataSource<PaginatedListTestItem>) {
+            source.remove(id: 99)
+            source.remove(item(99))
+            source.append(item: item(98), after: 99)
+            source.appendAll(PaginatedList.Results(results: []))
+        }
+
         /// Calls the synchronous `reload()` overload.
         @discardableResult
         private func startReload(_ source: PaginatedList.DataSource<PaginatedListTestItem>) -> Task<Void, Never> {
@@ -438,6 +524,15 @@
                     break
                 default:
                     Issue.record("Expected .displaying, got \(state)")
+            }
+        }
+
+        private func expectLoading(_ state: GenericState) {
+            switch state {
+                case .loading:
+                    break
+                default:
+                    Issue.record("Expected .loading, got \(state)")
             }
         }
 

@@ -25,6 +25,9 @@
             /// `results` array for the current page is empty. Encoding preserves the value.
             public let hasNext: Bool
 
+            /// Whether `count` can be the total across all pages, rather than the size of this page.
+            let reportsTotal: Bool
+
             /// Initializes a new `Results` instance with explicit properties for a paginated response.
             ///
             /// - Parameters:
@@ -36,6 +39,7 @@
                 self.count = count
                 self.next = next
                 self.results = results
+                reportsTotal = true
 
                 if let hasNext {
                     self.hasNext = hasNext
@@ -46,11 +50,14 @@
 
             /// Initializes a new `Results` instance with only a list of results, implying no further pagination.
             ///
+            /// `count` is the number of `results`. A data source uses it as the total when this is the
+            /// first page, and keeps the total it has when this is a later page.
             /// - Parameter results: The array of items for this single page.
             public init(results: [T]) {
                 count = results.count
                 next = nil
                 hasNext = false
+                reportsTotal = false
                 self.results = results
             }
 

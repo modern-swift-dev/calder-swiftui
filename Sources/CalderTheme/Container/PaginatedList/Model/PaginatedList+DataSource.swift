@@ -36,7 +36,8 @@
             /// This is the `count` of the most recently loaded page that includes one, so it can
             /// exceed the number of loaded items. Loading or replacing the first page sets it from
             /// that page, and replacing with values or initializing with items sets it to their
-            /// number. Local edits such as ``remove(_:)``, ``upsert(_:append:computeState:)``, and
+            /// number, counting a repeated ID once. A next page created with
+            /// ``PaginatedList/Results/init(results:)`` has no total and doesn't change it. Local edits such as ``remove(_:)``, ``upsert(_:append:computeState:)``, and
             /// `append(item:after:)` don't change it; use `items.count` for the
             /// number of loaded items.
             public private(set) var count: Int?
@@ -114,6 +115,7 @@
             /// Initializes a new `DataSource` with a given array of items.
             ///
             /// The initial state is `.empty` when `items` is empty and `.displaying` otherwise.
+            /// Items with a repeated ID are merged, as in ``replaceAll(values:)``.
             /// The source has no next page and no page loaders: ``reload()->_``, `reload() async`, and
             /// ``load()`` return immediately and change nothing, so items set with methods such as
             /// ``replaceAll(values:)`` stay in place. Call
@@ -123,6 +125,7 @@
             public init(
                 items: [DataType]
             ) {
+                let items = Self.upserting(items, into: [])
                 self.items = items
                 state = items.isEmpty ? .empty() : .displaying
                 count = items.count
@@ -199,23 +202,21 @@
             }
 
             /// Removes a specific item from the data source.
-            /// After removal, the view state is recalculated.
+            /// After removal, the view state is recalculated. Nothing changes when no loaded item has its ID.
             /// - Parameter item: The item to remove.
             public func remove(_ item: DataType) {
-                if let index = items.firstIndex(where: { $0.id == item.id }) {
-                    items.remove(at: index)
-                }
-                calculateViewState()
+                remove(id: item.id)
             }
 
             /// Removes an item from the data source by its ID.
-            /// After removal, the view state is recalculated.
+            /// After removal, the view state is recalculated. Nothing changes when no loaded item has the ID.
             /// - Parameter id: The ID of the item to remove.
             public func remove(id: DataType.ID) {
-                if let index = items.firstIndex(where: { $0.id == id }) {
-                    items.remove(at: index)
+                guard let index = items.firstIndex(where: { $0.id == id }) else {
+                    return
                 }
-                calculateViewState()
+                items.remove(at: index)
+                calculateViewStateAfterRemoval()
             }
 
             /// Inserts or updates an item in the data source.
@@ -275,12 +276,13 @@
             }
 
             /// Appends all items from a `Results` page to the current list of items.
-            /// After appending, the view state is recalculated.
+            /// After appending, the view state is recalculated. Nothing changes when the page is empty.
             /// - Parameter page: The `Results` page containing items to append.
             public func appendAll(_ page: Results<DataType>) {
-                if !page.results.isEmpty {
-                    items = Self.upserting(page.results, into: items)
+                guard !page.results.isEmpty else {
+                    return
                 }
+                items = Self.upserting(page.results, into: items)
                 calculateViewState()
             }
 
@@ -306,6 +308,7 @@
             /// - Parameter values: The new array of items to replace all current items.
             public func replaceAll(values: [DataType]) {
                 replaceAll(Results(results: values))
+                count = items.count
             }
 
             private func setItems(_ values: [DataType]) {
@@ -494,6 +497,19 @@
                 nextPageTrigger &+= 1
             }
 
+            /// Recalculates the state after a removal, without hiding that a first page is still loading.
+            private func calculateViewStateAfterRemoval() {
+                guard items.isEmpty, let restorePoint = cancellationRestorePoint else {
+                    calculateViewState()
+                    return
+                }
+                if case .displaying = restorePoint.state {
+                    state = .displaying
+                } else {
+                    state = .loading
+                }
+            }
+
             /// Recalculates the current view state based on the loaded items and pages.
             ///
             /// If `items` is empty and no next page remains, the state is set to `.empty()`;
@@ -550,10 +566,12 @@
                     }
                     nextPageTrigger &+= 1
                     currentPage = newPage
-                    if let total = newPage.count {
+                    if newPage.reportsTotal, let total = newPage.count {
                         count = total
                     }
                     appendAll(newPage)
+                    // An empty last page changes the state although it adds no items.
+                    calculateViewState()
                 } catch {
                     guard requestId == currentRequestId, !Task.isCancelled else {
                         return

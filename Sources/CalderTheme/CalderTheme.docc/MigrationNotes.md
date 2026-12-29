@@ -29,6 +29,10 @@ The data source's state is `.empty` only when no items are loaded and no next pa
 the loaded items are empty but the server has more pages, the state is `.displaying`, so the list
 shows its loading row and requests the next page.
 
+A next page created with `Results(results:)` keeps the data source's `count` instead of replacing the
+server's total with the size of that page. `DataSource.init(items:)` merges items with a repeated ID,
+as `replaceAll(values:)` does, and both count such items once.
+
 `PaginatedList.Selection` writes to its selection binding when the data source's items change:
 selected items removed from the data source, or missing after a reload, are deselected, and the
 remaining selected items take their newly loaded values.

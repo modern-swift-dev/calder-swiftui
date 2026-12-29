@@ -210,9 +210,12 @@ no page loaders, so `reload()` and `load()` change nothing until you call
 ### Count items and decode pages
 
 `PaginatedList.DataSource.count` is the total reported by the server. Every loaded page that
-includes a count updates it, while local edits leave it unchanged. Use `items.count` for the number
+includes a count updates it, while local edits leave it unchanged. A last page created with
+`Results(results:)` has no total, so it keeps the one reported earlier. Use `items.count` for the number
 of loaded items. A data source created with no items starts in the empty state. A data source
-with no items but a next page stays in the displaying state, so the list requests that page.
+with no items but a next page stays in the displaying state, so the list requests that page. While
+no items are loaded, an edit that changes nothing, such as removing an item that isn't loaded, keeps
+the loading or error state.
 
 `PaginatedList.Results` encodes `hasNext`. Decoding uses an explicit `hasNext` value when present
 and otherwise derives it from `next` and `results`, so cursor-based APIs can return `hasNext`
