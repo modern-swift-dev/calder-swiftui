@@ -204,6 +204,12 @@ struct TicketCode: View {
 }
 ```
 
+The code fills the space it's given and keeps its proportions, so the frame sets its size. It's always
+drawn whole: when the payload is too long for the space, the bars get too thin to scan, but the code
+isn't cropped. Allow at least 1 point per module, the narrowest bar. A Code 128 barcode has up to 11
+modules per character, plus 55 for its margins and its start, check, and stop characters, so 16
+characters need about 231 points. For longer payloads, use a QR code.
+
 `BarcodeGeneratorView` generates its image off the main thread and keeps it across parent view
 updates; it regenerates only when the code or barcode type changes. `BarcodeGeneratorView.Model`
 is main-actor isolated. When the payload cannot be encoded, the view shows an error instead of a

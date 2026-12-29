@@ -12,6 +12,11 @@
         ///
         /// The barcode image is generated off the main thread the first time the view appears and is kept
         /// across parent view updates. A new image is generated only when `code` or `type` changes.
+        ///
+        /// The barcode fills the space the view is given and keeps its proportions, so set its size with a frame. It is
+        /// always drawn whole: a payload too long for its space gives bars too thin to scan instead of a cropped code.
+        /// Allow at least 1 point per module, the narrowest bar. A Code 128 barcode has up to 11 modules per character,
+        /// plus 55 for its margins and its start, check, and stop characters.
         public struct BarcodeGeneratorView: View {
 
             /// The observable model for `BarcodeGeneratorView` responsible for barcode image generation.
@@ -90,6 +95,8 @@
                 Group {
                     if let image = model.image {
                         image
+                            .resizable()
+                            .scaledToFit()
                             .accessibilityLabel(Text(LocalizedStringResource("barcodeGenerator.imageLabel", bundle: .module)))
                     } else if model.generationFailed {
                         VStack(spacing: .spacingSmall) {

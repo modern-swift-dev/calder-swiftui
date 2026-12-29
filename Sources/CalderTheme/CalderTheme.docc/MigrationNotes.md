@@ -271,6 +271,9 @@ The scanner's unavailable and camera-access-denied messages and Open Settings bu
 ``BarcodeGeneratorView``'s "Unable to generate barcode" message, come from the CalderTheme string
 catalog and use the environment's locale. Their English text is unchanged.
 
+``BarcodeGeneratorView`` scales its code to fill the space it's given instead of drawing it at a fixed
+size. Give it a frame to set the size of the code. Barcodes wider than the screen are no longer cut off.
+
 `BarcodeScanner` has a `torch` binding, off by default, that turns the torch on or off while the
 camera runs; a device without a torch ignores it. Existing scanners behave as before.
 
