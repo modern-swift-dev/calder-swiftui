@@ -64,9 +64,8 @@
                 vc.highlightColor = UIColor(highlightColor)
                 vc.themeDefinition = context.environment.themeDefinition
                 vc.scanDelegate = context.coordinator
-                // It's a `let` constant in the UIViewController so it cannot be updated
-                // dynamically, so we would need to recreate the VC or adjust how
-                // recognizedTypes is handled if dynamic updates were needed.
+                context.coordinator.scannedCode = $scannedCode
+                vc.recognizedTypes = recognizedTypes
                 if scannedCode == nil {
                     vc.start()
                 } else {
@@ -92,13 +91,13 @@
             /// to receive and handle barcode recognition events from the `BarcodeSelectorViewController`.
             public class Coordinator: NSObject, BarcodeSelectorViewControllerDelegate {
 
-                /// A binding to the scanned barcode string and its symbology.
-                @Binding var scannedCode: (String, VNBarcodeSymbology?)?
+                /// A binding to the scanned barcode string and its symbology. The selector refreshes it on every update.
+                var scannedCode: Binding<(String, VNBarcodeSymbology?)?>
 
                 /// Initializes a new coordinator.
                 /// - Parameter scannedCode: A binding to the `scannedCode` property of the parent `BarcodeSelector` view.
                 public init(scannedCode: Binding<(String, VNBarcodeSymbology?)?>) {
-                    self._scannedCode = scannedCode
+                    self.scannedCode = scannedCode
                 }
 
                 /// Called when a barcode is recognized by the `DataScannerViewController`.
@@ -106,7 +105,7 @@
                 ///   - dataScanner: The `BarcodeSelectorViewController` that recognized the barcode.
                 ///   - result: A tuple containing the recognized barcode string and its symbology.
                 public func onBarcodeRecognized(_ dataScanner: BarcodeSelectorViewController, result: (String, VNBarcodeSymbology?)) {
-                    self.scannedCode = result
+                    scannedCode.wrappedValue = result
                     dataScanner.stop()
                 }
             }

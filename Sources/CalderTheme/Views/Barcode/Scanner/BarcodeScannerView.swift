@@ -330,6 +330,40 @@
             }
         }
 
+        // MARK: - Options
+
+        extension BarcodeScannerView {
+            /// Whether the scanner keeps reporting codes instead of reporting a value once.
+            var isContinuous: Bool {
+                cooldown != nil
+            }
+
+            /// Changes the options that apply each time a code is read.
+            /// - Parameters:
+            ///   - repeatCooldown: How long to suppress a repeat of the same value, or `nil` to report a value once.
+            ///   - providesHapticFeedback: Whether the scanner plays a haptic each time it reads a code.
+            ///   - announcesScannedCode: Whether the scanner posts a VoiceOver announcement of the code each time it reads one.
+            func updateOptions(repeatCooldown: Duration?, providesHapticFeedback: Bool, announcesScannedCode: Bool) {
+                model.providesHapticFeedback = providesHapticFeedback
+                model.announcesScannedCode = announcesScannedCode
+                if let repeatCooldown, isContinuous {
+                    cooldown?.duration = repeatCooldown
+                } else {
+                    cooldown = repeatCooldown.map { BarcodeScanCooldown(duration: $0) }
+                }
+            }
+
+            /// Asks the delegate for the supported object types again, and detects those from now on.
+            func updateSupportedObjectTypes() {
+                let typesProvider = delegate
+                sessionController?.perform { session in
+                    for case let output as AVCaptureMetadataOutput in session.outputs {
+                        Self.setObjectTypes(of: output, typesProvider: typesProvider)
+                    }
+                }
+            }
+        }
+
         // MARK: - Torch
 
         public extension BarcodeScannerView {
@@ -621,7 +655,14 @@
                 }
                 session.addOutput(output)
                 output.setMetadataObjectsDelegate(metadataObjectsDelegate, queue: metadataQueue)
+                setObjectTypes(of: output, typesProvider: typesProvider)
+            }
 
+            /// Makes `output` detect the types `typesProvider` supports, among those it can detect. Runs on the session queue.
+            /// - Parameters:
+            ///   - output: A metadata output that was added to a session with a camera input.
+            ///   - typesProvider: The delegate that selects the metadata object types to detect, if any.
+            private nonisolated static func setObjectTypes(of output: AVCaptureMetadataOutput, typesProvider: any BarcodeScannerViewDelegate?) {
                 let available = output.availableMetadataObjectTypes
                 let requested = typesProvider?.supportedObjectTypes(output) ?? barcodeTypes(in: available)
                 let supported = supportedMetadataObjectTypes(requested: requested, available: available)
@@ -783,7 +824,7 @@
                     guard let self else {
                         return
                     }
-                    for code in cooldown == nil ? codes.prefix(1) : codes[...] {
+                    for code in isContinuous ? codes[...] : codes.prefix(1) {
                         handleDetectedCode(code.value, type: code.type, corners: code.corners)
                     }
                 }

@@ -113,6 +113,9 @@
 - `ToolbarTitle` is a heading for VoiceOver, so the headings rotor finds it (#261).
 - A continuous barcode scanner reports every code in view, each with its own cooldown. It only read the first code of each frame, so a second code beside it was never reported (#221).
 - Changing the `state` of a `BarcodeScanner` that is off screen, for example in a tab that isn't selected, applies when the scanner appears. Changing it to `.scanning` used to turn the camera on, or ask for camera access, behind another tab (#222).
+- A `BarcodeScanner` without a `zoomFactor` binding keeps the zoom the user pinched to. Any SwiftUI update used to reset it to 1, for example when a code was scanned (#223).
+- `BarcodeScanner` follows changes of `supportedTypes`, `hapticFeedback`, `announcesScans`, and `cooldown`, and `BarcodeSelector` those of `recognizedTypes`, while they're on screen. They used to keep the values they were created with (#223).
+- `BarcodeSelector` writes to its current `scannedCode` binding. It kept writing to the one it was created with, so a tapped code could go to the wrong field (#223).
 
 ### Packaging, tooling, and documentation
 

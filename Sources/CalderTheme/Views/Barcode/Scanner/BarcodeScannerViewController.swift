@@ -4,6 +4,7 @@
         import CalderUIKit
         import Foundation
         import SwiftUI
+        import Synchronization
 
         /// A view controller that fills its view with a ``BarcodeScannerView`` and reports scanned codes through
         /// ``callback``. It handles camera permission and shows a message when the camera can't be used.
@@ -13,7 +14,21 @@
         public class BarcodeScannerViewController: UIViewController {
 
             /// The metadata object types to detect, or `nil` for every available barcode type.
-            public let supportedTypes: [AVMetadataObject.ObjectType]?
+            public internal(set) var supportedTypes: [AVMetadataObject.ObjectType]? {
+                get {
+                    requestedTypes.withLock { $0 }
+                }
+                set {
+                    guard newValue != supportedTypes else {
+                        return
+                    }
+                    requestedTypes.withLock { $0 = newValue }
+                    barcodeScanner.updateSupportedObjectTypes()
+                }
+            }
+
+            /// The storage of ``supportedTypes``, which the scanner view also reads on its session queue.
+            private nonisolated let requestedTypes: Mutex<[AVMetadataObject.ObjectType]?>
 
             /// The configuration of the scanner view this controller creates.
             private let scannerModel: BarcodeScannerView.Model
@@ -59,7 +74,7 @@
             ///   - supportedTypes: The metadata object types to detect, or `nil` for every available barcode type.
             ///   - scannerModel: The configuration of the scanner view, such as whether the torch is on.
             public init(supportedTypes: [AVMetadataObject.ObjectType]? = nil, scannerModel: BarcodeScannerView.Model) {
-                self.supportedTypes = supportedTypes
+                requestedTypes = Mutex(supportedTypes)
                 self.scannerModel = scannerModel
                 super.init(nibName: nil, bundle: nil)
                 NotificationCenter.default.addObserver(
@@ -374,7 +389,7 @@
             /// - Parameter output: The `AVCaptureMetadataOutput` instance.
             /// - Returns: ``supportedTypes``, or every barcode type `output` can detect when it is `nil`.
             public nonisolated func supportedObjectTypes(_ output: AVCaptureMetadataOutput) -> [AVMetadataObject.ObjectType] {
-                supportedTypes ?? BarcodeScannerView.barcodeTypes(in: output.availableMetadataObjectTypes)
+                requestedTypes.withLock { $0 } ?? BarcodeScannerView.barcodeTypes(in: output.availableMetadataObjectTypes)
             }
 
             /// Called when a QR code is successfully scanned.
@@ -386,7 +401,7 @@
             ///   - rect: The `CGRect` in the preview layer that encloses the scanned code.
             ///   - path: The `UIBezierPath` representing the boundaries of the scanned code.
             public func onCodeScanned(_ code: String, type: AVMetadataObject.ObjectType, rect: CGRect, path: UIBezierPath) {
-                if scannerModel.repeatCooldown != nil {
+                if barcodeScanner.isContinuous {
                     callback(code, type)
                     return
                 }

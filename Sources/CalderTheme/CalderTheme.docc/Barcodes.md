@@ -61,6 +61,9 @@ objects, such as faces.
 camera. A change made while the scanner is off screen, for example in a tab that isn't selected,
 applies when it appears.
 
+The scanner also applies changes to its other options, such as `supportedTypes` and `cooldown`, while
+it's on screen, and `BarcodeSelector` does the same with its `recognizedTypes`.
+
 ### Turn on the torch
 
 Pass a `torch` binding to turn the torch on or off while the camera runs. It's off by default.
@@ -91,7 +94,7 @@ With UIKit, set `BarcodeScannerView.Model.isTorchOn` when you create the scanner
 
 Pass a `zoomFactor` binding to zoom the camera. `1` is no zoom, which is the default, and the camera
 clamps the factor to the range it supports. Pinching the preview changes the zoom and writes the new
-factor to the binding:
+factor to the binding. Without a binding, the scanner keeps the zoom the user pinched to:
 
 ```swift
 @State private var zoom: CGFloat = 1

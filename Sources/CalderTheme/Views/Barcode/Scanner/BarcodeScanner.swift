@@ -166,7 +166,7 @@
             /// A changed ``state`` takes effect immediately while the scanner is on screen: `.scanning` resumes detection, `.suspended` pauses it,
             /// and `.finished` stops the camera. Resetting ``result`` to `nil` after a scan resumes detection
             /// unless the state is `.suspended` or `.finished`. The coordinator writes scan results to the current
-            /// ``result`` binding.
+            /// ``result`` binding. Changes of the other options apply to the codes read from then on.
             /// - Parameters:
             ///   - uiViewController: The `BarcodeScannerViewController` to update.
             ///   - context: The representable context.
@@ -177,7 +177,17 @@
                 uiViewController.isTorchOn = torch
                 context.coordinator.zoomFactor = $zoomFactor
                 context.coordinator.onScan = onScan
-                uiViewController.zoomFactor = zoomFactor
+                // Without a binding, or with one that didn't change, keep the zoom the user pinched to.
+                if zoomFactor != context.coordinator.appliedZoomFactor {
+                    context.coordinator.appliedZoomFactor = zoomFactor
+                    uiViewController.zoomFactor = zoomFactor
+                }
+                uiViewController.supportedTypes = supportedTypes
+                uiViewController.barcodeScanner.updateOptions(
+                    repeatCooldown: cooldown,
+                    providesHapticFeedback: hapticFeedback,
+                    announcesScannedCode: announcesScans
+                )
                 if result == nil {
                     uiViewController.resultDidReset()
                 }
@@ -188,6 +198,7 @@
             public func makeCoordinator() -> Coordinator {
                 let coordinator = Coordinator(result: $result)
                 coordinator.zoomFactor = $zoomFactor
+                coordinator.appliedZoomFactor = zoomFactor
                 coordinator.onScan = onScan
                 return coordinator
             }
@@ -200,6 +211,9 @@
 
                 /// A binding to the camera's zoom factor, which a pinch writes to. The scanner refreshes it on every update.
                 var zoomFactor: Binding<CGFloat> = .constant(1)
+
+                /// The value of ``zoomFactor`` that was last applied to the camera.
+                var appliedZoomFactor: CGFloat = 1
 
                 /// Receives every code when the scanner is continuous. The scanner refreshes it on every update.
                 var onScan: (@MainActor (ScanResult) -> Void)?

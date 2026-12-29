@@ -98,7 +98,10 @@
             private var highlightViewByUuid: [UUID: UIView] = [:]
 
             /// The underlying `DataScannerViewController` instance used for scanning.
-            private lazy var scanner: DataScannerViewController = {
+            private lazy var scanner = makeScanner()
+
+            /// Creates a data scanner for ``recognizedTypes``, which it can't change later.
+            private func makeScanner() -> DataScannerViewController {
                 let vc = DataScannerViewController(
                     recognizedDataTypes: recognizedTypes,
                     qualityLevel: .balanced,
@@ -110,15 +113,51 @@
                 )
                 vc.delegate = self
                 return vc
-            }()
+            }
 
             /// The set of recognized data types and symbologies the scanner should look for.
             /// Defaults to `.barcode` with only `.qr` symbology.
+            ///
+            /// A change while the scanner is on screen applies immediately.
             public var recognizedTypes: Set<DataScannerViewController.RecognizedDataType> = [
                 .barcode(
                     symbologies: [.qr]
                 )
-            ]
+            ] {
+                didSet {
+                    // The equality of the types ignores their symbologies, which only their descriptions show.
+                    guard Set(recognizedTypes.map { String(describing: $0) }) != Set(oldValue.map { String(describing: $0) }) else {
+                        return
+                    }
+                    replaceScanner()
+                }
+            }
+
+            /// Replaces the data scanner with one that recognizes the current ``recognizedTypes``, and scans if the old one did.
+            private func replaceScanner() {
+                guard isViewLoaded, canScan else {
+                    return
+                }
+                let wasScanning = scanner.isScanning
+                scanner.stopScanning()
+                scanner.removeViewAndControllerFromParentViewController()
+                highlightViewByUuid.removeAll()
+                scanner = makeScanner()
+                embed(scanner)
+                if wasScanning {
+                    start()
+                }
+            }
+
+            /// Adds `child` and pins its view to the edges of this controller's view.
+            /// - Parameter child: The scanner, or the message shown instead of it.
+            private func embed(_ child: UIViewController) {
+                addChildViewController(child, toContainerView: view)
+                child.view.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate {
+                    child.view.pinned(to: view)
+                }
+            }
 
             /// Called after the controller's view is loaded into memory.
             /// Configures the layout of the scanner view within the controller's view. Shows an unsupported message when
@@ -135,11 +174,7 @@
                     unavailableHost = host
                     child = host
                 }
-                addChildViewController(child, toContainerView: view)
-                child.view.translatesAutoresizingMaskIntoConstraints = false
-                NSLayoutConstraint.activate {
-                    child.view.pinned(to: view)
-                }
+                embed(child)
             }
 
             /// Called just before the view appears. Starts the scanning process.

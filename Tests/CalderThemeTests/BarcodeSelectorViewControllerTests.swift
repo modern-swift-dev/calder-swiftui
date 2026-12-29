@@ -72,9 +72,67 @@
                 let types: Set<DataScannerViewController.RecognizedDataType> = [.barcode(symbologies: [.ean13])]
                 let selector = BarcodeSelector(recognizedTypes: types, scannedCode: .constant(nil))
 
-                let controller = try #require(hostedController(for: selector))
+                let controller = try hostedController(for: selector)
 
                 #expect(barcodeSymbologies(in: controller.recognizedTypes) == [.ean13])
+            }
+
+            @Test func `changing the recognized types on screen passes them to the view controller`() throws {
+                let host = try HostedSelector(BarcodeSelector(recognizedTypes: [.barcode(symbologies: [.qr])], scannedCode: .constant(nil)))
+                defer { host.close() }
+
+                host.render(BarcodeSelector(recognizedTypes: [.barcode(symbologies: [.ean13])], scannedCode: .constant(nil)))
+
+                #expect(barcodeSymbologies(in: host.controller.recognizedTypes) == [.ean13])
+            }
+
+            @Test func `changing the recognized types replaces the data scanner`() throws {
+                let controller = BarcodeSelectorViewController()
+                controller.isScannerSupported = true
+                controller.isScannerAvailable = true
+                controller.recognizedTypes = [.barcode(symbologies: [.qr])]
+                controller.loadViewIfNeeded()
+
+                controller.recognizedTypes = [.barcode(symbologies: [.ean13])]
+
+                let scanners = controller.children.compactMap { $0 as? DataScannerViewController }
+                #expect(scanners.count == 1)
+                let scanner = try #require(scanners.first)
+                #expect(barcodeSymbologies(in: scanner.recognizedDataTypes) == [.ean13])
+                #expect(scanner.view.isDescendant(of: controller.view))
+                #expect(scanner.delegate === controller)
+            }
+
+            @Test func `setting the same recognized types keeps the data scanner`() throws {
+                let controller = BarcodeSelectorViewController()
+                controller.isScannerSupported = true
+                controller.isScannerAvailable = true
+                controller.recognizedTypes = [.barcode(symbologies: [.qr, .ean13])]
+                controller.loadViewIfNeeded()
+                let scanner = try #require(controller.children.first { $0 is DataScannerViewController })
+
+                controller.recognizedTypes = [.barcode(symbologies: [.qr, .ean13])]
+
+                #expect(controller.children.first { $0 is DataScannerViewController } === scanner)
+            }
+
+            @Test func `a tapped code goes to the current binding`() throws {
+                var first: (String, VNBarcodeSymbology?)?
+                var second: (String, VNBarcodeSymbology?)?
+                let host = try HostedSelector(BarcodeSelector(scannedCode: Binding(
+                    get: { MainActor.assumeIsolated { first } },
+                    set: { value in MainActor.assumeIsolated { first = value } }
+                )))
+                defer { host.close() }
+
+                host.render(BarcodeSelector(scannedCode: Binding(
+                    get: { MainActor.assumeIsolated { second } },
+                    set: { value in MainActor.assumeIsolated { second = value } }
+                )))
+                host.controller.scanDelegate?.onBarcodeRecognized(host.controller, result: ("code", .qr))
+
+                #expect(first == nil)
+                #expect(second?.0 == "code")
             }
 
             @available(*, deprecated)
@@ -103,16 +161,36 @@
                 })
             }
 
-            private func hostedController(for selector: BarcodeSelector) -> BarcodeSelectorViewController? {
-                let host = UIHostingController(rootView: selector)
-                let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
-                window.rootViewController = host
-                window.makeKeyAndVisible()
-                host.view.layoutIfNeeded()
-                defer {
+            private func hostedController(for selector: BarcodeSelector) throws -> BarcodeSelectorViewController {
+                let host = try HostedSelector(selector)
+                defer { host.close() }
+                return host.controller
+            }
+
+            /// Hosts a selector in a window.
+            @MainActor private final class HostedSelector {
+                private let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+                private let host: UIHostingController<BarcodeSelector>
+                let controller: BarcodeSelectorViewController
+
+                init(_ selector: BarcodeSelector) throws {
+                    host = UIHostingController(rootView: selector)
+                    window.rootViewController = host
+                    window.makeKeyAndVisible()
+                    host.view.layoutIfNeeded()
+                    controller = try #require(host.children.compactMap { $0 as? BarcodeSelectorViewController }.first)
+                }
+
+                /// Replaces the selector, as an update of its parent view does.
+                func render(_ selector: BarcodeSelector) {
+                    host.rootView = selector
+                    host.view.setNeedsLayout()
+                    host.view.layoutIfNeeded()
+                }
+
+                func close() {
                     window.isHidden = true
                 }
-                return host.children.compactMap { $0 as? BarcodeSelectorViewController }.first
             }
         }
     #endif

@@ -4,8 +4,8 @@
     /// A value is reported when it hasn't been reported within the cooldown. Each value has its own cooldown,
     /// which counts from the last time that value was reported, so a different code is always reported.
     struct BarcodeScanCooldown: Sendable {
-        /// How long a reported value is suppressed.
-        let duration: Duration
+        /// How long a reported value is suppressed. A change also applies to the values already reported.
+        var duration: Duration
 
         /// When each recently reported value was last reported.
         private var reports: [String: ContinuousClock.Instant] = [:]
