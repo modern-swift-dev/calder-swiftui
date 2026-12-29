@@ -1,5 +1,6 @@
 #if canImport(SwiftUI)
     #if os(iOS) && !targetEnvironment(macCatalyst)
+        import AVFoundation
         import CalderUIKit
         import Combine
         import os
@@ -10,6 +11,8 @@
         /// A protocol that defines the delegate methods for `BarcodeSelectorViewController`.
         @MainActor public protocol BarcodeSelectorViewControllerDelegate: AnyObject {
             /// Called when a barcode is successfully recognized by the scanner.
+            ///
+            /// Scanning is stopped before the call. Call ``BarcodeSelectorViewController/start()`` to pick another code.
             /// - Parameters:
             ///   - dataScanner: The `BarcodeSelectorViewController` instance that recognized the barcode.
             ///   - result: A tuple containing the recognized barcode string and its symbology.
@@ -35,9 +38,18 @@
             public weak var scanDelegate: any BarcodeSelectorViewControllerDelegate?
 
             /// Initializes a new `BarcodeSelectorViewController` instance.
+            ///
+            /// The selector asks for camera access when it first appears. When access is denied or restricted, it shows a
+            /// message with a button that opens Settings, and starts scanning when the app becomes active with access granted.
             public init() {
                 super.init(nibName: nil, bundle: nil)
                 modalPresentationStyle = .fullScreen
+                NotificationCenter.default.addObserver(
+                    self,
+                    selector: #selector(applicationDidBecomeActive),
+                    name: UIApplication.didBecomeActiveNotification,
+                    object: nil
+                )
             }
 
             /// Initializes a new `BarcodeSelectorViewController` instance from a coder (unavailable).
@@ -69,19 +81,25 @@
             /// Whether the device supports the data scanner. Read once, when the selector is created.
             var isScannerSupported = BarcodeSelectorViewController.isSupported
 
-            /// Whether the data scanner can be used now, for example because camera access is granted. Read once, when the
-            /// selector is created.
-            var isScannerAvailable = BarcodeSelectorViewController.isAvailable
+            /// Returns whether the data scanner can be used now, for example because camera access is granted.
+            var isScannerAvailable: @MainActor () -> Bool = { BarcodeSelectorViewController.isAvailable }
 
-            /// Whether the selector shows the scanner instead of a message.
-            private var canScan: Bool {
-                isScannerSupported && isScannerAvailable
-            }
+            /// The camera-permission checks performed before the scanner starts.
+            var cameraAccess = BarcodeScannerCameraAccess.live
+
+            /// The pending camera-permission prompt, if any.
+            private var accessRequest: Task<Void, Never>?
+
+            /// Whether the scanner should scan while the view is on screen, which ``start()`` and ``stop()`` change.
+            private var wantsToScan = true
+
+            /// Whether the view is on screen or about to be.
+            private var isOnScreen = false
 
             /// Why the selector shows a message instead of the scanner, if it does.
             private(set) var unavailableReason: BarcodeScannerUnavailableView.Reason?
 
-            /// The hosting controller that displays the unsupported message.
+            /// The hosting controller that displays the message for ``unavailableReason``.
             private var unavailableHost: UIHostingController<AnyView>?
 
             /// The themed message for ``unavailableReason``.
@@ -97,8 +115,8 @@
             /// A dictionary to keep track of highlight views by their `RecognizedItem` UUID.
             private var highlightViewByUuid: [UUID: UIView] = [:]
 
-            /// The underlying `DataScannerViewController` instance used for scanning.
-            private lazy var scanner = makeScanner()
+            /// The data scanner on screen, or `nil` while the selector shows a message instead.
+            private var scanner: DataScannerViewController?
 
             /// Creates a data scanner for ``recognizedTypes``, which it can't change later.
             private func makeScanner() -> DataScannerViewController {
@@ -135,17 +153,167 @@
 
             /// Replaces the data scanner with one that recognizes the current ``recognizedTypes``, and scans if the old one did.
             private func replaceScanner() {
-                guard isViewLoaded, canScan else {
+                guard let scanner else {
                     return
                 }
                 let wasScanning = scanner.isScanning
-                scanner.stopScanning()
-                scanner.removeViewAndControllerFromParentViewController()
-                highlightViewByUuid.removeAll()
-                scanner = makeScanner()
-                embed(scanner)
+                removeScanner()
+                showScanner()
                 if wasScanning {
-                    start()
+                    startScanning()
+                }
+            }
+
+            /// Called after the controller's view is loaded into memory.
+            /// Shows the scanner, the unsupported message when the device cannot run it, or the permission-denied message
+            /// with an Open Settings button when it isn't available, for example because camera access is denied.
+            override public func viewDidLoad() {
+                super.viewDidLoad()
+                updateContent()
+            }
+
+            /// Called just before the view appears. Checks again whether the scanner is available, asks for camera access when
+            /// it is undetermined, and starts scanning unless ``stop()`` was called.
+            /// - Parameter animated: If `true`, the view is being added to the window using an animation.
+            override public func viewWillAppear(_ animated: Bool) {
+                super.viewWillAppear(animated)
+                isOnScreen = true
+                updateContent()
+                requestCameraAccessIfNeeded()
+                startScanning()
+            }
+
+            /// Called just before the view disappears. Pauses the scanning process until the view appears again.
+            /// - Parameter animated: If `true`, the view is being removed from the window using an animation.
+            override public func viewWillDisappear(_ animated: Bool) {
+                super.viewWillDisappear(animated)
+                isOnScreen = false
+                scanner?.stopScanning()
+            }
+
+            /// Stops the barcode scanning session until ``start()`` is called, also when the view disappears and comes back.
+            public func stop() {
+                wantsToScan = false
+                scanner?.stopScanning()
+            }
+
+            /// Starts the barcode scanning session.
+            ///
+            /// Off screen, or while the selector shows a message because the scanner isn't available, scanning starts once the
+            /// view appears or the scanner becomes available.
+            public func start() {
+                wantsToScan = true
+                startScanning()
+            }
+
+            /// Starts the data scanner when the selector is on screen, shows it, and should scan. Shows a message if it can't start.
+            private func startScanning() {
+                guard isOnScreen, wantsToScan, let scanner else {
+                    return
+                }
+                do {
+                    try scanner.startScanning()
+                } catch {
+                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
+                    if let error = error as? DataScannerViewController.ScanningUnavailable {
+                        showMessage(for: error)
+                    }
+                }
+            }
+
+            /// Opens the app's page in the Settings app.
+            private func openSettings() {
+                guard let url = URL(string: UIApplication.openSettingsURLString) else {
+                    return
+                }
+                view.window?.windowScene?.open(url, options: nil)
+            }
+        }
+
+        // MARK: - Availability
+        extension BarcodeSelectorViewController {
+            /// Shows the scanner when it is available, and otherwise a message that says why not. Shows neither before the
+            /// user has answered the camera-permission prompt.
+            private func updateContent() {
+                guard isScannerSupported else {
+                    showMessage(.unsupported)
+                    return
+                }
+                guard cameraAccess.authorizationStatus() != .notDetermined else {
+                    return
+                }
+                if isScannerAvailable() {
+                    showScanner()
+                } else {
+                    showMessage(.permissionDenied)
+                }
+            }
+
+            /// Prompts for camera access once when it is undetermined, then shows the scanner or the permission-denied message.
+            private func requestCameraAccessIfNeeded() {
+                guard isScannerSupported, accessRequest == nil, cameraAccess.authorizationStatus() == .notDetermined else {
+                    return
+                }
+                let requestAccess = cameraAccess.requestAccess
+                accessRequest = Task { [weak self] in
+                    _ = await requestAccess()
+                    guard let self else {
+                        return
+                    }
+                    accessRequest = nil
+                    showScannerIfAvailable()
+                }
+            }
+
+            /// Checks the availability again when the app becomes active, so access granted in Settings starts the scanner.
+            @objc private func applicationDidBecomeActive() {
+                guard isOnScreen else {
+                    return
+                }
+                showScannerIfAvailable()
+            }
+
+            /// Updates the content, and starts the scanner if it replaced a message.
+            private func showScannerIfAvailable() {
+                let hadScanner = scanner != nil
+                updateContent()
+                if !hadScanner {
+                    startScanning()
+                }
+            }
+
+            /// Shows the data scanner instead of a message.
+            private func showScanner() {
+                guard scanner == nil else {
+                    return
+                }
+                unavailableReason = nil
+                unavailableHost?.removeViewAndControllerFromParentViewController()
+                unavailableHost = nil
+                let scanner = makeScanner()
+                self.scanner = scanner
+                embed(scanner)
+            }
+
+            /// Stops the data scanner and removes it with its highlights.
+            private func removeScanner() {
+                scanner?.stopScanning()
+                scanner?.removeViewAndControllerFromParentViewController()
+                scanner = nil
+                highlightViewByUuid.removeAll()
+            }
+
+            /// Shows the message for `reason` instead of the data scanner.
+            /// - Parameter reason: Why the selector cannot scan.
+            private func showMessage(_ reason: BarcodeScannerUnavailableView.Reason) {
+                removeScanner()
+                unavailableReason = reason
+                if let unavailableHost {
+                    unavailableHost.rootView = unavailableMessage
+                } else {
+                    let host = UIHostingController(rootView: unavailableMessage)
+                    unavailableHost = host
+                    embed(host)
                 }
             }
 
@@ -159,71 +327,34 @@
                 }
             }
 
-            /// Called after the controller's view is loaded into memory.
-            /// Configures the layout of the scanner view within the controller's view. Shows an unsupported message when
-            /// the device cannot run the data scanner, or the permission-denied message with an Open Settings button when
-            /// the scanner isn't available, for example because camera access is denied.
-            override public func viewDidLoad() {
-                super.viewDidLoad()
-                let child: UIViewController
-                if canScan {
-                    child = scanner
-                } else {
-                    unavailableReason = isScannerSupported ? .permissionDenied : .unsupported
-                    let host = UIHostingController(rootView: unavailableMessage)
-                    unavailableHost = host
-                    child = host
+            /// Shows the message that matches an error of the data scanner.
+            /// - Parameter error: Why the data scanner can't scan.
+            private func showMessage(for error: DataScannerViewController.ScanningUnavailable) {
+                switch error {
+                    case .unsupported:
+                        showMessage(.unsupported)
+                    case .cameraRestricted:
+                        showMessage(.permissionDenied)
+                    @unknown default:
+                        showMessage(.permissionDenied)
                 }
-                embed(child)
-            }
-
-            /// Called just before the view appears. Starts the scanning process.
-            /// - Parameter animated: If `true`, the view is being added to the window using an animation.
-            override public func viewWillAppear(_ animated: Bool) {
-                super.viewWillAppear(animated)
-                start()
-            }
-
-            /// Called just before the view disappears. Stops the scanning process.
-            /// - Parameter animated: If `true`, the view is being removed from the window using an animation.
-            override public func viewWillDisappear(_ animated: Bool) {
-                super.viewWillDisappear(animated)
-                stop()
-            }
-
-            /// Stops the barcode scanning session. Does nothing when the scanner isn't supported or available.
-            public func stop() {
-                guard canScan else {
-                    return
-                }
-                scanner.stopScanning()
-            }
-
-            /// Starts the barcode scanning session. Does nothing when the scanner isn't supported or available.
-            public func start() {
-                guard canScan else {
-                    return
-                }
-                do {
-                    try scanner.startScanning()
-                } catch {
-                    os_log("%{private}@", log: .default, type: .error, String(describing: error))
-                }
-            }
-
-            /// Opens the app's page in the Settings app.
-            private func openSettings() {
-                guard let url = URL(string: UIApplication.openSettingsURLString) else {
-                    return
-                }
-                view.window?.windowScene?.open(url, options: nil)
             }
         }
 
         // MARK: - DataScannerViewControllerDelegate
         extension BarcodeSelectorViewController: DataScannerViewControllerDelegate {
+            /// Called when the data scanner can no longer scan, for example because camera access was restricted.
+            /// Shows the matching message instead of the scanner.
+            /// - Parameters:
+            ///   - dataScanner: The data scanner view controller.
+            ///   - error: Why the data scanner can't scan.
+            public func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+                showMessage(for: error)
+            }
+
             /// Called when the user taps on a recognized item in the scanner's overlay.
-            /// If the tapped item is a barcode, its value is passed to the delegate.
+            /// If the tapped item is a barcode, scanning stops and its value is passed to the delegate, which can call
+            /// ``start()`` to keep scanning.
             /// - Parameters:
             ///   - dataScanner: The data scanner view controller.
             ///   - item: The recognized item that was tapped.
@@ -231,8 +362,8 @@
                 switch item {
                     case let .barcode(value):
                         if let barcode = value.payloadStringValue {
-                            scanDelegate?.onBarcodeRecognized(self, result: (barcode, value.observation.symbology))
                             dataScanner.stopScanning()
+                            scanDelegate?.onBarcodeRecognized(self, result: (barcode, value.observation.symbology))
                         }
                     default:
                         break
@@ -289,7 +420,7 @@
                     highlightView.layer.borderWidth = 2.0
                     highlightView.backgroundColor = highlightColor.withAlphaComponent(0.15)
                     highlightView.frame = item.bounds.cgRect(padding: .spacingSmall)
-                    scanner.overlayContainerView.addSubview(highlightView)
+                    scanner?.overlayContainerView.addSubview(highlightView)
                     highlightViewByUuid[item.id] = highlightView
                 }
             }

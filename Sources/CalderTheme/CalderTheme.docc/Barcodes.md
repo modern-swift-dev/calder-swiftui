@@ -168,10 +168,11 @@ While the system interrupts the camera, for example because another app uses it 
 on an iPad's screen, they show a message, which goes away when the camera comes back. They restart
 the camera after a runtime error.
 
-`BarcodeSelector` and `BarcodeSelectorViewController` don't prompt for camera access. When the
-device supports scanning but `BarcodeSelectorViewController.isAvailable` is `false` as the view
-loads, for example because access is denied, they show the same message with the Settings button
-instead of a black screen.
+`BarcodeSelector` and `BarcodeSelectorViewController` also ask for camera access when it is
+undetermined. When the device supports scanning but `BarcodeSelectorViewController.isAvailable` is
+`false`, for example because access is denied, they show the same message with the Settings button.
+They check again when they appear and when the app becomes active, and show the message when the
+camera becomes unavailable while they scan.
 
 On devices that cannot scan, such as Simulator, the scanner and selector show an unavailable
 message instead of a blank view. Check `BarcodeScannerViewController.isSupported`,

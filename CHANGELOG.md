@@ -28,6 +28,7 @@
 - A button with `role: .destructive` is drawn in the error colour by `ThemedButtonStyle` and `BarButtonStyle`, which ignored the role. The themed variants look like their `destructive: true` version, unless they have a `custom` style; pills keep their colours. The `.primary` bar variant looks like `.destructive`, and the text and outline of the other bar variants change (#261).
 - `BarcodeGeneratorView` scales its code to fill the space it's given, keeping its proportions, so a frame sets the size of the code. It used to draw every code at a fixed size, so a Code 128 barcode for a short URL was cut off on an iPhone and couldn't be scanned. Give the view a frame where it now grows larger than you want (#220).
 - After it reports a code, `BarcodeScanner` stays paused until the result is reset to `nil`, as documented, also when it leaves the screen and comes back. It used to resume and could overwrite the result. `BarcodeScannerViewController` likewise waits for `start()` after it calls its `callback`, instead of scanning again as soon as it reappears (#222).
+- `BarcodeSelector` and `BarcodeSelectorViewController` ask for camera access when it's undetermined, as the scanner does, instead of telling people to allow it in Settings, where the app has no camera switch yet. After `stop()`, `BarcodeSelectorViewController` stays stopped until `start()`, also when it leaves the screen and comes back (#225).
 
 ### Source-breaking changes
 
@@ -119,6 +120,9 @@
 - `BarcodeScanner` restarts its camera after a runtime error, and `start()` works after one. The preview used to stay frozen (#224).
 - `BarcodeScanner` shows a message while the system interrupts its camera, for example because several apps are on an iPad's screen, and removes it when the camera comes back (#224).
 - The barcode scanner applies its torch setting again each time the camera starts or comes back after an interruption, and recomputes the scan region when the preview rotates (#224).
+- `BarcodeSelector` checks again whether it can scan when it appears and when the app becomes active, so its message goes away once camera access is allowed. It shows the message when it loses the camera while scanning, and doesn't scan again when it reappears with a code already selected (#225).
+- `BarcodeSelectorViewController` stops scanning before it calls its delegate, so calling `start()` in `onBarcodeRecognized(_:result:)` keeps scanning (#225).
+- The camera-access message of the barcode scanner and selector scrolls when it doesn't fit, for example at the largest text size on a small iPhone, where the Open Settings button was out of reach (#225).
 
 ### Packaging, tooling, and documentation
 

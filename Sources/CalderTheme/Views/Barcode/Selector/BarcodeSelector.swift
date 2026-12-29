@@ -9,6 +9,8 @@
         /// A SwiftUI view that wraps `BarcodeSelectorViewController` to provide barcode scanning functionality using VisionKit's `DataScannerViewController`.
         /// This view allows users to scan various barcode symbologies and receive the scanned value and its type.
         ///
+        /// The selector asks for camera access when it is undetermined, and shows a message when it can't use the camera.
+        ///
         /// > Important: The host app must declare `NSCameraUsageDescription` in its `Info.plist`, with a message that
         /// > explains why the app uses the camera. Without it, the system terminates the app the first time the selector
         /// > accesses the camera.

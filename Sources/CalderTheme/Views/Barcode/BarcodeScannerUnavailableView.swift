@@ -24,7 +24,19 @@
             /// Opens the app's page in the Settings app. Used only for ``Reason/permissionDenied``.
             var openSettings: () -> Void = {}
 
+            /// The message, which scrolls when it is taller than the scanner, for example at a large text size.
             var body: some View {
+                ViewThatFits(in: .vertical) {
+                    message
+                    ScrollView {
+                        message
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(theme.background1)
+            }
+
+            private var message: some View {
                 VStack(spacing: .spacingMedium) {
                     switch reason {
                         case .permissionDenied:
@@ -55,8 +67,7 @@
                     }
                 }
                 .padding(.spacingMedium)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(theme.background1)
+                .frame(maxWidth: .infinity)
             }
         }
     #endif

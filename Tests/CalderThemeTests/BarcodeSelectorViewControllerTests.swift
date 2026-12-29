@@ -1,5 +1,6 @@
 #if canImport(SwiftUI) || canImport(UIKit) || canImport(AppKit)
     #if os(iOS) && !targetEnvironment(macCatalyst)
+        import AVFoundation
         @testable import CalderTheme
         import SwiftUI
         import Testing
@@ -25,8 +26,7 @@
             }
 
             @Test func `unsupported device shows the unsupported message instead of the scanner`() {
-                let controller = BarcodeSelectorViewController()
-                controller.isScannerSupported = false
+                let controller = makeController(FakeCameraAccess(status: .authorized, grantsAccess: true), isSupported: false)
 
                 controller.loadViewIfNeeded()
 
@@ -35,9 +35,7 @@
             }
 
             @Test func `supported device without camera access shows the permission denied message`() {
-                let controller = BarcodeSelectorViewController()
-                controller.isScannerSupported = true
-                controller.isScannerAvailable = false
+                let controller = makeController(FakeCameraAccess(status: .denied, grantsAccess: false))
 
                 controller.loadViewIfNeeded()
                 controller.start()
@@ -48,9 +46,7 @@
             }
 
             @Test func `unsupported device keeps the unsupported message when access is also unavailable`() {
-                let controller = BarcodeSelectorViewController()
-                controller.isScannerSupported = false
-                controller.isScannerAvailable = false
+                let controller = makeController(FakeCameraAccess(status: .denied, grantsAccess: false), isSupported: false)
 
                 controller.loadViewIfNeeded()
 
@@ -58,14 +54,92 @@
             }
 
             @Test func `available scanner shows no message`() {
-                let controller = BarcodeSelectorViewController()
-                controller.isScannerSupported = true
-                controller.isScannerAvailable = true
+                let controller = makeController(FakeCameraAccess(status: .authorized, grantsAccess: true))
 
                 controller.loadViewIfNeeded()
 
                 #expect(controller.unavailableReason == nil)
                 #expect(controller.children.contains { $0 is DataScannerViewController })
+            }
+
+            @Test func `undetermined permission prompts the user and shows the scanner`() async throws {
+                let access = FakeCameraAccess(status: .notDetermined, grantsAccess: true)
+                let controller = makeController(access)
+                controller.loadViewIfNeeded()
+                #expect(controller.unavailableReason == nil)
+                #expect(access.requestCount == 0)
+
+                let window = present(controller)
+                defer { window.isHidden = true }
+                try await waitUntil { hasShownScanner(controller) }
+
+                #expect(access.requestCount == 1)
+            }
+
+            @Test func `declining the prompt shows the permission denied message`() async throws {
+                let access = FakeCameraAccess(status: .notDetermined, grantsAccess: false)
+                let controller = makeController(access)
+
+                let window = present(controller)
+                defer { window.isHidden = true }
+                try await waitUntil { controller.unavailableReason == .permissionDenied }
+
+                #expect(access.requestCount == 1)
+            }
+
+            @Test func `an unsupported device doesn't prompt`() {
+                let access = FakeCameraAccess(status: .notDetermined, grantsAccess: true)
+                let controller = makeController(access, isSupported: false)
+
+                let window = present(controller)
+                defer { window.isHidden = true }
+
+                #expect(controller.unavailableReason == .unsupported)
+                #expect(access.requestCount == 0)
+            }
+
+            @Test func `granting permission in Settings shows the scanner when the app becomes active`() {
+                let access = FakeCameraAccess(status: .denied, grantsAccess: false)
+                let controller = makeController(access)
+                let window = present(controller)
+                defer { window.isHidden = true }
+                #expect(controller.unavailableReason == .permissionDenied)
+
+                access.status = .authorized
+                NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+
+                #expect(hasShownScanner(controller))
+            }
+
+            @Test func `the selector checks the permission again when it appears`() async throws {
+                let access = FakeCameraAccess(status: .denied, grantsAccess: false)
+                let controller = makeController(access)
+                let tabs = UITabBarController()
+                tabs.viewControllers = [controller, UIViewController()]
+                let window = present(tabs)
+                defer { window.isHidden = true }
+                #expect(controller.unavailableReason == .permissionDenied)
+
+                tabs.selectedIndex = 1
+                try await waitUntil { controller.view.window == nil }
+                access.status = .authorized
+                tabs.selectedIndex = 0
+
+                try await waitUntil { hasShownScanner(controller) }
+            }
+
+            @Test func `losing the camera shows the matching message`() throws {
+                let controller = makeController(FakeCameraAccess(status: .authorized, grantsAccess: true))
+                controller.loadViewIfNeeded()
+                let scanner = try #require(controller.children.compactMap { $0 as? DataScannerViewController }.first)
+
+                controller.dataScanner(scanner, becameUnavailableWithError: .cameraRestricted)
+                #expect(controller.unavailableReason == .permissionDenied)
+                #expect(!controller.children.contains { $0 is DataScannerViewController })
+
+                controller.dataScanner(scanner, becameUnavailableWithError: .unsupported)
+                #expect(controller.unavailableReason == .unsupported)
+                #expect(controller.children.count == 1)
             }
 
             @Test func `selector passes recognized types to its view controller`() throws {
@@ -87,9 +161,7 @@
             }
 
             @Test func `changing the recognized types replaces the data scanner`() throws {
-                let controller = BarcodeSelectorViewController()
-                controller.isScannerSupported = true
-                controller.isScannerAvailable = true
+                let controller = makeController(FakeCameraAccess(status: .authorized, grantsAccess: true))
                 controller.recognizedTypes = [.barcode(symbologies: [.qr])]
                 controller.loadViewIfNeeded()
 
@@ -104,9 +176,7 @@
             }
 
             @Test func `setting the same recognized types keeps the data scanner`() throws {
-                let controller = BarcodeSelectorViewController()
-                controller.isScannerSupported = true
-                controller.isScannerAvailable = true
+                let controller = makeController(FakeCameraAccess(status: .authorized, grantsAccess: true))
                 controller.recognizedTypes = [.barcode(symbologies: [.qr, .ean13])]
                 controller.loadViewIfNeeded()
                 let scanner = try #require(controller.children.first { $0 is DataScannerViewController })
@@ -152,6 +222,35 @@
                 controller.scanDelegate?.onBarcodeRecognized(controller, result: ("123", .qr))
 
                 #expect(delegate.recognized == ["123"])
+            }
+
+            private func makeController(_ access: FakeCameraAccess, isSupported: Bool = true) -> BarcodeSelectorViewController {
+                let controller = BarcodeSelectorViewController()
+                controller.isScannerSupported = isSupported
+                controller.isScannerAvailable = { access.status == .authorized }
+                controller.cameraAccess = access.access
+                return controller
+            }
+
+            /// Whether a selector with a supported and available scanner has shown it on screen. The data scanner then reports
+            /// that Simulator doesn't support it.
+            private func hasShownScanner(_ controller: BarcodeSelectorViewController) -> Bool {
+                controller.unavailableReason == .unsupported
+            }
+
+            private func present(_ controller: UIViewController) -> UIWindow {
+                let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+                window.rootViewController = controller
+                window.makeKeyAndVisible()
+                controller.view.layoutIfNeeded()
+                return window
+            }
+
+            private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+                for _ in 0 ..< 100 where !condition() {
+                    try await Task.sleep(for: .milliseconds(10))
+                }
+                try #require(condition(), sourceLocation: sourceLocation)
             }
 
             /// `RecognizedDataType` equality ignores barcode symbologies, so read them through reflection.

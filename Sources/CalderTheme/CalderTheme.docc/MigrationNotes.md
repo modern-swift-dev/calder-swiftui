@@ -282,6 +282,10 @@ by itself after it has called its `callback`.
 While the system interrupts the camera, for example because several apps are on an iPad's screen, the
 scanner covers the preview with a message until the camera comes back.
 
+`BarcodeSelector` and `BarcodeSelectorViewController` ask for camera access when it's undetermined. If
+your app asks before it shows the selector, nothing changes. After `stop()`, the view controller stays
+stopped until `start()`, also when it leaves the screen and comes back.
+
 `BarcodeScanner` has a `torch` binding, off by default, that turns the torch on or off while the
 camera runs; a device without a torch ignores it. Existing scanners behave as before.
 
