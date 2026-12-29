@@ -52,6 +52,9 @@
     ///
     /// Provides built-in handling for loading indicators, empty or error messages,
     /// and a customizable content view for the `.displaying` state.
+    ///
+    /// VoiceOver reads the message of a state, or a localized name such as "Empty" or "Error" when it has none. The
+    /// icon is decorative.
     public struct GenericStateView<BodyType: View>: View {
         @Environment(\.theme) var theme
 
@@ -75,36 +78,39 @@
         public var body: some View {
             switch state {
                 case let .pristine(msg, icon):
-                    message(msg.map { LocalizableText.verbatim($0) }, icon: icon, tint: theme.primary)
+                    message(msg.map { LocalizableText.verbatim($0) }, name: LocalizedStringResource("state.pristine", bundle: .module), icon: icon, tint: theme.primary)
                 case let .localizedPristine(msg, icon):
-                    message(msg.map { LocalizableText.localized($0) }, icon: icon, tint: theme.primary)
+                    message(msg.map { LocalizableText.localized($0) }, name: LocalizedStringResource("state.pristine", bundle: .module), icon: icon, tint: theme.primary)
                 case let .empty(msg, icon):
-                    message(msg.map { LocalizableText.verbatim($0) }, icon: icon, tint: theme.warning)
+                    message(msg.map { LocalizableText.verbatim($0) }, name: LocalizedStringResource("state.empty", bundle: .module), icon: icon, tint: theme.warning)
                 case let .localizedEmpty(msg, icon):
-                    message(msg.map { LocalizableText.localized($0) }, icon: icon, tint: theme.warning)
+                    message(msg.map { LocalizableText.localized($0) }, name: LocalizedStringResource("state.empty", bundle: .module), icon: icon, tint: theme.warning)
                 case .displaying:
                     displayingBuilder()
                 case let .error(msg, icon):
-                    message(msg.map { LocalizableText.verbatim($0) }, icon: icon, tint: theme.error)
+                    message(msg.map { LocalizableText.verbatim($0) }, name: LocalizedStringResource("state.error", bundle: .module), icon: icon, tint: theme.error)
                 case let .localizedError(msg, icon):
-                    message(msg.map { LocalizableText.localized($0) }, icon: icon, tint: theme.error)
+                    message(msg.map { LocalizableText.localized($0) }, name: LocalizedStringResource("state.error", bundle: .module), icon: icon, tint: theme.error)
                 case .loading:
                     VStack(spacing: .spacingSmall) {
                         Spacer()
                         ProgressView().progressViewStyle(.circular)
+                            .accessibilityLabel(Text(LocalizedStringResource("state.loading", bundle: .module)))
                         Spacer()
                     }
             }
         }
 
-        private func message(_ text: LocalizableText?, icon: Image, tint: Color) -> some View {
+        /// The icon above the message. Without a message, VoiceOver reads the state's name instead of the icon's.
+        private func message(_ text: LocalizableText?, name: LocalizedStringResource, icon: Image, tint: Color) -> some View {
             VStack(spacing: .spacingSmall) {
                 Spacer()
 
                 icon
                     .foregroundStyle(tint)
                     .font(.title)
-                    .accessibilityHidden(true)
+                    .accessibilityLabel(Text(name))
+                    .accessibilityHidden(text != nil)
 
                 if let text {
                     text.text

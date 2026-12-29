@@ -16,10 +16,13 @@
         /// The decorative chevron is hidden from assistive technologies; VoiceOver reads the label and
         /// the group's expanded or collapsed state.
         ///
+        /// The group springs open and its content slides in, except when Reduce Motion is on.
+        ///
         /// - Note: This style relies on `Environment(\.theme)` for its styling properties.
         public struct ThemedDisclosureGroupStyle: DisclosureGroupStyle {
 
             @Environment(\.theme) private var theme
+            @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
             /// Initializes a new instance of `ThemedDisclosureGroupStyle`.
             public init() {}
@@ -32,7 +35,7 @@
             public func makeBody(configuration: Configuration) -> some View {
                 VStack(alignment: .leading, spacing: .xs) {
                     Button {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.8)) {
                             configuration.isExpanded.toggle()
                         }
                     } label: {
@@ -58,7 +61,7 @@
                     if configuration.isExpanded {
                         configuration.content
                             .padding(.top, .xxs)
-                            .transition(.opacity.combined(with: .move(edge: .top)))
+                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                     }
                 }
             }

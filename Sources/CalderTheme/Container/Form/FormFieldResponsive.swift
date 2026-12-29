@@ -8,7 +8,8 @@
     ///
     /// In a compact environment (e.g., iPhone portrait), the name and content are stacked vertically.
     /// In a regular environment (e.g., iPhone landscape, iPad), they are arranged horizontally.
-    /// It can also include an optional accessory view, such as a chevron.
+    /// It can also include an optional accessory view, such as a chevron, which is decorative and hidden from
+    /// VoiceOver.
     ///
     /// The content keeps its identity, state, and focus when the size class changes.
     public struct FormFieldResponsive<Content: View>: View {
@@ -143,6 +144,7 @@
                     .renderingMode(.template)
                     .imageScale(.small)
                     .foregroundStyle(theme.text2)
+                    .accessibilityHidden(true)
             }
         }
 

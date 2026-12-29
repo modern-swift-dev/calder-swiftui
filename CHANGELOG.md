@@ -39,6 +39,7 @@
 - `LaneChart` shows a plan whole when its tasks can be read, instead of the first third of it. A longer plan shows about 24 times the length of a typical task and scrolls (#234).
 - `LineChart` leaves out the markers when its points are closer together than the size of a marker (#235).
 - The accessory image of the builder form of `ListRow` and of `FormFieldResponsive` isn't mirrored in right-to-left layouts, as in `Tile`, so a checkmark or a question mark is no longer drawn reversed. Pass a directional symbol, such as `chevron.forward` instead of `chevron.right`, for an accessory that should follow the layout direction (#238).
+- `ListRow` no longer sets the accessibility identifiers `list-row-header`, `list-row-body`, `list-row-detail-view`, and `list-row-accessory-view`, which replaced the identifiers set inside the row. Give the content, header, and detail your own identifiers to find them in UI tests (#239).
 
 ### Source-breaking changes
 
@@ -63,6 +64,9 @@
 - The `CIImage` helpers that export a `UIImage` with metadata save rotated and mirrored photos upright, whatever orientation the metadata contains or omits. Without one the photo was saved sideways and its rotation was lost. These helpers and the HEIF ones also export a `UIImage` backed by a `CIImage`, such as the result of a filter, instead of failing (#248).
 - `UIImage.withColorMasked(_:_:)` changes only the pixels that match. In an image without an alpha channel, such as a JPEG, the others became translucent and took on the substitute colour, which also left a fringe on antialiased edges. Translucent pixels are compared by their own colour, and rotated images and SF Symbols keep their shape. `ColorRanges(_:_:)` matches the colour it was built from, also when a component isn't a whole number out of 255, as in `UIColor.orange` (#247).
 - `UIImage.tint(_:)` and `tintGradient(colors:vertical:)` keep the orientation and proportions of rotated and mirrored images, and the shape of SF Symbols, which came out stretched. `tintGradient` covers an image without an alpha channel, such as a JPEG, fully instead of using its brightness as a mask (#246).
+- A `GenericStateView` without a message is read by VoiceOver as "Not loaded yet", "Loading", "Empty", or "Error" instead of being silent. A loading `Tile` is read with its label and the value "Loading" instead of being a button without a name (#239).
+- VoiceOver reads a card-style `ListRow` as one element without its icon and chevron, and doesn't read the accessory of the builder form of `ListRow` and of `FormFieldResponsive` (#239).
+- `ThemedDisclosureGroupStyle` expands without a spring and a slide when Reduce Motion is on (#239).
 - In right-to-left layouts, the chevron of a card-style `ListRow` and of a collapsed `ThemedDisclosureGroupStyle` group points away from the label, and the chevron of an expanded group points down. They pointed at the label and up (#238).
 - `FormFieldResponsive`, `FormDatePicker`, and the builder form of `ListRow` keep the state of their content when the horizontal size class changes, for example when an iPhone is rotated or an iPad window is resized. The content was created again, so a field being edited lost its focus and the keyboard closed (#237).
 - Every system colour of CalderSwiftUI equals itself. On macOS `Color.systemGray2` to `Color.systemGray6` and `Color.opaqueSeparator`, and on tvOS the backgrounds and fills, didn't, so `onChange(of:)` could report changes that hadn't happened (#256).

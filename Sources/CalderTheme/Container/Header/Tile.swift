@@ -106,7 +106,8 @@
 
         /// A plain button showing the icon and label above the value and a chevron, on the variant's background.
         ///
-        /// ``Variant-swift.enum/loading`` shows the label and value as redacted placeholders. The button stays enabled.
+        /// ``Variant-swift.enum/loading`` shows the label and value as redacted placeholders. The button stays enabled, and
+        /// VoiceOver reads its label followed by "Loading".
         public var body: some View {
             Button(
                 action: {
@@ -153,6 +154,8 @@
                 }
             )
             .buttonStyle(.plain)
+            .accessibilityLabel(label.text, isEnabled: variant == .loading)
+            .accessibilityValue(Text(LocalizedStringResource("state.loading", bundle: .module)), isEnabled: variant == .loading)
         }
     }
 

@@ -15,6 +15,7 @@
             let value: String?
             let traits: UIAccessibilityTraits
             let expandedStatus: UIAccessibility.ExpandedStatus
+            let identifier: String?
 
             /// Reads the attributes of `object`.
             @MainActor init(_ object: NSObject) {
@@ -22,6 +23,9 @@
                 value = object.accessibilityValue
                 traits = object.accessibilityTraits
                 expandedStatus = object.accessibilityExpandedStatus
+                // SwiftUI's elements have an identifier without conforming to `UIAccessibilityIdentification`.
+                let key = #keyPath(UIAccessibilityIdentification.accessibilityIdentifier)
+                identifier = object.responds(to: Selector(key)) ? object.value(forKey: key) as? String : nil
             }
         }
 

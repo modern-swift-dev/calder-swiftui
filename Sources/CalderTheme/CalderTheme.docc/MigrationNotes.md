@@ -228,7 +228,15 @@ digit limit as `0`, and `FormDatePicker` allows only its minimum date when the m
 The accessory image of a ``ListRow`` built from view builders and of ``FormFieldResponsive`` is no longer mirrored
 in right-to-left layouts, as in ``Tile``. A checkmark or a question mark used to be drawn reversed. An accessory
 that should follow the layout direction needs a directional symbol: replace `chevron.right` with
-`chevron.forward`, or `.chevronRight` with `.chevronForward`.
+`chevron.forward`, or `.chevronRight` with `.chevronForward`. VoiceOver doesn't read the accessory, because it is
+decorative: put information that matters in the row's content or detail.
+
+``ListRow`` no longer sets the accessibility identifiers `list-row-header`, `list-row-body`,
+`list-row-detail-view`, and `list-row-accessory-view`, which replaced the ones you set inside the row. UI tests that
+look for them need identifiers of your own, set on the content, header, or detail. A row created with a `title` is
+one accessibility element, so UI tests find it by its combined label, such as "Title, Subtitle, Detail".
+
+``GenericStateView`` gives VoiceOver a localized name, such as "Empty" or "Error", when a state has no message.
 
 ### Charts
 

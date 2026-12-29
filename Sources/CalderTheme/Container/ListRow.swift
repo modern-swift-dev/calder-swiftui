@@ -10,6 +10,9 @@
     ///
     /// The layout of the row adapts based on the `horizontalSizeClass`. The content, header, and detail keep
     /// their identity, state, and focus when it changes.
+    ///
+    /// The accessory is decorative, so VoiceOver doesn't read it. A row created with a `title` is read as one
+    /// element, without its icon.
     public struct ListRow<BodyContentType: View, HeaderContentType: View, DetailContentType: View>: View {
         private enum Presentation {
             case adaptive
@@ -121,17 +124,14 @@
             return layout {
                 if let header = header() {
                     header
-                        .accessibilityIdentifier("list-row-header")
                 }
 
                 content()
-                    .accessibilityIdentifier("list-row-body")
 
                 Spacer()
 
                 if let detail = detail() {
                     detail
-                        .accessibilityIdentifier("list-row-detail-view")
                         .layoutValue(key: ListRowTopDetailLayout.IsDetail.self, value: true)
                 }
 
@@ -141,7 +141,7 @@
                         .renderingMode(.template)
                         .imageScale(.small)
                         .foregroundStyle(theme.text3)
-                        .accessibilityIdentifier("list-row-accessory-view")
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.spacingMedium)
@@ -157,6 +157,7 @@
                         .frame(width: 20, height: 20)
                         .font(.body)
                         .foregroundStyle(theme.text2)
+                        .accessibilityHidden(true)
                 }
 
                 content()
@@ -174,6 +175,7 @@
                     accessory
                         .font(.subheadline)
                         .foregroundStyle(theme.text3)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.spacingSmall)
@@ -185,6 +187,7 @@
                     .stroke(theme.border, lineWidth: 1)
                     .shadow(color: theme.shadow, radius: 4, x: 2, y: 2)
             }
+            .accessibilityElement(children: .combine)
         }
     }
 
