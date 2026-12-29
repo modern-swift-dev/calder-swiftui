@@ -144,7 +144,8 @@
                                     enforceMaxLength(previousText: text)
                                 }
                                 .onChange(of: maxLength) {
-                                    enforceMaxLength(previousText: text)
+                                    // Nothing was inserted, so cut the end wherever the caret is.
+                                    enforceMaxLength(previousText: "")
                                 }
 
                             if !isFocused, let placeholder, text.isEmpty {

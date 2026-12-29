@@ -132,6 +132,25 @@
             #expect(textView(in: window)?.text == "abc")
         }
 
+        @Test(arguments: Editor.allCases, [(caret: 6, expected: 5), (caret: 2, expected: 2), (caret: 8, expected: 5)])
+        func `lowering the limit while editing cuts the end of the text`(editor: Editor, position: (caret: Int, expected: Int)) async throws {
+            let model = Model()
+            model.text = "abcdefgh"
+            model.maxLength = 8
+            let window = try makeWindow(editor, model: model)
+            defer { window.isHidden = true }
+            let textView = try await focusedTextView(in: window)
+            select(position.caret ..< position.caret, in: textView)
+            await drainUpdates(window)
+
+            model.maxLength = 5
+
+            #expect(await settles(window) { model.text.count == 5 && textView.text.count == 5 })
+            #expect(model.text == "abcde")
+            #expect(textView.text == "abcde")
+            #expect(caret(in: textView) == position.expected)
+        }
+
         private func makeWindow(_ editor: Editor, model: Model) throws -> UIWindow {
             let view: AnyView
             switch editor {
