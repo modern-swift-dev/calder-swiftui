@@ -46,6 +46,7 @@
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 - `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
 - The inputs and text views show their `invalidMessage`, and give it to VoiceOver as the hint, only while `invalid` is `true`. An invalid `TextView` or `AttributedTextView` draws its error border even when `displayTextViewBorder` is `false` (#201).
+- `MapClusteringController` stays responsive with thousands of annotations: the time of a clustering pass grows in line with their number instead of its square, and while several region changes wait, only the last one re-clusters (#219).
 - Map clustering keeps the selected annotation or cluster selected, and its callout open, when it hasn't changed (#218).
 - `MapClusteringController` applies the changes submitted while the map has no superview, for example under a pushed screen. They used to be lost (#218).
 - `MapClusteringController.mapViewRegionDidChange(completion:)` clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, instead of always 20, so clusters of fewer annotations no longer break up at the first zoom (#217).

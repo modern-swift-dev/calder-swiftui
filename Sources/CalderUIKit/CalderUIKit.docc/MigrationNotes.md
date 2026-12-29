@@ -31,7 +31,7 @@ Clustering requests now finish their map updates in submission order. Consecutiv
 
 `MapClusteringController` now honors an explicitly supplied `minLongitudeDeltaToCluster`; omit the argument to retain the device-dependent default.
 
-`MapClusteringController.mapViewRegionDidChange(completion:)` now clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, and always re-clusters when the visible longitude span crosses `minLongitudeDeltaToCluster`. `longitudeDeltaDiffToleranceFactor` is now a fraction of the visible span instead of degrees. If you pass your own value, divide it by the span you chose it for; the default stays `0.015`, now 1.5% of the span.
+`MapClusteringController.mapViewRegionDidChange(completion:)` now clusters with the `clusterOnlyIfMoreThan` last passed to `clusterize`, and always re-clusters when the visible longitude span crosses `minLongitudeDeltaToCluster`. `longitudeDeltaDiffToleranceFactor` is now a fraction of the visible span instead of degrees. If you pass your own value, divide it by the span you chose it for; the default stays `0.015`, now 1.5% of the span. While several region changes wait for an earlier request, only the last one re-clusters; each completion is still called.
 
 A clustering pass now changes only what it has to. Annotations that are already displayed, and clusters whose members and coordinate are the same, stay on the map and stay selected. Submitting a displayed instance again in `newAnnotations` therefore no longer recreates its view: after changing its data, update its view yourself, or make the `coordinate`, `title`, and `subtitle` that MapKit observes key-value observable. The controller also calls `update()` on a cluster it keeps, and applies changes while the map has no superview.
 

@@ -439,5 +439,241 @@
                 #expect(Set(controller.clusterables().map(\.id)) == ["retained", "added"])
             }
         }
+
+        // MARK: - Many annotations
+
+        /// Counts the work of a clustering pass, without MapKit's own.
+        @MainActor private final class Work {
+            var passes = 0
+            var clusterCoordinateReads = 0
+        }
+
+        private final class CountingMap: MapClusteringMap {
+            private var displayed: [ObjectIdentifier: any MKAnnotation] = [:]
+            var annotations: [any MKAnnotation] {
+                Array(displayed.values)
+            }
+
+            var region = MKCoordinateRegion(
+                center: CLLocationCoordinate2D(latitude: 45, longitude: -73),
+                span: MKCoordinateSpan(latitudeDelta: 1, longitudeDelta: 1)
+            )
+            let work: Work
+
+            init(work: Work) {
+                self.work = work
+            }
+
+            func addAnnotations(_ annotations: [any MKAnnotation]) {
+                work.passes += 1
+                for annotation in annotations {
+                    displayed[ObjectIdentifier(annotation)] = annotation
+                }
+            }
+
+            func removeAnnotations(_ annotations: [any MKAnnotation]) {
+                for annotation in annotations {
+                    displayed[ObjectIdentifier(annotation)] = nil
+                }
+            }
+        }
+
+        private final class Place: NSObject, MapClusterable {
+            let id: String
+            nonisolated let coordinate: CLLocationCoordinate2D
+            let work: Work
+
+            init(id: String, coordinate: CLLocationCoordinate2D, work: Work) {
+                self.id = id
+                self.coordinate = coordinate
+                self.work = work
+            }
+
+            func update(value: any MapClusterable) -> Bool {
+                false
+            }
+
+            func newCluster(center: CLLocationCoordinate2D) -> any MapCluster {
+                MeanCluster(center: center, work: work)
+            }
+        }
+
+        /// A cluster that moves to the mean of its members' coordinates as they are added.
+        private final class MeanCluster: NSObject, MapCluster {
+            let id = UUID().uuidString
+            private var mean: CLLocationCoordinate2D
+            private let work: Work
+            var annotations: [any MapClusterable] = []
+
+            nonisolated var coordinate: CLLocationCoordinate2D {
+                MainActor.assumeIsolated {
+                    work.clusterCoordinateReads += 1
+                    return mean
+                }
+            }
+
+            var annotationCount: Int {
+                annotations.count
+            }
+
+            init(center: CLLocationCoordinate2D, work: Work) {
+                mean = center
+                self.work = work
+            }
+
+            func add(annotation: any MapClusterable) {
+                annotations.append(annotation)
+                let count = Double(annotations.count)
+                mean.latitude += (annotation.latitude - mean.latitude) / count
+                mean.longitude += (annotation.longitude - mean.longitude) / count
+            }
+
+            func remove(annotation _: any MapClusterable) -> Bool {
+                false
+            }
+
+            func replace(annotations: [any MapClusterable]) {
+                self.annotations = annotations
+            }
+
+            func update() {}
+            func update(annotation _: any MapClusterable) -> Bool {
+                false
+            }
+        }
+
+        /// Places spread evenly but irregularly over an area, the same ones each time.
+        private func places(
+            _ count: Int,
+            latitudes: ClosedRange<Double>,
+            longitudes: ClosedRange<Double>,
+            work: Work
+        ) -> [Place] {
+            (0 ..< count).map { index in
+                // The fractional parts of the multiples of these irrational numbers fill the unit square evenly.
+                let x = (Double(index) * 0.754_877_666_246_692_7).truncatingRemainder(dividingBy: 1)
+                let y = (Double(index) * 0.569_840_290_998_053_2).truncatingRemainder(dividingBy: 1)
+                return Place(
+                    id: "\(index)",
+                    coordinate: CLLocationCoordinate2D(
+                        latitude: latitudes.lowerBound + x * (latitudes.upperBound - latitudes.lowerBound),
+                        longitude: longitudes.lowerBound + y * (longitudes.upperBound - longitudes.lowerBound)
+                    ),
+                    work: work
+                )
+            }
+        }
+
+        @Test func `the work of a pass grows in line with the number of annotations`() async {
+            var reads: [Int] = []
+            // Four times the annotations over four times the area, so the clusters are as dense.
+            for (count, size) in [(1000, 4.0), (4000, 8.0)] {
+                let work = Work()
+                // The controller doesn't keep its map.
+                let map = CountingMap(work: work)
+                let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+                let new = places(count, latitudes: 40 ... 40 + size, longitudes: -80 ... -80 + size, work: work)
+                await withCheckedContinuation { continuation in
+                    controller.clusterize(newAnnotations: new) { continuation.resume() }
+                }
+                reads.append(work.clusterCoordinateReads)
+                #expect(controller.clusters().count > 100)
+                #expect(map.annotations.count < count)
+            }
+
+            // Four times the work, and some margin for the edges of the area. Comparing them all takes 16 times.
+            #expect(reads[1] < reads[0] * 6)
+        }
+
+        /// Areas around the 180th meridian, and radii from much smaller than the area to larger than the globe.
+        @Test(arguments: [170.0, -73.0], [0.1, 3, 50, 130, 200, 400])
+        func `clusters match a comparison with every cluster`(west: CLLocationDegrees, radius: CLLocationDegrees) async {
+            let work = Work()
+            let map = CountingMap(work: work)
+            let controller = MapClusteringController(map: map, clusterSize: radius, minLongitudeDeltaToCluster: 0)
+            var new = places(400, latitudes: -80 ... 80, longitudes: west ... west + 20, work: work)
+            // Longitudes past the 180th meridian start again at -180.
+            new = new.map { place in
+                Place(
+                    id: place.id,
+                    coordinate: CLLocationCoordinate2D(place.latitude, place.longitude > 180 ? place.longitude - 360 : place.longitude),
+                    work: work
+                )
+            }
+
+            var expected: [MeanCluster] = []
+            for place in new.sorted(by: { ($0.latitude, $0.longitude) < ($1.latitude, $1.longitude) }) {
+                let cluster = expected.first { place.coordinate.isNear($0.coordinate, threshold: radius) } ?? {
+                    let cluster = MeanCluster(center: place.coordinate, work: work)
+                    expected.append(cluster)
+                    return cluster
+                }()
+                cluster.add(annotation: place)
+            }
+
+            await withCheckedContinuation { continuation in
+                controller.clusterize(newAnnotations: new) { continuation.resume() }
+            }
+
+            #expect(
+                Set(controller.clusters().map { Set($0.annotations.map(\.id)) })
+                    == Set(expected.filter { $0.annotationCount > 1 }.map { Set($0.annotations.map(\.id)) })
+            )
+        }
+
+        @Test func `clustering leaves an annotation with a NaN coordinate alone`() async {
+            let map = TestMap()
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+            let annotations = [Annotation(id: "first"), Annotation(id: "second"), Annotation(id: "invalid", latitude: .nan)]
+
+            await clusterize(controller, new: annotations, clusterOnlyIfMoreThan: 1)
+
+            #expect(controller.clusters().map(\.annotationCount) == [2])
+            #expect(controller.clusterables().map(\.id) == ["invalid"])
+        }
+
+        @Test func `waiting region changes cluster once and call every completion`() async {
+            let work = Work()
+            let map = CountingMap(work: work)
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+            let new = places(30, latitudes: 45 ... 45.01, longitudes: -73 ... -72.99, work: work)
+            await withCheckedContinuation { continuation in
+                controller.clusterize(newAnnotations: new) { continuation.resume() }
+            }
+            #expect(controller.clusters().count == 1)
+            work.passes = 0
+            var completed: [Int] = []
+
+            await withCheckedContinuation { continuation in
+                for (index, span) in [0.5, 0.2, 0.1, 0.05, 0.01].enumerated() {
+                    map.region.span.longitudeDelta = span
+                    controller.mapViewRegionDidChange {
+                        completed.append(index)
+                        if index == 4 {
+                            continuation.resume()
+                        }
+                    }
+                }
+            }
+
+            #expect(completed == [0, 1, 2, 3, 4])
+            #expect(work.passes == 1)
+            // The radius for the last span is 0.001 degrees.
+            #expect(controller.clusters().count != 1)
+        }
+
+        @Test func `a region change doesn't skip the changes submitted before it`() async {
+            let map = TestMap()
+            let controller = MapClusteringController(map: map, clusterSize: 0.1, minLongitudeDeltaToCluster: 0)
+
+            await withCheckedContinuation { continuation in
+                controller.mapViewRegionDidChange(completion: nil)
+                controller.clusterize(newAnnotations: [Annotation(id: "added")], completion: nil)
+                map.region.span.longitudeDelta = 0.5
+                controller.mapViewRegionDidChange { continuation.resume() }
+            }
+
+            #expect(controller.clusterables().map(\.id) == ["added"])
+        }
     }
 #endif
