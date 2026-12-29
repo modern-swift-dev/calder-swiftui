@@ -35,6 +35,14 @@
             AccessibilityTree.chartDescriptor(in: controller.view)
         }
 
+        /// The scroll views in the content, outermost first.
+        var scrollViews: [UIScrollView] {
+            func scrollViews(in view: UIView) -> [UIScrollView] {
+                ([view as? UIScrollView].compactMap(\.self)) + view.subviews.flatMap(scrollViews)
+            }
+            return scrollViews(in: controller.view)
+        }
+
         /// Waits until `condition` is met, for at most three seconds.
         /// - Returns: Whether the condition was met.
         func settles(until condition: () -> Bool) async -> Bool {

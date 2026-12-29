@@ -8,6 +8,9 @@
 
     /// A SwiftUI view representing a lane chart, useful for visualizing timelines or gantt-like data.
     ///
+    /// A plan that is short enough to read its tasks is shown whole. A longer plan opens at its start, shows
+    /// about 24 times the length of a typical task, and scrolls horizontally.
+    ///
     /// The chart provides an Audio Graphs descriptor with the start and end of each task.
     public struct LaneChart: View {
 
@@ -90,17 +93,33 @@
                     )
                     .foregroundStyle(by: .value(Text(Self.categoryLabel), task.name))
                 }
-                .chartXAxis {
-                    AxisMarks(position: .bottom)
-                }
                 .chartYAxis {
                     AxisMarks(position: .leading)
                 }
                 .chartLegend(.hidden)
-                .chartScrollableAxes(.horizontal) // Allows horizontal scrolling for long timelines
+                .modifier(LaneChartTimeline(plan: plan, visibleLength: visibleLength))
                 .accessibilityChartDescriptor(chartDescriptor(locale: locale))
             }
             .padding(.spacingLarge)
+        }
+
+        /// The length of the timeline shown at once in seconds, or `nil` when the whole plan fits.
+        ///
+        /// A task of median length takes at least a 24th of the width, about 14 points on a phone. Tasks
+        /// without a length don't count.
+        private var visibleLength: TimeInterval? {
+            let durations = data.map { abs($0.end.timeIntervalSince($0.start)) }.filter { $0 > 0 }.sorted()
+            guard !durations.isEmpty else {
+                return nil
+            }
+            let readableLength = durations[durations.count / 2] * 24
+            return readableLength < plan.upperBound.timeIntervalSince(plan.lowerBound) ? readableLength : nil
+        }
+
+        /// The time from the start of the first task to the end of the last one.
+        private var plan: ClosedRange<Date> {
+            let times = data.flatMap { [$0.start, $0.end] }
+            return (times.min() ?? .distantPast) ... (times.max() ?? .distantPast)
         }
 
         /// The Audio Graphs description of the chart: the tasks on a category axis, and a start series

@@ -73,6 +73,22 @@
             #expect(host.chartDescriptor?.additionalAxes.map(\.title) == ["Cumulative"])
         }
 
+        @Test func `lane chart audio graph follows its data`() async throws {
+            func chart(_ tasks: [LaneChart.DataPoint]) -> some View {
+                LaneChart(data: tasks)
+            }
+            let host = HostedView(chart([.init(name: "A", start: Self.date, end: Self.date.addingTimeInterval(3600))]))
+            defer { host.close() }
+            #expect((try #require(host.chartDescriptor).xAxis as? AXCategoricalDataAxisDescriptor)?.categoryOrder == ["A"])
+
+            host.update(chart([.init(name: "B", start: Self.date, end: Self.date.addingTimeInterval(7200))]))
+
+            #expect(await host.settles {
+                (host.chartDescriptor?.xAxis as? AXCategoricalDataAxisDescriptor)?.categoryOrder == ["B"]
+            })
+            #expect(host.chartDescriptor.map(values) == [[1_746_378_919], [1_746_386_119]])
+        }
+
         @Test func `line chart audio graph includes the time of points on the same day`() throws {
             let points = (0 ..< 3).map { LineChart.DataPoint(date: Self.date.addingTimeInterval(Double($0) * 3600), value: $0) }
             let host = HostedView(

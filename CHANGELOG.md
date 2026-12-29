@@ -36,6 +36,7 @@
 - The category names of `VerticalBarChart` and `ParetoChart` use the width of their category and are centred under their bar. Names that don't fit are split into words, turned by 90 degrees, or drawn smaller instead of being cut to 40 points, and the values above the bars are left out when they would overlap. The legend is left out at accessibility text sizes and with more than seven categories, where its colours repeat (#233).
 - `HorizontalBarChart` draws category names between its grid lines instead of on them, and beside the bars when the rows are low (#233).
 - Text in the bar and Pareto charts grows up to the `xxLarge` text size, so that the plot stays usable at accessibility sizes. `PercentageCircle` shrinks its text to show the whole value at every text size (#233).
+- `LaneChart` shows a plan whole when its tasks can be read, instead of the first third of it. A longer plan shows about 24 times the length of a typical task and scrolls (#234).
 
 ### Source-breaking changes
 
