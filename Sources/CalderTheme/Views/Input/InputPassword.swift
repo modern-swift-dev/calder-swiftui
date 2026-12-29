@@ -130,7 +130,7 @@
         ///   - leftAccessory: An optional leading image. Defaults to `nil`.
         ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`. An invalid input draws
         ///     an error border even when `displayTextViewBorder` is `false`.
-        ///   - invalidMessage: An optional error message, also read by VoiceOver as the field's hint. Defaults to `nil`.
+        ///   - invalidMessage: An optional error message, displayed and read by VoiceOver as the field's hint only while `invalid` is `true`. Defaults to `nil`.
         ///   - isSecuredEntry: Whether the field initially hides its text. Defaults to `true`.
         ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text field. Defaults to `true`.
         ///   - contentType: The content type the system uses to suggest passwords, whether or not the text is visible.
@@ -169,7 +169,7 @@
         ///   - leftAccessory: An optional leading image. Defaults to `nil`.
         ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`. An invalid input draws
         ///     an error border even when `displayTextViewBorder` is `false`.
-        ///   - invalidMessage: An optional localized error message, also read by VoiceOver as the field's hint. Defaults to `nil`.
+        ///   - invalidMessage: An optional localized error message, displayed and read by VoiceOver as the field's hint only while `invalid` is `true`. Defaults to `nil`.
         ///   - isSecuredEntry: Whether the field initially hides its text. Defaults to `true`.
         ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text field. Defaults to `true`.
         ///   - contentType: The content type the system uses to suggest passwords, whether or not the text is visible.
@@ -251,7 +251,7 @@
                     .foregroundStyle(fgColor)
                     .textFieldStyle(.plain)
                     .focused($focused)
-                    .accessibilityHint(invalidMessageText?.text ?? Text(verbatim: ""))
+                    .accessibilityHint(displayedMessage?.text ?? Text(verbatim: ""))
 
                     Button(action: {
                         let isEditing = focusedField != nil
@@ -283,11 +283,11 @@
                         )
                 )
 
-                if let invalidMessageText {
+                if let displayedMessage {
                     HStack(spacing: .spacingSmall) {
                         Spacer()
 
-                        invalidMessageText.text
+                        displayedMessage.text
                             .font(.caption)
                             .foregroundStyle(fgColor)
                             .lineLimit(3)
@@ -316,6 +316,11 @@
             isSecuredEntry
                 ? LocalizedStringResource("inputPassword.showPassword", bundle: .module)
                 : LocalizedStringResource("inputPassword.hidePassword", bundle: .module)
+        }
+
+        /// The message to display and to read as the field's hint, or `nil` while the input is valid.
+        private var displayedMessage: LocalizableText? {
+            invalid ? invalidMessageText : nil
         }
 
         /// The border width, drawn whenever the border is displayed or the input is invalid.

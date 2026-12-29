@@ -102,8 +102,13 @@ A sign-up form that applies `.textContentType(.newPassword)` to `InputPassword` 
 visible. In a `Form` or `List`, only the eye button changes the visibility, no longer the whole row. The
 button uses the borderless style, so it has no bezel on macOS.
 
-Invalid `InputText` and `InputPassword` fields draw their error border even when
-`displayTextViewBorder` is `false`, and VoiceOver reads the invalid message as the field's hint.
+Invalid `InputText`, `InputPassword`, `TextView`, and `AttributedTextView` inputs draw their error border even
+when `displayTextViewBorder` is `false`, and VoiceOver reads the invalid message as the input's hint. The message
+and the hint appear only while `invalid` is `true`, so you can pass `invalidMessage` unconditionally. Code that
+passed a message without `invalid: true` to show it all the time needs to display that text itself.
+
+`AttributedTextView` draws its border at rest, as `TextView` does. It used to draw one only when it was focused or
+invalid. Pass `displayTextViewBorder: false` to hide it.
 
 `TextView` and `AttributedTextView` give VoiceOver their placeholder as the editor's label and their
 invalid message as its hint, as `InputText` does, instead of reading the placeholder only while it is

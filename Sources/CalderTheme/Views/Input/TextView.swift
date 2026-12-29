@@ -44,8 +44,9 @@
             /// Initializes a `TextView` view.
             /// - Parameters:
             ///   - text: A binding to the `String` value of the text area.
-            ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`.
-            ///   - invalidMessage: An optional error message. Defaults to `nil`.
+            ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`. An invalid input draws
+            ///     an error border even when `displayTextViewBorder` is `false`.
+            ///   - invalidMessage: An optional error message, displayed and read by VoiceOver as the hint only while `invalid` is `true`. Defaults to `nil`.
             ///   - placeholder: The placeholder text. Defaults to `nil`.
             ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text area. Defaults to `true`.
             ///   - maxLength: The maximum length of text allowed; a negative value counts as 0. Defaults to `nil`.
@@ -75,8 +76,9 @@
             /// SwiftUI looks up each resource in its bundle and table using the environment's locale.
             /// - Parameters:
             ///   - text: A binding to the `String` value of the text area.
-            ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`.
-            ///   - invalidMessage: An optional localized error message. Defaults to `nil`.
+            ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`. An invalid input draws
+            ///     an error border even when `displayTextViewBorder` is `false`.
+            ///   - invalidMessage: An optional localized error message, displayed and read by VoiceOver as the hint only while `invalid` is `true`. Defaults to `nil`.
             ///   - placeholder: The localized placeholder text.
             ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text area. Defaults to `true`.
             ///   - maxLength: The maximum length of text allowed; a negative value counts as 0. Defaults to `nil`.
@@ -133,7 +135,7 @@
                                 .frame(height: height)
                                 .focused($isFocused)
                                 .accessibilityLabel(placeholder?.text ?? Text(verbatim: ""))
-                                .accessibilityHint(invalidMessage?.text ?? Text(verbatim: ""))
+                                .accessibilityHint(displayedMessage?.text ?? Text(verbatim: ""))
                                 .modifier(TextCompositionModifier(isFocused: isFocused, isComposing: $isComposing))
                                 .onChange(of: text, initial: true) { previousText, _ in
                                     enforceMaxLength(previousText: previousText)
@@ -165,16 +167,16 @@
                         RoundedRectangle(cornerRadius: .spacingSmall)
                             .stroke(
                                 borderColor,
-                                lineWidth: displayTextViewBorder ? 1 : 0
+                                lineWidth: displayTextViewBorder || invalid ? 1 : 0
                             )
                             .shadow(color: theme.shadow, radius: 4, x: 2, y: 2)
                     )
 
-                    if let invalidMessage {
+                    if let displayedMessage {
                         HStack(spacing: .spacingSmall) {
                             Spacer()
 
-                            invalidMessage.text
+                            displayedMessage.text
                                 .font(.caption)
                                 .foregroundStyle(theme.text1)
                                 .lineLimit(3)
@@ -228,6 +230,11 @@
                 var resource = LocalizedStringResource("textView.characterCount \(count) \(maxLength)", bundle: .module)
                 resource.locale = locale
                 return resource
+            }
+
+            /// The message to display and to read as the editor's hint, or `nil` while the input is valid.
+            private var displayedMessage: LocalizableText? {
+                invalid ? invalidMessage : nil
             }
 
             /// The border color of the text area, changing based on focus and invalid state.

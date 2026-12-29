@@ -107,7 +107,7 @@
         ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text field. Defaults to `true`.
         ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`. An invalid input draws
         ///     an error border even when `displayTextViewBorder` is `false`.
-        ///   - invalidMessage: An optional error message, also read by VoiceOver as the field's hint. Defaults to `nil`.
+        ///   - invalidMessage: An optional error message, displayed and read by VoiceOver as the field's hint only while `invalid` is `true`. Defaults to `nil`.
         public init(
             text: Binding<String>,
             placeholder: String = "",
@@ -136,7 +136,7 @@
         ///   - displayTextViewBorder: A boolean indicating whether to show a border around the text field. Defaults to `true`.
         ///   - invalid: A boolean indicating if the input is invalid. Defaults to `false`. An invalid input draws
         ///     an error border even when `displayTextViewBorder` is `false`.
-        ///   - invalidMessage: An optional localized error message, also read by VoiceOver as the field's hint. Defaults to `nil`.
+        ///   - invalidMessage: An optional localized error message, displayed and read by VoiceOver as the field's hint only while `invalid` is `true`. Defaults to `nil`.
         public init(
             text: Binding<String>,
             placeholder: LocalizedStringResource,
@@ -311,7 +311,7 @@
                         .font(.body)
                         .foregroundStyle(fgColor)
                         .textFieldStyle(.plain)
-                        .accessibilityHint(invalidMessageText?.text ?? Text(verbatim: ""))
+                        .accessibilityHint(displayedMessage?.text ?? Text(verbatim: ""))
                 }
                 .padding(.vertical, .spacingSmall)
                 .padding(.horizontal, .xs)
@@ -327,11 +327,11 @@
                         )
                 )
 
-                if let invalidMessageText {
+                if let displayedMessage {
                     HStack(spacing: .spacingSmall) {
                         Spacer()
 
-                        invalidMessageText.text
+                        displayedMessage.text
                             .font(.caption)
                             .foregroundStyle(fgColor)
                             .lineLimit(3)
@@ -384,6 +384,11 @@
                 RoundedRectangle(cornerRadius: .spacingSmall)
                     .stroke(showBorder ? theme.text3 : theme.transparent, lineWidth: 1)
             }
+        }
+
+        /// The message to display and to read as the field's hint, or `nil` while the input is valid.
+        private var displayedMessage: LocalizableText? {
+            invalid ? invalidMessageText : nil
         }
 
         /// The border width, drawn whenever the border is displayed or the input is invalid.

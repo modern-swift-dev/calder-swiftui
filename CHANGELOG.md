@@ -8,6 +8,7 @@
 - `darken` and `lighten` keep a colour's opacity, so `Color.clear.darken()` stays clear. They used to make translucent colours more opaque. `LinearGradient(darken:)` and `LinearGradient(lighten:)` change in the same way (#255).
 - Refreshing a `PaginatedList.Selection` keeps selected items that aren't in the new first page while the list has more pages, instead of deselecting them. They count towards the selection limit, and are deselected once the last page is loaded without them. Items removed explicitly are always deselected, even when they aren't loaded, and passing another `DataSource` keeps the selection (#210).
 - `InputDecimal` parses and displays numbers in the environment's locale, as `InputNumber` with a `Double` binding does. In `en_US`, "1,234" stores 1234 instead of 1.234; in `fr_FR`, 12.5 is displayed as "12,5" instead of "12.5". The field also accepts the decimal separator of the device's keyboard and the Arabic one. A comma is no longer a decimal separator in every locale (#195).
+- `AttributedTextView` draws its border when it isn't focused, as `TextView` does. Pass `displayTextViewBorder: false` to hide it (#201).
 
 ### Additions
 
@@ -38,6 +39,7 @@
 - `InputPassword` changes the password's visibility only from its eye button: in a `Form` or `List`, tapping anywhere else on the row used to reveal it. The field keeps the focus when the visibility changes, and the button has no border on macOS (#198).
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 - `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
+- The inputs and text views show their `invalidMessage`, and give it to VoiceOver as the hint, only while `invalid` is `true`. An invalid `TextView` or `AttributedTextView` draws its error border even when `displayTextViewBorder` is `false` (#201).
 
 ### Packaging, tooling, and documentation
 
