@@ -15,7 +15,8 @@
         /// requests the next page again after every loaded page, including pages that add no new items.
         /// When a next-page request fails, the indicator is replaced by a row that retries the failed page.
         /// When the data source has no current page, the list requests the first page as soon as it
-        /// appears, whatever the height of its header.
+        /// appears, whatever the height of its header. Passing another data source to a visible list
+        /// does the same for the new one.
         ///
         /// The binding passed to a row follows the item's ID. A row can write to it after waiting, for
         /// example for a server: the write reaches the same item wherever it is in the list, and does
@@ -144,7 +145,7 @@
                                     }
                                 } else {
                                     LoadingState()
-                                        .modifier(LoadTask(id: dataSource.nextPageTrigger) {
+                                        .modifier(LoadTask(source: ObjectIdentifier(dataSource), trigger: dataSource.nextPageTrigger) {
                                             await dataSource.next()
                                         })
                                 }
@@ -186,8 +187,8 @@
                     #endif
                     .listRowBackground(Color.clear)
                 }
-                // The list loads a missing first page when it appears, not when its lazy last row does.
-                .modifier(LoadTask {
+                // The list loads a missing first page when it appears or gets another data source, not when its lazy last row does.
+                .modifier(LoadTask(source: ObjectIdentifier(dataSource)) {
                     await dataSource.load()
                 })
             }

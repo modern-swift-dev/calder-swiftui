@@ -15,6 +15,7 @@
 - `Color.textColor` returns a colour that is black or white according to the background's value in the current appearance. It always read the background in light mode, so in dark mode it gave black text on black for `Color.systemBackground` (#253).
 - Colours made with `darken`, `lighten`, `brighten`, `dim`, and `blend` from a dynamic colour, such as a system or asset colour, follow the light or dark appearance, as do `LinearGradient(darken:)`, `LinearGradient(lighten:)`, and the `ThemeColor` initialisers that use them. They used to keep the appearance they were created in, so a gradient could run from near-black to near-white after a switch to dark mode (#252).
 - The bindings `PaginatedList` hands to its rows follow the item's ID instead of its position. A row that wrote after waiting, for example for a server, crashed or changed another item when the list had changed in the meantime. The write now reaches the same item, or does nothing when the item is gone (#203).
+- Passing another `DataSource` to a `PaginatedList` that is already on screen requests the new source's first page when it has none, and the loading row requests the new source's next page. The list used to show a spinner while it kept loading the old source (#204).
 
 ### Packaging, tooling, and documentation
 

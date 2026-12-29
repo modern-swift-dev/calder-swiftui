@@ -75,6 +75,10 @@ The binding each row receives follows the item's ID, not its position. A row can
 waiting, for example once a server has saved a change: the write reaches the same item even when
 the list changed in the meantime, and does nothing when the item is gone.
 
+To show another collection in the same list, for example from a category picker, pass a different
+data source to it. The list requests the new source's first page when it has none, and then loads
+only that source's pages.
+
 ### Refresh loaded items
 
 Reloading while items are loaded is a refresh. The items stay visible and `state` stays
