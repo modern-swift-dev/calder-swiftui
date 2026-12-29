@@ -18,6 +18,8 @@
 - `UIViewController.fadeIn(in:)` pins the view to the parent's view, as `transition` does. It used to keep the view's size, which could overflow the parent. Remove constraints you add to the view yourself, or use `addChildViewController` to keep them (#262).
 - `UIView.takeScreenshot()` returns an image with the size of the view's `bounds` instead of its `frame`, so the image of a scaled or rotated view contains its whole content without the transform. Images of views without a transform keep their size (#265).
 - `UITableView.registerReusableCell(type:)` uses the full class name, `String(reflecting: type)`, as the reuse identifier instead of the short one. Code that dequeues such a cell with the short name itself has to call `dequeueReusableCell(type:for:)` (#267).
+- `UIScrollView.setupKeyboardAutoAdjustment(keepCentered:)` restores your content insets when the keyboard hides and when the returned `AnyCancellable` is cancelled or released. With `keepCentered`, the content no longer stays centred after the keyboard has gone: the top inset is yours again (#270).
+- `UIScrollView.adjustInset(toCenterVertically:)` centres the content in the safe area instead of the whole view, unless `contentInsetAdjustmentBehavior` is `.never` (#270).
 
 ### Source-breaking changes
 
@@ -84,6 +86,8 @@
 - `UIFont.scaledSystemFont` and `UIFont.scaledFont` add traits to the font instead of replacing the ones it has, so a bold font with `.traitItalic` is bold and italic. It used to become regular italic. System fonts keep every weight; the documentation describes the exceptions for monospaced and named fonts (#268).
 - `UIViewController.pickImages(source:limit:)` returns an empty array when the picker goes away without the user's doing, for example when the app dismisses it at sign-out, and throws the new `ImagePickerError.cannotPresent` when the view controller's view isn't in a window. It used to wait forever in both cases (#269).
 - With a `limit` other than 1, the photo picker of `pickImages(source:limit:)` numbers the selected photos, and the images are returned in that order, as documented. They used to come in the picker's default order (#269).
+- The keyboard adjustment of `UIScrollView` adds exactly the height the keyboard covers. The inset was too small in an iPad window that doesn't start at the top of the screen, counted the bottom safe area twice, and grew each time the adjustment was cancelled with the keyboard up and set up again. Insets you change after the setup are kept, including the top one with `keepCentered` (#270).
+- `UIScrollView.scrollToSubview(_:)` shows the whole field when it has an input accessory view. Scrolling up could leave the field off screen, and scrolling down went too far (#270).
 
 ### Packaging, tooling, and documentation
 

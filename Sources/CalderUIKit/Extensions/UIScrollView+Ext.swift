@@ -6,18 +6,16 @@
 
         public extension UIScrollView {
             /// Scrolls the scroll view to make a specific subview visible.
-            /// If the subview has an `inputAccessoryView`, its height is also accounted for in the scroll.
+            ///
+            /// If the subview has an `inputAccessoryView`, the space below the subview is shown too, as far as it
+            /// fits, so the accessory doesn't cover the subview.
             /// - Parameter view: The subview to scroll to.
             func scrollToSubview(_ view: UIView) {
                 var rect = view.convert(view.bounds, to: self)
                 #if !os(visionOS)
                     if let accessoryView = view.inputAccessoryView {
-                        rect = CGRect(
-                            x: rect.origin.x,
-                            y: rect.origin.y + accessoryView.frame.size.height,
-                            width: rect.size.width,
-                            height: rect.size.height + accessoryView.frame.size.height
-                        )
+                        let visibleHeight = bounds.inset(by: adjustedContentInset).height
+                        rect.size.height = max(rect.height, min(rect.height + accessoryView.frame.height, visibleHeight))
                     }
                 #endif
                 scrollRectToVisible(rect, animated: true)
@@ -25,46 +23,63 @@
 
             /// Sets up automatic adjustment of the scroll view's content inset to accommodate the keyboard.
             ///
+            /// While the keyboard is shown, the bottom inset grows by the height it covers, wherever the window is on
+            /// the screen. The part UIKit already adds for the safe area is left out, so it counts once. Hiding the
+            /// keyboard, or ending the subscription, restores your insets.
+            ///
+            /// You can change `contentInset` while the adjustment is active. With the keyboard shown, `contentInset`
+            /// includes its part, so add to or subtract from the bottom inset. A bottom inset smaller than that part is
+            /// taken as a new value without the keyboard, which is added again at the next keyboard change.
+            ///
             /// UIKit posts the keyboard notifications on the main thread, and the insets update as each one arrives,
             /// including while the scroll view is tracking a touch, such as during interactive keyboard dismissal.
-            /// - Parameter keepCentered: A boolean indicating whether the scroll view's content should try to remain vertically centered when the keyboard appears.
-            /// - Returns: An `AnyCancellable` object to manage the notification subscription lifecycle.
+            /// - Parameter keepCentered: A boolean indicating whether the content should be centered vertically between
+            ///   the safe area and the keyboard. The centered position replaces the top inset while the keyboard is
+            ///   shown.
+            /// - Returns: An `AnyCancellable` that ends the adjustment and restores your insets when it's canceled or
+            ///   released, or `nil` on tvOS.
             func setupKeyboardAutoAdjustment(keepCentered: Bool) -> AnyCancellable? {
                 #if os(tvOS)
                     return nil
                 #else
-                    let bottomInset = contentInset.bottom
-                    return NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification, object: nil)
-                        .sink { [weak self] notification in
-                            guard let self else {
-                                return
-                            }
-                            let keyboard = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue
-                            let keyboardFrame = keyboard?.cgRectValue
-                            guard let keyboardFrame else {
-                                return
-                            }
-                            let convertedKeyboard = self.convert(keyboardFrame, from: nil)
-                            let intersection = self.bounds.intersection(convertedKeyboard)
-
-                            var insets = self.contentInset
-                            insets.bottom = intersection.size.height + bottomInset
-                            self.contentInset = insets
-                            if keepCentered {
-                                self.adjustInset(toCenterVertically: intersection.size.height)
+                    let adjustment = KeyboardInsetAdjustment(scrollView: self, keepCentered: keepCentered)
+                    let subscription = NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+                        .sink { notification in
+                            if let keyboard = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue {
+                                adjustment.update(keyboardFrame: keyboard.cgRectValue)
                             }
                         }
+                    return AnyCancellable {
+                        subscription.cancel()
+                        // The last reference can be released on any thread.
+                        if Thread.isMainThread {
+                            MainActor.assumeIsolated { adjustment.restore() }
+                        } else {
+                            Task { @MainActor in adjustment.restore() }
+                        }
+                    }
                 #endif
             }
 
-            /// Adjusts the scroll view's content inset to vertically center its content.
-            /// - Parameter bottomDelta: The height of the area (e.g., keyboard) that needs to be accommodated at the bottom.
+            /// Adjusts the scroll view's top content inset to center its content vertically.
+            ///
+            /// The content is centered in the safe area, unless `contentInsetAdjustmentBehavior` is `.never`.
+            /// - Parameter bottomDelta: The height covered at the bottom of the scroll view, for example by the keyboard,
+            ///   including the part of the safe area it covers.
             func adjustInset(toCenterVertically bottomDelta: CGFloat) {
+                contentInset.top = topInset(toCenterVertically: bottomDelta)
+            }
+        }
+
+        extension UIScrollView {
+            /// The top content inset that centers the content between the top of the safe area and the area covered at
+            /// the bottom.
+            func topInset(toCenterVertically bottomDelta: CGFloat) -> CGFloat {
                 layoutIfNeeded()
-                let offsetY = CGFloat(max((bounds.size.height - contentSize.height - bottomDelta) * 0.5, 0.0))
-                var insets = contentInset
-                insets.top = offsetY
-                contentInset = insets
+                let safeArea = contentInsetAdjustmentBehavior == .never ? .zero : safeAreaInsets
+                let space = bounds.height - safeArea.top - max(safeArea.bottom, bottomDelta) - contentSize.height
+                let automaticTop = adjustedContentInset.top - contentInset.top
+                return max(safeArea.top + max(space, 0) * 0.5 - automaticTop, 0)
             }
         }
     #endif
