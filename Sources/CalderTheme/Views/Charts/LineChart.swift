@@ -7,6 +7,8 @@
     import SwiftUI
 
     /// A SwiftUI view representing a line chart.
+    ///
+    /// Each point has a square marker, unless the points are closer together than the size of a marker.
     public struct LineChart: View {
 
         /// The current theme, injected via Environment.
@@ -254,80 +256,108 @@
             ChartEmptyState.state(emptyState, isEmpty: dataPoints.isEmpty, locale: locale)
         }
 
-        /// The chart drawn when there are data points.
+        /// The width and height of the marker on each point.
+        private static let markerSize: CGFloat = 10
+
+        /// The chart drawn when there are data points. Its points have markers when these fit beside each other.
         private var chartContent: some View {
+            let points = plottedPoints
             let dateStyle = dateStyle(locale: locale)
-            let spokenValues = ChartSpokenValues(plottedPoints.map { (id: $0.id, position: $0.date, value: $0.value) }, locale: locale)
-            return VStack(alignment: .leading, spacing: .spacingMedium) {
-                Chart {
-
-                    // Line Chart for Cumulative Percentage
-                    ForEach(plottedPoints) { data in
-                        LineMark(
-                            x: .value(xAxisLabelText.text, data.date),
-                            y: .value(yAxisTitleText.text, data.value)
-                        )
-                        .lineStyle(StrokeStyle(lineWidth: 2))
-                        .foregroundStyle(theme.error)
-                        .interpolationMethod(.linear)
-                        .accessibilityLabel(Text(data.date, format: dateStyle))
-                        .accessibilityValue(Text(verbatim: spokenValues[data.id] ?? ""))
-                        .accessibilityHidden(spokenValues[data.id] == nil)
-                    }
-
-                    // Circle Markers on Line Chart
-                    ForEach(plottedPoints) { data in
-                        PointMark(
-                            x: .value(xAxisLabelText.text, data.date),
-                            y: .value(yAxisTitleText.text, data.value)
-                        )
-                        .foregroundStyle(theme.error)
-                        .symbol {
-                            Rectangle()
-                                .fill(theme.error)
-                                .frame(width: 10, height: 10)
-                        }
-                        .accessibilityHidden(true)
-                    }
-
-                    // Rule at the selected date
-                    if let selectedDate {
-                        RuleMark(x: .value(xAxisLabelText.text, selectedDate))
-                            .lineStyle(StrokeStyle(lineWidth: 1))
-                            .foregroundStyle(theme.text3)
-                    }
+            let spokenValues = ChartSpokenValues(points.map { (id: $0.id, position: $0.date, value: $0.value) }, locale: locale)
+            return ViewThatFits(in: .horizontal) {
+                ChartFittingLayout(axis: .horizontal, count: Set(points.map(\.date)).count) {
+                    chart(points, showsMarkers: true, dateStyle: dateStyle, spokenValues: spokenValues)
+                    valueAxisSample.hidden()
+                    Color.clear.frame(width: Self.markerSize, height: 0)
                 }
-                .chartXSelection(optional: selection)
-                .chartVerticalAxisLabel(yAxisTitleText, color: theme.text3, locale: locale)
-                .chartHorizontalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)
-                .chartXAxisLabel(position: .top, alignment: .center, spacing: .spacingLarge) {
-                    titleText.text
-                        .font(.subheadline)
-                        .foregroundStyle(theme.text3)
-                }
-                .chartXAxis {
-                    AxisMarks(
-                        position: .automatic,
-                        values: .automatic
-                    )
-                }
-                .chartYAxis {
-                    AxisMarks(
-                        position: .leading,
-                        values: .automatic(desiredCount: yAxisMarkCount)
-                    ) {
-                        AxisValueLabel()
-                            .font(.caption)
-                            .foregroundStyle(theme.text3)
-                        AxisTick()
-                            .foregroundStyle(theme.background3.opacity(0.25))
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
-                            .foregroundStyle(theme.background3.opacity(0.25))
-                    }
-                }
-                .accessibilityChartDescriptor(chartDescriptor(locale: locale))
+                chart(points, showsMarkers: false, dateStyle: dateStyle, spokenValues: spokenValues)
             }
             .padding(.spacingLarge)
+        }
+
+        /// A view as wide as the labels and the title of the Y-axis.
+        private var valueAxisSample: some View {
+            HStack(spacing: .spacingSmall) {
+                Text((dataPoints.map(\.value).max() ?? 0).formatted(.number.locale(locale)))
+                ChartQuarterTurn {
+                    yAxisTitleText.text
+                }
+            }
+            .font(.caption)
+            .frame(height: 0)
+        }
+
+        /// The chart, with or without a marker on each point.
+        private func chart(
+            _ points: [PlottedPoint],
+            showsMarkers: Bool,
+            dateStyle: Date.FormatStyle,
+            spokenValues: ChartSpokenValues
+        ) -> some View {
+            Chart {
+
+                // Line Chart for Cumulative Percentage
+                ForEach(points) { data in
+                    LineMark(
+                        x: .value(xAxisLabelText.text, data.date),
+                        y: .value(yAxisTitleText.text, data.value)
+                    )
+                    .lineStyle(StrokeStyle(lineWidth: 2))
+                    .foregroundStyle(theme.error)
+                    .interpolationMethod(.linear)
+                    .accessibilityLabel(Text(data.date, format: dateStyle))
+                    .accessibilityValue(Text(verbatim: spokenValues[data.id] ?? ""))
+                    .accessibilityHidden(spokenValues[data.id] == nil)
+                }
+
+                // Square markers on the line
+                ForEach(showsMarkers ? points : []) { data in
+                    PointMark(
+                        x: .value(xAxisLabelText.text, data.date),
+                        y: .value(yAxisTitleText.text, data.value)
+                    )
+                    .foregroundStyle(theme.error)
+                    .symbol(.square)
+                    .symbolSize(Self.markerSize * Self.markerSize)
+                    .accessibilityHidden(true)
+                }
+
+                // Rule at the selected date
+                if let selectedDate {
+                    RuleMark(x: .value(xAxisLabelText.text, selectedDate))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(theme.text3)
+                }
+            }
+            .chartXSelection(optional: selection)
+            .chartVerticalAxisLabel(yAxisTitleText, color: theme.text3, locale: locale)
+            .chartHorizontalAxisLabel(xAxisLabelText, color: theme.text3, locale: locale)
+            .chartXAxisLabel(position: .top, alignment: .center, spacing: .spacingLarge) {
+                titleText.text
+                    .font(.subheadline)
+                    .foregroundStyle(theme.text3)
+            }
+            .chartXAxis {
+                AxisMarks(
+                    position: .automatic,
+                    values: .automatic
+                )
+            }
+            .chartYAxis {
+                AxisMarks(
+                    position: .leading,
+                    values: .automatic(desiredCount: yAxisMarkCount)
+                ) {
+                    AxisValueLabel()
+                        .font(.caption)
+                        .foregroundStyle(theme.text3)
+                    AxisTick()
+                        .foregroundStyle(theme.background3.opacity(0.25))
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(theme.background3.opacity(0.25))
+                }
+            }
+            .accessibilityChartDescriptor(chartDescriptor(locale: locale))
         }
 
         /// The style VoiceOver and Audio Graphs use for dates: an abbreviated date, with the time when

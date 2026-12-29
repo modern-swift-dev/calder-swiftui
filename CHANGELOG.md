@@ -37,6 +37,7 @@
 - `HorizontalBarChart` draws category names between its grid lines instead of on them, and beside the bars when the rows are low (#233).
 - Text in the bar and Pareto charts grows up to the `xxLarge` text size, so that the plot stays usable at accessibility sizes. `PercentageCircle` shrinks its text to show the whole value at every text size (#233).
 - `LaneChart` shows a plan whole when its tasks can be read, instead of the first third of it. A longer plan shows about 24 times the length of a typical task and scrolls (#234).
+- `LineChart` leaves out the markers when its points are closer together than the size of a marker (#235).
 
 ### Source-breaking changes
 
@@ -140,6 +141,7 @@
 - VoiceOver reads each chart mark once, with the right value: a `ParetoChart` category with its value and cumulative percentage instead of a total and an average, a bar with its name once instead of twice, and a `LineChart` point with its date and value instead of a range (#230).
 - The cumulative line of `ParetoChart` ends at 100% when you change `maxValue`, which scales only the bars. It used to be scaled down (#231).
 - `ParetoChart` no longer crashes when the sum of its values is larger than `Int.max` (#231).
+- `LineChart` lays out thousands of points about as fast as a plain chart. 3,000 points used to block the main thread for about two seconds in a debug build (#235).
 
 ### Packaging, tooling, and documentation
 

@@ -243,6 +243,9 @@ than seven categories because its colors repeat. VoiceOver reads every name and 
 ``LaneChart`` shows a plan whole when it is at most 24 times as long as its median task. It shows a range of
 that length of a longer plan, which scrolls horizontally.
 
+``LineChart`` draws a marker on each point only when its points are at least as far apart as the size of a
+marker.
+
 Percentages in charts and in ``PercentBar``, ``PercentView``, and ``PercentageCircle`` have at most two
 fraction digits, both on screen and in VoiceOver. A value that isn't finite counts as zero. The `radius`
 of ``PercentView`` is the width and height of the view, while ``PercentageCircle`` takes a true radius.
