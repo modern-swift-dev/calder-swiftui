@@ -117,7 +117,8 @@ clearing it when the value becomes `nil`. Display formatting does not round or t
 source binding.
 
 `InputNumber`'s `maxIntegerDigits` limits typing only. A bound value with more digits is displayed in
-full and round-trips unchanged; typing a longer number is still rejected.
+full and round-trips unchanged; typing a longer number is still rejected, and deleting its digits one at a
+time is accepted.
 
 `TextView` and `AttributedTextView` treat a negative `maxLength` as 0 instead of trapping. They cut text
 that is already longer than `maxLength` when the view appears, so the character counter never reads

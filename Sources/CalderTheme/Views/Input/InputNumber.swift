@@ -14,7 +14,8 @@
     /// This view provides a numeric input field that can handle integer values.
     /// External binding changes update the displayed text. A minus sign is accepted while editing.
     /// The field limits typing to a maximum number of integer digits and offers validation feedback.
-    /// A bound value with more digits than the limit is displayed in full and keeps its value.
+    /// A bound value with more digits than the limit is displayed in full and keeps its value, and can be
+    /// shortened one digit at a time.
     public struct InputNumber: View {
 
         @Environment(\.theme) var theme
@@ -33,7 +34,7 @@
         private static let maximumIntegerDigits = 18
         /// The number of digits in `Int64.max`, so the display formatter never truncates a bound value.
         private static let int64Digits = 19
-        /// A `NumberFormatter` that displays and parses integers without applying the digit limit.
+        /// A `NumberFormatter` that displays integers without applying the digit limit.
         let numberFormatter: NumberFormatter
         /// A boolean indicating if the current input is considered invalid.
         let invalid: Bool
@@ -339,12 +340,16 @@
                     if newValue == formattedText(for: value) {
                         return
                     }
-                    if !isValidInput(text: newValue) {
+                    let newText = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !isValidInput(text: newText, replacing: oldValue) {
                         textValue = oldValue
                         return
                     }
+                    if newText != newValue {
+                        textValue = newText
+                    }
 
-                    let newDoubleValue = parseInput(newValue)
+                    let newDoubleValue = parseInput(newText)
                     if value != newDoubleValue {
                         value = newDoubleValue
                     }
@@ -378,7 +383,7 @@
                     guard oldValue != newValue, newValue != Self.decimalText(for: value.wrappedValue, zeroDisplay: decimalZeroDisplay, locale: locale) else {
                         return
                     }
-                    let newText = Self.ungroupedDecimalText(newValue, locale: locale, keyboardLocale: .current)
+                    let newText = Self.editableDecimalText(newValue, locale: locale, keyboardLocale: .current)
                     // Reject text that isn't a number in the current locale instead of storing a stale or zero value.
                     guard Self.acceptsDecimalText(newText, locale: locale, keyboardLocale: .current) else {
                         textValue = oldValue
@@ -430,10 +435,10 @@
         ///     in addition to the separator of `locale`. Defaults to `nil`.
         /// - Returns: `0` for empty text or a lone separator, the parsed value, or `nil` when the whole text is not a number in `locale`.
         static func parseDecimal(_ text: String, locale: Locale, keyboardLocale: Locale? = nil) -> Double? {
+            var text = removingDirectionMarks(text)
             if text.isEmpty {
                 return 0
             }
-            var text = text
             if let separator = locale.decimalSeparator {
                 for otherSeparator in decimalSeparators(locale: locale, keyboardLocale: keyboardLocale) {
                     text = text.replacingOccurrences(of: otherSeparator, with: separator)
@@ -452,18 +457,28 @@
         ///   - keyboardLocale: The locale of the keyboard that typed the text. Defaults to `nil`.
         /// - Returns: `true` when the field accepts the text.
         static func acceptsDecimalText(_ text: String, locale: Locale, keyboardLocale: Locale? = nil) -> Bool {
-            text == "-" || text == "\u{2212}" || parseDecimal(text, locale: locale, keyboardLocale: keyboardLocale) != nil
+            ["-", "\u{2212}"].contains(removingDirectionMarks(text)) || parseDecimal(text, locale: locale, keyboardLocale: keyboardLocale) != nil
         }
 
-        /// Removes the grouping separators from a number written with them, such as "1,234" in `en_US`.
+        /// Removes the invisible direction marks (U+200E, U+200F, and U+061C) that locales such as Hebrew, Arabic,
+        /// and Persian put before a minus sign.
+        private static func removingDirectionMarks(_ text: String) -> String {
+            text.replacing(/[\u{200E}\u{200F}\u{61C}]/.matchingSemantics(.unicodeScalar), with: "")
+        }
+
+        /// Removes the surrounding whitespace and line breaks of pasted text, and the grouping separators from a
+        /// number written with them, such as "1,234" in `en_US`.
         /// - Parameters:
         ///   - text: The text to convert.
         ///   - locale: The locale whose separators the text uses.
         ///   - keyboardLocale: The locale of the keyboard that typed the text. A number that uses its decimal
         ///     separator isn't a grouped number.
-        /// - Returns: The number without grouping separators, or `text` when it isn't a grouped number in `locale`.
-        static func ungroupedDecimalText(_ text: String, locale: Locale, keyboardLocale: Locale) -> String {
+        /// - Returns: The text to check and display. It isn't always a number.
+        static func editableDecimalText(_ text: String, locale: Locale, keyboardLocale: Locale) -> String {
+            let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Some locales group digits with a space, and the formatter reads a line break as one.
             guard !acceptsDecimalText(text, locale: locale, keyboardLocale: keyboardLocale),
+                  !text.contains(where: \.isNewline),
                   let value = decimalFormatter(locale: locale, usesGroupingSeparator: true).number(from: text)?.doubleValue else {
                 return text
             }
@@ -511,37 +526,35 @@
 
         /// Parses the input text into an optional `Int64` value.
         /// - Parameter input: The string to parse.
-        /// - Returns: An optional `Int64` value if the input can be parsed, otherwise `nil`.
+        /// - Returns: The value, or `nil` when the text isn't an integer or doesn't fit in `Int64`.
         func parseInput(_ input: String) -> Int64? {
-            // step 1: empty
-            if input.isEmpty {
-                return nil
-            }
-
-            // step 2: we fallback to the dot formatter
-            return numberFormatter.number(from: input)?.int64Value
+            // `Int64` reads only ASCII digits.
+            Int64(input.map { $0.wholeNumberValue.map(String.init) ?? String($0) }.joined())
         }
 
         /// Validates if the input text is in a valid format for an integer.
-        /// - Parameter text: The string to validate.
+        /// - Parameters:
+        ///   - text: The string to validate.
+        ///   - previousText: The text before the edit. An edit that shortens it is valid even when the
+        ///     number has more digits than the limit, so a long bound value can be deleted.
         /// - Returns: `true` if the input is valid, `false` otherwise.
-        func isValidInput(text: String) -> Bool {
+        func isValidInput(text: String, replacing previousText: String = "") -> Bool {
             if text.isEmpty || text == "-" {
                 return true
             }
 
             let regex = Regex {
-                Anchor.startOfLine
                 Optionally {
                     "-"
                 }
-                Repeat(1 ... maxIntegerDigits) {
+                OneOrMore {
                     .digit
                 }
-                Anchor.endOfLine
             }
-            let matches = text.matches(of: regex)
-            return !matches.isEmpty
+            guard text.wholeMatch(of: regex) != nil, parseInput(text) != nil else {
+                return false
+            }
+            return text.count(where: \.isNumber) <= maxIntegerDigits || text.count < previousText.count
         }
 
         /// Creates and returns a `NumberFormatter` configured for integer input.

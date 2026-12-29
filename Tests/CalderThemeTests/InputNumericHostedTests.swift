@@ -11,6 +11,7 @@
             var integer: Int64? = 12
             var decimal: Double? = 12.5
             var locale = Locale(identifier: "en_US")
+            var maxIntegerDigits = 15
         }
 
         private struct Content: View {
@@ -18,7 +19,7 @@
 
             var body: some View {
                 VStack {
-                    InputNumber(value: Binding(get: { model.integer }, set: { model.integer = $0 }), placeholder: "Integer")
+                    InputNumber(value: Binding(get: { model.integer }, set: { model.integer = $0 }), placeholder: "Integer", maxIntegerDigits: model.maxIntegerDigits)
                     InputDecimal(value: Binding(get: { model.decimal }, set: { model.decimal = $0 }), placeholder: "Decimal", maxFractionDigits: 2)
                 }
                 .environment(\.locale, model.locale)
@@ -160,6 +161,114 @@
 
             #expect(await settles(content) { decimal.stringValue == "12.5" })
             #expect(model.decimal == 12.5)
+        }
+
+        @Test(arguments: [(123_456, "12345", 12345), (-123_456, "123456", 123_456), (-123_456, "-12345", -12345)] as [(Int64, String, Int64)])
+        func `mounted integer field accepts deletions from a number over the digit limit`(value: Int64, edited: String, stored: Int64) async throws {
+            let model = Model()
+            model.maxIntegerDigits = 4
+            model.integer = value
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+
+            edit(integer, text: edited)
+            #expect(await settles(content) { model.integer == stored })
+            #expect(integer.stringValue == edited)
+
+            edit(integer, text: edited + "7")
+            #expect(await settles(content) { integer.stringValue == edited })
+            #expect(model.integer == stored)
+        }
+
+        @Test func `mounted integer field rejects a deletion that leaves a number too large to store`() async throws {
+            let model = Model()
+            model.integer = Int64.min
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+
+            edit(integer, text: "9223372036854775808")
+
+            #expect(await settles(content) { integer.stringValue == "-9223372036854775808" })
+            #expect(model.integer == Int64.min)
+        }
+
+        @Test(arguments: [
+            ("he_IL", "\u{200E}-3", "\u{200E}-", "\u{200E}"),
+            ("ar_EG", "\u{61C}-\u{663}", "\u{61C}-", "\u{61C}"),
+            ("fa_IR", "\u{200E}\u{2212}\u{6F3}", "\u{200E}\u{2212}", "\u{200E}")
+        ])
+        func `mounted decimal field accepts deleting a negative number with a direction mark`(
+            localeIdentifier: String,
+            displayed: String,
+            withoutDigit: String,
+            withoutSign: String
+        ) async throws {
+            let model = Model()
+            model.locale = Locale(identifier: localeIdentifier)
+            model.decimal = -3
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Decimal") != nil })
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+            #expect(await settles(content) { decimal.stringValue == displayed })
+
+            edit(decimal, text: withoutDigit)
+            #expect(await settles(content) { model.decimal == nil })
+            #expect(decimal.stringValue == withoutDigit)
+
+            edit(decimal, text: withoutSign)
+            await drainUpdates(content)
+            #expect(decimal.stringValue == withoutSign)
+            #expect(model.decimal == nil)
+        }
+
+        @Test(arguments: ["12\n", "12\r\n", "\n12", "12\t"])
+        func `mounted numeric fields store a pasted number with a line break`(pasted: String) async throws {
+            let model = Model()
+            model.integer = 7
+            model.decimal = 7
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            edit(integer, text: pasted)
+            edit(decimal, text: pasted)
+
+            #expect(await settles(content) { model.integer == 12 && model.decimal == 12 })
+            #expect(await settles(content) { integer.stringValue == "12" && decimal.stringValue == "12" })
+        }
+
+        @Test(arguments: ["en_US", "fr_FR"], ["12\n34", "12\r\n34", "12\n345\n"])
+        func `mounted numeric fields reject pasted text with several numbers`(localeIdentifier: String, pasted: String) async throws {
+            let model = Model()
+            model.locale = Locale(identifier: localeIdentifier)
+            model.integer = 7
+            model.decimal = 7
+            let window = makeWindow(model: model)
+            defer { window.close() }
+            let content = try #require(window.contentView)
+            try #require(await settles(content) { textField(in: content, placeholder: "Integer") != nil })
+            let integer = try #require(textField(in: content, placeholder: "Integer"))
+            let decimal = try #require(textField(in: content, placeholder: "Decimal"))
+
+            edit(integer, text: pasted)
+            edit(decimal, text: pasted)
+            await drainUpdates(content)
+
+            #expect(integer.stringValue == "7")
+            #expect(decimal.stringValue == "7")
+            #expect(model.integer == 7)
+            #expect(model.decimal == 7)
         }
 
         private func makeWindow(model: Model) -> NSWindow {

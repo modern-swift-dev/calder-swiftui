@@ -32,6 +32,7 @@
 - `PaginatedList.DataSource.init(items:)` merges items with a repeated ID, as `replaceAll(values:)` does, and both count such items once (#209).
 - The empty space at the end of every `PaginatedList` is hidden from VoiceOver, which could stop on an element without a label after the last row (#211).
 - `InputNumber` with a `Double` binding uses the environment's locale from its first appearance, reformats its text when that locale changes, and accepts pasted numbers with grouping separators, such as "1,234" in `en_US` (#195).
+- The number inputs accept edits they used to revert: shortening a number longer than `maxIntegerDigits`, and deleting a negative number in Hebrew, Arabic, and Persian. A number pasted with a line break around it is stored instead of setting the value to `nil`, and pasted text with several numbers is rejected (#196).
 
 ### Packaging, tooling, and documentation
 

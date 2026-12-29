@@ -127,7 +127,7 @@
                     if newValue == formattedText(for: value) {
                         return
                     }
-                    let newText = InputNumber.ungroupedDecimalText(newValue, locale: locale, keyboardLocale: .current)
+                    let newText = InputNumber.editableDecimalText(newValue, locale: locale, keyboardLocale: .current)
                     if !isValidInput(text: newText, locale: locale) {
                         textValue = oldValue
                         return
