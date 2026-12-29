@@ -63,6 +63,17 @@ definition.secondary = ThemeColor(lighten: "#615AE4", ratio: 0.1)
 definition.info = ThemeColor(lighten: "#066CDB", ratio: 0.15)
 ```
 
+On macOS, `background2`, `background3`, and `textField` are distinct from `background1`, because
+`Color.secondarySystemBackground` and `Color.tertiarySystemBackground` no longer have the window's
+color. Tiles, tracks, and fields that use them are now visible against the background. To keep the
+previous colors:
+
+```swift
+definition.background2 = ThemeColor(light: Color(nsColor: .controlBackgroundColor))
+definition.background3 = ThemeColor(light: Color(nsColor: .textBackgroundColor))
+definition.textField = ThemeColor(light: Color(nsColor: .textBackgroundColor))
+```
+
 ### Forms and inputs
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).

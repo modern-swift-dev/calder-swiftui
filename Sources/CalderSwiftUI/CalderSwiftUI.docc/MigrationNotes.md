@@ -19,6 +19,12 @@ the changes in each release across all Calder modules.
 
 `Color.textColor` follows the appearance when the color is dynamic. It used to read the color in light mode only, so it returned black for `Color.systemBackground` in dark mode. For a dynamic color the result is a dynamic color, no longer equal to `Color.black` or `Color.white`; for a fixed color it is still one of the two. `contrastingTextColor(light:dark:in:)` still picks one candidate for the environment you pass.
 
+### System colors
+
+On macOS, the background colors have distinct levels. `Color.secondarySystemBackground` and `Color.secondarySystemGroupedBackground` are `#F2F2F7` in light mode and `#2C2C2E` in dark mode, and `Color.tertiarySystemBackground` and `Color.tertiarySystemGroupedBackground` are `#E5E5EA` and `#3A3A3C`. They used AppKit's `controlBackgroundColor` and `textBackgroundColor`, which match `windowBackgroundColor` on recent macOS versions. To keep the previous colors, use `Color(nsColor: .controlBackgroundColor)` and `Color(nsColor: .textBackgroundColor)`. `Color.systemBackground` and `Color.systemGroupedBackground` are still the window background.
+
+On tvOS, `Color.systemGray2` to `Color.systemGray6` have the light and dark values of iOS instead of `Color.gray`.
+
 ### Keyboard observation
 
 `KeyboardObserver` now uses the Observation framework instead of `@Published` properties. Views that read the observer through `@Environment(\.keyboardObserver)` now update when keyboard state changes. Prefer `@State` to own an observer and `@Environment` or a plain property to read one. The observer still conforms to `ObservableObject` and sends `objectWillChange` before each state change, so existing `@StateObject` and `@ObservedObject` call sites keep compiling and updating. Code that subscribed to the removed `$visible`, `$isHardwardKeyboard`, or `$keyboardSize` publishers must observe `objectWillChange` or use Observation instead.

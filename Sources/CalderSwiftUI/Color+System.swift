@@ -14,30 +14,30 @@
             }
 
             #if os(tvOS)
-                /// A secondary gray fallback for tvOS.
-                static var systemGray2: Color {
-                    .gray
-                }
+                /// A secondary gray color that adapts to the current appearance.
+                ///
+                /// tvOS has no `UIColor.systemGray2`, so this uses iOS's light (`#AEAEB2`) and dark (`#636366`) values.
+                static let systemGray2 = adaptive(light: srgb(0xAE, 0xAE, 0xB2, 1), dark: srgb(0x63, 0x63, 0x66, 1))
 
-                /// A tertiary gray fallback for tvOS.
-                static var systemGray3: Color {
-                    .gray
-                }
+                /// A tertiary gray color that adapts to the current appearance.
+                ///
+                /// tvOS has no `UIColor.systemGray3`, so this uses iOS's light (`#C7C7CC`) and dark (`#48484A`) values.
+                static let systemGray3 = adaptive(light: srgb(0xC7, 0xC7, 0xCC, 1), dark: srgb(0x48, 0x48, 0x4A, 1))
 
-                /// A quaternary gray fallback for tvOS.
-                static var systemGray4: Color {
-                    .gray
-                }
+                /// A quaternary gray color that adapts to the current appearance.
+                ///
+                /// tvOS has no `UIColor.systemGray4`, so this uses iOS's light (`#D1D1D6`) and dark (`#3A3A3C`) values.
+                static let systemGray4 = adaptive(light: srgb(0xD1, 0xD1, 0xD6, 1), dark: srgb(0x3A, 0x3A, 0x3C, 1))
 
-                /// A fifth-level gray fallback for tvOS.
-                static var systemGray5: Color {
-                    .gray
-                }
+                /// A quinary gray color that adapts to the current appearance.
+                ///
+                /// tvOS has no `UIColor.systemGray5`, so this uses iOS's light (`#E5E5EA`) and dark (`#2C2C2E`) values.
+                static let systemGray5 = adaptive(light: srgb(0xE5, 0xE5, 0xEA, 1), dark: srgb(0x2C, 0x2C, 0x2E, 1))
 
-                /// A sixth-level gray fallback for tvOS.
-                static var systemGray6: Color {
-                    .gray
-                }
+                /// A senary gray color that adapts to the current appearance.
+                ///
+                /// tvOS has no `UIColor.systemGray6`, so this uses iOS's light (`#F2F2F7`) and dark (`#1C1C1E`) values.
+                static let systemGray6 = adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x1C, 0x1C, 0x1E, 1))
             #else
                 /// A secondary gray color that adapts to the current appearance.
                 /// Equivalent to UIColor.systemGray2
@@ -138,23 +138,17 @@
                 /// The primary system background color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.systemBackground`, so this uses iOS's light (`#FFFFFF`) and dark (`#000000`) values.
-                static var systemBackground: Color {
-                    adaptive(light: srgb(0xFF, 0xFF, 0xFF, 1), dark: srgb(0x00, 0x00, 0x00, 1))
-                }
+                static let systemBackground = adaptive(light: srgb(0xFF, 0xFF, 0xFF, 1), dark: srgb(0x00, 0x00, 0x00, 1))
 
                 /// The secondary system background color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.secondarySystemBackground`, so this uses iOS's light (`#F2F2F7`) and dark (`#1C1C1E`) values.
-                static var secondarySystemBackground: Color {
-                    adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x1C, 0x1C, 0x1E, 1))
-                }
+                static let secondarySystemBackground = adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x1C, 0x1C, 0x1E, 1))
 
                 /// The tertiary system background color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.tertiarySystemBackground`, so this uses iOS's light (`#FFFFFF`) and dark (`#2C2C2E`) values.
-                static var tertiarySystemBackground: Color {
-                    adaptive(light: srgb(0xFF, 0xFF, 0xFF, 1), dark: srgb(0x2C, 0x2C, 0x2E, 1))
-                }
+                static let tertiarySystemBackground = adaptive(light: srgb(0xFF, 0xFF, 0xFF, 1), dark: srgb(0x2C, 0x2C, 0x2E, 1))
             #else
                 /// The primary system background color that adapts to the current appearance.
                 /// Use for the main background of your interface.
@@ -184,23 +178,17 @@
                 /// The primary grouped background color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.systemGroupedBackground`, so this uses iOS's light (`#F2F2F7`) and dark (`#000000`) values.
-                static var systemGroupedBackground: Color {
-                    adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x00, 0x00, 0x00, 1))
-                }
+                static let systemGroupedBackground = adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x00, 0x00, 0x00, 1))
 
                 /// The secondary grouped background color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.secondarySystemGroupedBackground`, so this uses iOS's light (`#FFFFFF`) and dark (`#1C1C1E`) values.
-                static var secondarySystemGroupedBackground: Color {
-                    adaptive(light: srgb(0xFF, 0xFF, 0xFF, 1), dark: srgb(0x1C, 0x1C, 0x1E, 1))
-                }
+                static let secondarySystemGroupedBackground = adaptive(light: srgb(0xFF, 0xFF, 0xFF, 1), dark: srgb(0x1C, 0x1C, 0x1E, 1))
 
                 /// The tertiary grouped background color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.tertiarySystemGroupedBackground`, so this uses iOS's light (`#F2F2F7`) and dark (`#2C2C2E`) values.
-                static var tertiarySystemGroupedBackground: Color {
-                    adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x2C, 0x2C, 0x2E, 1))
-                }
+                static let tertiarySystemGroupedBackground = adaptive(light: srgb(0xF2, 0xF2, 0xF7, 1), dark: srgb(0x2C, 0x2C, 0x2E, 1))
             #else
                 /// The primary grouped background color that adapts to the current appearance.
                 /// Use for grouped content like table view sections.
@@ -231,33 +219,25 @@
                 ///
                 /// tvOS has no `UIColor.systemFill`, so this uses iOS's light (`rgb(120, 120, 128)` at 20% opacity)
                 /// and dark (`rgb(120, 120, 128)` at 36% opacity) values.
-                static var systemFill: Color {
-                    adaptive(light: srgb(120, 120, 128, 0.2), dark: srgb(120, 120, 128, 0.36))
-                }
+                static let systemFill = adaptive(light: srgb(120, 120, 128, 0.2), dark: srgb(120, 120, 128, 0.36))
 
                 /// The secondary system fill color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.secondarySystemFill`, so this uses iOS's light (`rgb(120, 120, 128)` at 16% opacity)
                 /// and dark (`rgb(120, 120, 128)` at 32% opacity) values.
-                static var secondarySystemFill: Color {
-                    adaptive(light: srgb(120, 120, 128, 0.16), dark: srgb(120, 120, 128, 0.32))
-                }
+                static let secondarySystemFill = adaptive(light: srgb(120, 120, 128, 0.16), dark: srgb(120, 120, 128, 0.32))
 
                 /// The tertiary system fill color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.tertiarySystemFill`, so this uses iOS's light (`rgb(118, 118, 128)` at 12% opacity)
                 /// and dark (`rgb(118, 118, 128)` at 24% opacity) values.
-                static var tertiarySystemFill: Color {
-                    adaptive(light: srgb(118, 118, 128, 0.12), dark: srgb(118, 118, 128, 0.24))
-                }
+                static let tertiarySystemFill = adaptive(light: srgb(118, 118, 128, 0.12), dark: srgb(118, 118, 128, 0.24))
 
                 /// The quaternary system fill color that adapts to the current appearance.
                 ///
                 /// tvOS has no `UIColor.quaternarySystemFill`, so this uses iOS's light (`rgb(116, 116, 128)` at 8% opacity)
                 /// and dark (`rgb(118, 118, 128)` at 18% opacity) values.
-                static var quaternarySystemFill: Color {
-                    adaptive(light: srgb(116, 116, 128, 0.08), dark: srgb(118, 118, 128, 0.18))
-                }
+                static let quaternarySystemFill = adaptive(light: srgb(116, 116, 128, 0.08), dark: srgb(118, 118, 128, 0.18))
             #else
                 /// The primary system fill color that adapts to the current appearance.
                 /// Use for thin and small shapes.
@@ -387,9 +367,7 @@
             /// An opaque separator color that adapts to the current appearance.
             ///
             /// AppKit has no opaque separator color, so this uses UIKit's light (`#C6C6C8`) and dark (`#38383A`) values.
-            static var opaqueSeparator: Color {
-                adaptive(light: srgb(0xC6, 0xC6, 0xC8), dark: srgb(0x38, 0x38, 0x3A))
-            }
+            static let opaqueSeparator = adaptive(light: srgb(0xC6, 0xC6, 0xC8), dark: srgb(0x38, 0x38, 0x3A))
 
             // MARK: - Background Colors
 
@@ -399,14 +377,16 @@
             }
 
             /// The secondary system background color that adapts to the current appearance.
-            static var secondarySystemBackground: Color {
-                Color(nsColor: .controlBackgroundColor)
-            }
+            ///
+            /// AppKit's background colors can all have the same value, so this uses UIKit's light (`#F2F2F7`) and
+            /// elevated dark (`#2C2C2E`) values to stand out from ``systemBackground``.
+            static let secondarySystemBackground = adaptive(light: srgb(0xF2, 0xF2, 0xF7), dark: srgb(0x2C, 0x2C, 0x2E))
 
             /// The tertiary system background color that adapts to the current appearance.
-            static var tertiarySystemBackground: Color {
-                Color(nsColor: .textBackgroundColor)
-            }
+            ///
+            /// AppKit's background colors can all have the same value, so this uses the light value of ``systemGray5``
+            /// (`#E5E5EA`) and UIKit's elevated dark value (`#3A3A3C`) to stand out from the other levels.
+            static let tertiarySystemBackground = adaptive(light: srgb(0xE5, 0xE5, 0xEA), dark: srgb(0x3A, 0x3A, 0x3C))
 
             // MARK: - Grouped Background Colors
 
@@ -416,13 +396,17 @@
             }
 
             /// The secondary grouped background color that adapts to the current appearance.
+            ///
+            /// On macOS the grouped levels match the plain ones, so this is ``secondarySystemBackground``.
             static var secondarySystemGroupedBackground: Color {
-                Color(nsColor: .controlBackgroundColor)
+                secondarySystemBackground
             }
 
             /// The tertiary grouped background color that adapts to the current appearance.
+            ///
+            /// On macOS the grouped levels match the plain ones, so this is ``tertiarySystemBackground``.
             static var tertiarySystemGroupedBackground: Color {
-                Color(nsColor: .textBackgroundColor)
+                tertiarySystemBackground
             }
 
             // MARK: - Fill Colors
@@ -481,37 +465,27 @@
             /// A secondary gray color that adapts to the current appearance.
             ///
             /// AppKit has no `systemGray2`, so this uses UIKit's light (`#AEAEB2`) and dark (`#636366`) values.
-            static var systemGray2: Color {
-                adaptive(light: srgb(0xAE, 0xAE, 0xB2), dark: srgb(0x63, 0x63, 0x66))
-            }
+            static let systemGray2 = adaptive(light: srgb(0xAE, 0xAE, 0xB2), dark: srgb(0x63, 0x63, 0x66))
 
             /// A tertiary gray color that adapts to the current appearance.
             ///
             /// AppKit has no `systemGray3`, so this uses UIKit's light (`#C7C7CC`) and dark (`#48484A`) values.
-            static var systemGray3: Color {
-                adaptive(light: srgb(0xC7, 0xC7, 0xCC), dark: srgb(0x48, 0x48, 0x4A))
-            }
+            static let systemGray3 = adaptive(light: srgb(0xC7, 0xC7, 0xCC), dark: srgb(0x48, 0x48, 0x4A))
 
             /// A quaternary gray color that adapts to the current appearance.
             ///
             /// AppKit has no `systemGray4`, so this uses UIKit's light (`#D1D1D6`) and dark (`#3A3A3C`) values.
-            static var systemGray4: Color {
-                adaptive(light: srgb(0xD1, 0xD1, 0xD6), dark: srgb(0x3A, 0x3A, 0x3C))
-            }
+            static let systemGray4 = adaptive(light: srgb(0xD1, 0xD1, 0xD6), dark: srgb(0x3A, 0x3A, 0x3C))
 
             /// A quinary gray color that adapts to the current appearance.
             ///
             /// AppKit has no `systemGray5`, so this uses UIKit's light (`#E5E5EA`) and dark (`#2C2C2E`) values.
-            static var systemGray5: Color {
-                adaptive(light: srgb(0xE5, 0xE5, 0xEA), dark: srgb(0x2C, 0x2C, 0x2E))
-            }
+            static let systemGray5 = adaptive(light: srgb(0xE5, 0xE5, 0xEA), dark: srgb(0x2C, 0x2C, 0x2E))
 
             /// A senary gray color that adapts to the current appearance.
             ///
             /// AppKit has no `systemGray6`, so this uses UIKit's light (`#F2F2F7`) and dark (`#1C1C1E`) values.
-            static var systemGray6: Color {
-                adaptive(light: srgb(0xF2, 0xF2, 0xF7), dark: srgb(0x1C, 0x1C, 0x1E))
-            }
+            static let systemGray6 = adaptive(light: srgb(0xF2, 0xF2, 0xF7), dark: srgb(0x1C, 0x1C, 0x1E))
 
             /// Returns a color that uses `dark` under a dark appearance and `light` otherwise.
             private static func adaptive(light: NSColor, dark: NSColor) -> Color {

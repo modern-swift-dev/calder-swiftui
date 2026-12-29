@@ -8,7 +8,7 @@
 
         // MARK: - System Gray Colors
 
-        #if os(macOS) || os(iOS)
+        #if os(macOS) || os(iOS) || os(tvOS)
             @MainActor
             @Test(arguments: [ColorScheme.light, .dark])
             func `system gray levels are distinct`(_ scheme: ColorScheme) {
@@ -110,6 +110,53 @@
                 #expect(resolve(color, in: .light) != resolve(color, in: .dark))
             }
         #endif
+
+        // MARK: - Background Colors
+
+        #if os(macOS)
+            @MainActor
+            @Test(arguments: [ColorScheme.light, .dark])
+            func `background levels are distinct`(_ scheme: ColorScheme) {
+                let levels: [Color] = [.systemBackground, .secondarySystemBackground, .tertiarySystemBackground]
+                #expect(Set(levels.map { resolve($0, in: scheme) }).count == levels.count)
+            }
+
+            @MainActor
+            @Test(arguments: [ColorScheme.light, .dark])
+            func `grouped background levels are distinct`(_ scheme: ColorScheme) {
+                let levels: [Color] = [.systemGroupedBackground, .secondarySystemGroupedBackground, .tertiarySystemGroupedBackground]
+                #expect(Set(levels.map { resolve($0, in: scheme) }).count == levels.count)
+            }
+        #endif
+
+        // MARK: - Equality
+
+        @Test func `every system color equals itself`() {
+            for (first, second) in zip(Self.systemColors(), Self.systemColors()) {
+                #expect(first.color == second.color, "\(first.name)")
+            }
+        }
+
+        /// Reads every system color, so that two calls compare the results of separate accesses.
+        private static func systemColors() -> [(name: String, color: Color)] {
+            [
+                ("systemGray", .systemGray), ("systemGray2", .systemGray2), ("systemGray3", .systemGray3),
+                ("systemGray4", .systemGray4), ("systemGray5", .systemGray5), ("systemGray6", .systemGray6),
+                ("label", .label), ("secondaryLabel", .secondaryLabel),
+                ("tertiaryLabel", .tertiaryLabel), ("quaternaryLabel", .quaternaryLabel),
+                ("link", .link), ("placeholderText", .placeholderText),
+                ("separator", .separator), ("opaqueSeparator", .opaqueSeparator),
+                ("systemBackground", .systemBackground),
+                ("secondarySystemBackground", .secondarySystemBackground),
+                ("tertiarySystemBackground", .tertiarySystemBackground),
+                ("systemGroupedBackground", .systemGroupedBackground),
+                ("secondarySystemGroupedBackground", .secondarySystemGroupedBackground),
+                ("tertiarySystemGroupedBackground", .tertiarySystemGroupedBackground),
+                ("systemFill", .systemFill), ("secondarySystemFill", .secondarySystemFill),
+                ("tertiarySystemFill", .tertiarySystemFill), ("quaternarySystemFill", .quaternarySystemFill),
+                ("lightText", .lightText), ("darkText", .darkText)
+            ]
+        }
 
         // MARK: - Helpers
 
