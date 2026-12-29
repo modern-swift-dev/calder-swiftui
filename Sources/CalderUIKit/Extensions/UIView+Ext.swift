@@ -112,9 +112,13 @@
 
         public extension UIView {
             /// Takes a screenshot of the view.
-            /// - Returns: An `UIImage` representing the screenshot of the view.
+            ///
+            /// The image shows the visible part of a scrolled view, such as a table, at its current position. It leaves
+            /// out the view's own `transform`: a scaled or rotated view gives an image of its whole content as it was
+            /// before the transform.
+            /// - Returns: An image with the size of the view's `bounds`, in points.
             func takeScreenshot() -> UIImage {
-                let renderer = UIGraphicsImageRenderer(size: frame.size, format: UIGraphicsImageRendererFormat.transparent())
+                let renderer = UIGraphicsImageRenderer(bounds: bounds, format: UIGraphicsImageRendererFormat.transparent())
                 return renderer.image { [weak self] context in
                     self?.layer.render(in: context.cgContext)
                 }

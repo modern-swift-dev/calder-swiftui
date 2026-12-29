@@ -210,6 +210,59 @@
                 #expect(screenshot.size.width == 100)
                 #expect(screenshot.size.height == 100)
             }
+
+            /// The pixel of `image` at a point, measured from its top-left corner.
+            private func pixel(of image: UIImage, x: CGFloat, y: CGFloat) throws -> RGBABitmap.Pixel {
+                let bitmap = try #require(image.cgImage.flatMap(RGBABitmap.init(image:)))
+                return bitmap.pixel(x: Int(x * image.scale), y: Int(y * image.scale))
+            }
+
+            /// Adds a red, a green and a blue square of 100 points below each other, starting at the top.
+            private func addRows(to view: UIView) {
+                for (index, color) in [UIColor(red: 1, green: 0, blue: 0, alpha: 1), UIColor(red: 0, green: 1, blue: 0, alpha: 1), UIColor(red: 0, green: 0, blue: 1, alpha: 1)].enumerated() {
+                    let row = UIView(frame: CGRect(x: 0, y: index * 100, width: 100, height: 100))
+                    row.backgroundColor = color
+                    view.addSubview(row)
+                }
+            }
+
+            @Test(arguments: [
+                (0, RGBABitmap.Pixel.red, RGBABitmap.Pixel.red),
+                (40, .red, .green),
+                (100, .green, .green),
+                (200, .blue, .blue)
+            ])
+            func `take screenshot of a scrolled view shows what is on screen`(
+                offset: CGFloat,
+                top: RGBABitmap.Pixel,
+                bottom: RGBABitmap.Pixel
+            ) throws {
+                let scrollView = UIScrollView(frame: CGRect(x: 20, y: 30, width: 100, height: 100))
+                scrollView.showsVerticalScrollIndicator = false
+                scrollView.contentSize = CGSize(width: 100, height: 300)
+                addRows(to: scrollView)
+                scrollView.contentOffset = CGPoint(x: 0, y: offset)
+
+                let screenshot = scrollView.takeScreenshot()
+
+                #expect(screenshot.size == CGSize(width: 100, height: 100))
+                #expect(try pixel(of: screenshot, x: 50, y: 10) == top)
+                #expect(try pixel(of: screenshot, x: 50, y: 80) == bottom)
+            }
+
+            @Test(arguments: [CGAffineTransform(scaleX: 2, y: 2), CGAffineTransform(scaleX: 0.5, y: 0.5), CGAffineTransform(rotationAngle: .pi / 2)])
+            func `take screenshot of a transformed view contains its whole content`(transform: CGAffineTransform) throws {
+                let view = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 300))
+                addRows(to: view)
+                view.transform = transform
+
+                let screenshot = view.takeScreenshot()
+
+                #expect(screenshot.size == CGSize(width: 100, height: 300))
+                #expect(try pixel(of: screenshot, x: 5, y: 5) == .red)
+                #expect(try pixel(of: screenshot, x: 50, y: 150) == .green)
+                #expect(try pixel(of: screenshot, x: 95, y: 295) == .blue)
+            }
         }
     #endif
 

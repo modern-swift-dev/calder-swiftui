@@ -12,6 +12,7 @@
 - `MapClusteringController.clusterize(newAnnotations:...)` leaves an annotation that is already displayed on the map, instead of removing it and adding it again. If you change such an annotation's data, update its view, or post KVO changes for its `coordinate`, `title`, and `subtitle` (#218).
 - The `longitudeDeltaDiffToleranceFactor` of `MapClusteringController` is a fraction of the visible longitude span instead of degrees. With the default of `0.015`, a zoom re-clusters when it changes the span by more than 1.5% (#217).
 - `UIViewController.fadeIn(in:)` pins the view to the parent's view, as `transition` does. It used to keep the view's size, which could overflow the parent. Remove constraints you add to the view yourself, or use `addChildViewController` to keep them (#262).
+- `UIView.takeScreenshot()` returns an image with the size of the view's `bounds` instead of its `frame`, so the image of a scaled or rotated view contains its whole content without the transform. Images of views without a transform keep their size (#265).
 
 ### Deprecations
 
@@ -63,6 +64,7 @@
 - Child view controller transitions and fades can overlap: the child requested last stays, and is visible. Reversing a `transition` before it finished left an empty container, `fadeIn` during a `fadeOut` removed the child again, and a child moved to another parent was pulled out of it. `transition` also calls its completion when both children are the same, and a removed child gets its opacity back, so `addChildViewController` shows it again (#262).
 - `UIView.isLayoutRtL` reports the direction UIKit lays out the view in. In a right-to-left app it was `true` for every view, including media controls and views forced to left-to-right (#263).
 - `DelegatingSplitViewController` asks the visible child for the home indicator and screen-edge preferences after the display mode changes. They used to come from the child that was visible before. A collapsed split view with plain view controllers as columns asks the one on screen instead of the primary, and one with three columns asks the supplementary column when that is shown over the secondary (#264).
+- `UIView.takeScreenshot()` shows the visible part of a scrolled view. The image used to be shifted by the scroll position, and blank once a view was scrolled by its own height (#265).
 
 ### Packaging, tooling, and documentation
 

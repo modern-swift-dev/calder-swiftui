@@ -127,6 +127,8 @@ Pass `limit: 0` for no limit. The call throws `ImagePickerError.alreadyPresentin
 
 `UIView.isLayoutRtL` is now the view's effective layout direction. In a right-to-left app it used to be `true` for every view; it's now `false` for views with the `.playback`, `.spatial`, or `.forceLeftToRight` semantic attribute, and for views whose traits override the direction. To read the direction of the app, use `UIApplication.shared.userInterfaceLayoutDirection`.
 
+`UIView.takeScreenshot()` now has the size of the view's `bounds` instead of its `frame`, which differ only for a view with a `transform`. A view scaled by 2 gives an image with its original size and whole content, instead of one twice as large with the content in a corner. The image of a scrolled view shows what is on screen, so remove code that resets the scroll position first.
+
 ### Geometry and drawing
 
 The `CGRect` corner, mid-edge, and `center` helpers now account for the rectangle's origin. `topLeft` returns `(minX, minY)` instead of `.zero`, `topRight` and `bottomLeft` use `minY` and `minX`, and `center` returns `(midX, midY)` instead of `(minX, midY)`.
