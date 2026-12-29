@@ -15,6 +15,10 @@ the changes in each release across all Calder modules.
 
 `UIColor` and `NSColor` `init(rgb:alpha:)`, `init(rgba:)`, `init(hsv:alpha:)`, and `init(hsva:)` return `nil` for strings with non-hexadecimal digits or the wrong number of digits instead of producing black or white. Accepted strings have an optional `#`, `0x`, or `0X` prefix and no whitespace. Hex output rounds each channel and clamps wide-gamut values, and `brighten` and `dim` keep the color's alpha.
 
+### Derived colors
+
+`lighten`, `darken`, `blend`, `brighten`, and `dim` on `UIColor` and `NSColor` return a dynamic color when a source color is dynamic, so the result follows the appearance instead of keeping the one it was created in. Read its components in the appearance you need, for example with `resolvedColor(with:)`. Two dynamic colors created by separate calls aren't equal, even with the same arguments; keep the color if you compare it. Colors derived from fixed colors are fixed and compare equal as before.
+
 ### Maps and location
 
 `MapClusteringController.clusterize(newAnnotations:removedAnnotations:clusterOnlyIfMoreThan:completion:)` now clusters only when there are *more than* `clusterOnlyIfMoreThan` annotations, as the parameter name says. It previously clustered at that count or above, so the default of `20` now starts clustering at 21 annotations. Pass one less to keep the previous threshold.

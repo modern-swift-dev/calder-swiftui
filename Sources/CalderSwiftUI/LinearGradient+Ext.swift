@@ -5,6 +5,8 @@
     public extension LinearGradient {
 
         /// Creates a gradient from a color to a darker version of it.
+        ///
+        /// If the color is dynamic, both ends of the gradient follow the appearance.
         /// - Parameters:
         ///   - color: The color at the start of the gradient.
         ///   - amount: How far the end color is blended towards black; see ``SwiftUICore/Color/darken(amount:)``.
@@ -28,6 +30,8 @@
         }
 
         /// Creates a gradient from a color to a lighter version of it.
+        ///
+        /// If the color is dynamic, both ends of the gradient follow the appearance.
         /// - Parameters:
         ///   - color: The color at the start of the gradient.
         ///   - amount: How far the end color is blended towards white; see ``SwiftUICore/Color/lighten(amount:)``.

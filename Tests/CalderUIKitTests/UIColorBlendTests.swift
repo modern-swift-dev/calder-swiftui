@@ -222,6 +222,46 @@
                 dimmed.getHue(nil, saturation: nil, brightness: &resultBrightness, alpha: nil)
                 #expect(isApproximatelyEqual(resultBrightness, 0.0))
             }
+
+            // MARK: - Dynamic colors
+
+            #if !os(watchOS)
+                @Test func `colors derived from a dynamic color follow the appearance`() {
+                    let base = Self.dynamicGray(light: 0.8, dark: 0.2)
+
+                    #expect(redLevels(base.darken(0.5)) == [0.4, 0.1])
+                    #expect(redLevels(base.lighten(0.5)) == [0.9, 0.6])
+                    #expect(redLevels(base.brighten(0.25)) == [1, 0.25])
+                    #expect(redLevels(base.dim(0.5)) == [0.4, 0.1])
+                }
+
+                @Test func `blending a fixed color with a dynamic color follows the appearance`() {
+                    let fixed = UIColor(red: 0.4, green: 0.4, blue: 0.4, alpha: 1)
+
+                    #expect(redLevels(fixed.blend(with: Self.dynamicGray(light: 0.8, dark: 0.2), intensity: 0.5)) == [0.6, 0.3])
+                }
+
+                private static func dynamicGray(light: CGFloat, dark: CGFloat) -> UIColor {
+                    UIColor { traits in
+                        let level = traits.userInterfaceStyle == .dark ? dark : light
+                        return UIColor(red: level, green: level, blue: level, alpha: 1)
+                    }
+                }
+
+                /// The red component of `color` in the light and dark appearances, rounded to three decimals.
+                private func redLevels(_ color: UIColor) -> [CGFloat] {
+                    [UIUserInterfaceStyle.light, .dark].map { style in
+                        let resolved = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+                        return (getComponents(resolved).r * 1000).rounded() / 1000
+                    }
+                }
+            #endif
+
+            @Test func `colors derived from a fixed color are equal`() {
+                let fixed = UIColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 1)
+                #expect(fixed.darken(0.5) == fixed.darken(0.5))
+                #expect(fixed.brighten(0.5) == fixed.brighten(0.5))
+            }
         }
     #endif
 

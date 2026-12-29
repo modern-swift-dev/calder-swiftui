@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixes
+
+- Colours made with `darken`, `lighten`, `brighten`, `dim`, and `blend` from a dynamic colour, such as a system or asset colour, follow the light or dark appearance, as do `LinearGradient(darken:)`, `LinearGradient(lighten:)`, and the `ThemeColor` initialisers that use them. They used to keep the appearance they were created in, so a gradient could run from near-black to near-white after a switch to dark mode (#252).
+
 ### Packaging, tooling, and documentation
 
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).

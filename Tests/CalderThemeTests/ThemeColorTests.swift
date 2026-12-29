@@ -3,6 +3,11 @@
     import Foundation
     import SwiftUI
     import Testing
+    #if canImport(UIKit)
+        import UIKit
+    #elseif canImport(AppKit)
+        import AppKit
+    #endif
 
     struct ThemeColorTests {
         /// A colour with room to move in both directions so lightening and darkening are observable.
@@ -148,6 +153,28 @@
             #expect(darkContrastColor != base)
             #expect(lightContrastColor != darkContrastColor)
         }
+
+        #if !os(watchOS)
+            @MainActor
+            @Test func `colours derived from a dynamic base follow the appearance`() {
+                // 80% grey in light mode and 20% grey in dark mode.
+                #if canImport(UIKit)
+                    let base = Color(uiColor: UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.2 : 0.8, alpha: 1) })
+                #else
+                    let base = Color(nsColor: NSColor(name: nil) {
+                        let level = $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? 0.2 : 0.8
+                        return NSColor(srgbRed: level, green: level, blue: level, alpha: 1)
+                    })
+                #endif
+                var environment = EnvironmentValues()
+                environment.colorScheme = .dark
+
+                let darkened = ThemeColor(darken: base, ratio: 0.5).getColor(scheme: .dark)
+                let lightened = ThemeColor(lighten: base, ratio: 0.5).getColor(scheme: .dark)
+                #expect(abs(darkened.resolve(in: environment).red - 0.1) < 0.01)
+                #expect(abs(lightened.resolve(in: environment).red - 0.6) < 0.01)
+            }
+        #endif
 
         // MARK: - Initialization: init(lighten:ratio:lightContrastRatio:darkContrastRatio:)
 
