@@ -35,6 +35,9 @@
 
             /// The theme
             @Environment(\.theme) private var theme
+            @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+            @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+            @State private var isRemeasuring = false
             private let nameText: LocalizableText
 
             /// The name or label for the date picker field.
@@ -181,11 +184,22 @@
                 return lowerBound ... Swift.max(lowerBound, max ?? Date.distantFuture)
             }
 
+            #if os(iOS) || os(visionOS)
+                /// The text size of the picker while it is measured again. It only has to differ from the actual one.
+                ///
+                /// SwiftUI measures a new compact picker while it still holds the current date, and keeps that width,
+                /// with blank space before the buttons, until the width of the picker's text changes. Switching to
+                /// this size and back makes SwiftUI measure it again, in the same layout pass. On regular width the
+                /// buttons are at the trailing edge anyway.
+                private var temporaryTypeSize: DynamicTypeSize {
+                    dynamicTypeSize == .large ? .medium : .large
+                }
+            #endif
+
             /// A ``FormFieldResponsive`` row holding the date picker: the name sits above the picker in a compact
             /// horizontal size class and beside it otherwise. The picker uses the compact style, except on watchOS.
             public var body: some View {
-                // On compact width the name sits above the picker. The compact picker reserves a width that
-                // varies with the current date, so beside it the name could be squeezed into mid-word breaks.
+                // On compact width the name sits above the picker, so a long date can't squeeze it into mid-word breaks.
                 FormFieldResponsive(
                     nameText: nameText,
                     mandatory: mandatory,
@@ -206,6 +220,11 @@
                     .transformEnvironment(\.locale) { $0 = locale ?? $0 }
                     .transformEnvironment(\.timeZone) { $0 = timeZone ?? $0 }
                     .transformEnvironment(\.calendar) { $0 = calendar ?? $0 }
+                    #if os(iOS) || os(visionOS)
+                        .dynamicTypeSize(isRemeasuring ? temporaryTypeSize : dynamicTypeSize)
+                        .onChange(of: horizontalSizeClass, initial: true) { isRemeasuring = horizontalSizeClass == .compact }
+                        .onChange(of: isRemeasuring) { isRemeasuring = false }
+                    #endif
                 }
             }
         }
