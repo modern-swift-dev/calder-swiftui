@@ -5,7 +5,7 @@
     import UIKit
     import UserNotifications
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.serialized, .timeLimit(.minutes(1)))
     @MainActor struct UserNotificationServiceTests {
         private final class Delegate: UserNotificationServiceDelegate {
             func willPresent(notification: UNNotification, completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
@@ -27,6 +27,32 @@
 
             func provisionalNotificationContent() -> UNNotificationContent? {
                 nil
+            }
+        }
+
+        /// Stands in for the notification center of an app whose user hasn't been asked yet. The test process can't
+        /// use the real one, because it isn't an app.
+        private final class UnansweredNotificationCenter: NSObject {
+            private final class Settings: NSObject {
+                @objc let authorizationStatus = UNAuthorizationStatus.notDetermined
+            }
+
+            private let allowed: Bool
+            private let error: any Error?
+
+            init(allowed: Bool, error: any Error?) {
+                self.allowed = allowed
+                self.error = error
+            }
+
+            @objc(getNotificationSettingsWithCompletionHandler:)
+            func getNotificationSettings(_ completion: @escaping (AnyObject) -> Void) {
+                completion(Settings())
+            }
+
+            @objc(requestAuthorizationWithOptions:completionHandler:)
+            func requestAuthorization(_: UInt, _ completion: @escaping (Bool, NSError?) -> Void) {
+                completion(allowed, error.map { $0 as NSError })
             }
         }
 
@@ -74,6 +100,42 @@
                     })
                 }
             }
+        }
+
+        @Test(arguments: [false, true]) func `answering the prompt is recorded immediately`(allowed: Bool) async throws {
+            let service = UserNotificationService(delegate: nil)
+            let replacement = try answerPrompt(allowed: allowed, error: nil)
+            defer { replacement.restore() }
+
+            try await service.updateNotificationEnabled(true)
+
+            #expect(service.hasRequestedAuthorization)
+            #expect(service.isEnabled == allowed)
+        }
+
+        @Test func `a request that fails before the answer isn't recorded`() async throws {
+            let service = UserNotificationService(delegate: nil)
+            let replacement = try answerPrompt(allowed: false, error: CocoaError(.userCancelled))
+            defer { replacement.restore() }
+
+            await #expect(throws: CocoaError.self) {
+                try await service.updateNotificationEnabled(true)
+            }
+
+            #expect(!service.hasRequestedAuthorization)
+            #expect(!service.isEnabled)
+        }
+
+        /// Answers the authorization request in place of the user, so the system never shows its prompt.
+        private func answerPrompt(allowed: Bool, error: any Error?) throws -> MethodReplacement {
+            let center = UnansweredNotificationCenter(allowed: allowed, error: error)
+            let current: @convention(block) (AnyObject) -> AnyObject = { _ in center }
+            let metaclass: AnyClass = try #require(object_getClass(UNUserNotificationCenter.self))
+            return try #require(MethodReplacement(
+                metaclass,
+                #selector(UNUserNotificationCenter.current),
+                with: current
+            ))
         }
 
         @Test func `repeated registration does not duplicate subscriptions`() {

@@ -100,6 +100,7 @@
 - An activity passed to `UIViewController.saveState(_:)` comes back when the system recreates a scene that uses `UIKitSceneDelegate` or `SwiftUISceneDelegate`, for example after it ended the app. The delegates didn't return it to UIKit, so it was never saved (#274).
 - `KeyboardObserver` counts a frame change of a local keyboard on screen as shown, so an observer created while the keyboard is up catches up at the next frame change (#275).
 - `KeyboardObserver.isHardwareKeyboard` is `true` on iPhone too when a hardware keyboard is connected (#275).
+- `UserNotificationService.hasRequestedAuthorization` is `true` as soon as the user has answered the prompt, whatever the answer. After a refusal it used to stay `false` until the app became active again (#276).
 
 ### Packaging, tooling, and documentation
 

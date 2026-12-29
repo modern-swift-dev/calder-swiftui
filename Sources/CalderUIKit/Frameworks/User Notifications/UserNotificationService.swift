@@ -49,6 +49,9 @@
             public weak var delegate: any UserNotificationServiceDelegate?
 
             /// A boolean indicating whether the app has requested notification authorization from the user.
+            ///
+            /// It's `true` once the user has answered the request, whatever the answer. It stays `false` when the
+            /// request fails before that.
             public private(set) var hasRequestedAuthorization: Bool = false
 
             /// A boolean indicating whether the app currently has notification permissions enabled by the user.
@@ -85,16 +88,15 @@
                                 isEnabled = false
                                 if delegate?.supportProvisionalNotificationState() == true {
                                     let authorized = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound, .provisional])
-
+                                    hasRequestedAuthorization = true
                                     if authorized {
-                                        hasRequestedAuthorization = true
                                         isEnabled = true
                                         sendProvisionalNotificationRequest()
                                     }
                                 } else {
                                     let authorized = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])
+                                    hasRequestedAuthorization = true
                                     if authorized {
-                                        hasRequestedAuthorization = true
                                         isEnabled = true
                                     }
                                 }
