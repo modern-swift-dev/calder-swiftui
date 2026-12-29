@@ -33,8 +33,8 @@
             /// Checks if the current point is near another point within a given tolerance.
             /// - Parameters:
             ///   - point: The other `CGPoint` to compare against.
-            ///   - tolerance: The maximum allowed difference in x and y coordinates for the points to be considered "near". Defaults to 15.0.
-            /// - Returns: `true` if the points are within the specified tolerance, `false` otherwise.
+            ///   - tolerance: The value that the differences in x and in y must both be less than for the points to be considered "near". Defaults to 15.0.
+            /// - Returns: `true` if both differences are less than the tolerance, `false` otherwise, also when one is equal to it.
             func isNear(other point: CGPoint, tolerance: CGFloat = 15.0) -> Bool {
                 let diffX = abs(x - point.x)
                 let diffY = abs(y - point.y)

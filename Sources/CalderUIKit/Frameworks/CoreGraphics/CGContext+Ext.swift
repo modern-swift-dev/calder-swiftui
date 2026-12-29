@@ -65,6 +65,8 @@
                 }
 
                 /// Draws a pie slice (arc) with a specified center, angles, radius, and color.
+                ///
+                /// The current path of the receiver is discarded, not painted.
                 /// - Parameters:
                 ///   - x: The X-coordinate of the center of the pie.
                 ///   - y: The Y-coordinate of the center of the pie.
@@ -82,6 +84,7 @@
                 ) {
                     saveGState()
                     setFillColor(color.cgColor)
+                    beginPath()
                     move(to: CGPoint(x: x, y: y))
 
                     addArc(
@@ -129,7 +132,8 @@
                 /// The text is drawn upright into the receiver, which is made the current UIKit or AppKit graphics
                 /// context for the duration of the call. The receiver is treated as flipped (top-left origin, as with
                 /// `UIGraphicsImageRenderer`) when its current transformation matrix inverts the y-axis, and as
-                /// unflipped (bottom-left origin, as with a bitmap `CGContext`) otherwise.
+                /// unflipped (bottom-left origin, as with a bitmap `CGContext`) otherwise. In a rotated context the
+                /// text is rotated, never mirrored.
                 /// Call this method on the thread that owns the receiver.
                 /// - Parameters:
                 ///   - text: The `NSString` to draw.
@@ -156,7 +160,8 @@
                     style.lineBreakMode = NSLineBreakMode.byTruncatingTail
                     style.alignment = NSTextAlignment.center
 
-                    let isFlipped = ctm.d < 0
+                    // The sign of the determinant tells whether the context is flipped at any rotation, unlike that of `d`.
+                    let isFlipped = ctm.a * ctm.d - ctm.b * ctm.c < 0
                     #if os(macOS) && !targetEnvironment(macCatalyst)
                         NSGraphicsContext.saveGraphicsState()
                         NSGraphicsContext.current = NSGraphicsContext(cgContext: self, flipped: isFlipped)
@@ -189,7 +194,7 @@
                 /// The star alternates `nbPoint` outer tips with inner vertices. Its outer radius is half the
                 /// shorter side of `rect`, so the star stays inside the rectangle. The first tip points toward
                 /// `rect.minY`, which is up in UIKit's flipped coordinate system. Nothing is drawn when `nbPoint`
-                /// is `0`.
+                /// is `0`. Otherwise the current path of the receiver is discarded, not painted.
                 /// - Parameters:
                 ///   - rect: The `CGRect` defining the bounding box for the star.
                 ///   - color: The `CalderPlatformColor` to fill the star with.
@@ -211,6 +216,7 @@
                     let step = Double.pi / Double(nbPoint)
 
                     setFillColor(color.cgColor)
+                    beginPath()
 
                     for index in 0 ..< 2 * Int(nbPoint) {
                         let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius

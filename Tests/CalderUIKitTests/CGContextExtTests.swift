@@ -137,6 +137,16 @@
                 #expect(context.width == 100)
             }
 
+            @Test func `draw pie paints only its own shape`() throws {
+                let bitmap = try #require(RGBABitmap(width: 100, height: 100))
+                bitmap.context.addRect(CGRect(0.0, 0.0, 20.0, 20.0))
+
+                bitmap.context.drawPie(x: 70.0, y: 70.0, start: 0.0, end: 360.0, radius: 20.0, color: CalderPlatformColor.red)
+
+                #expect(bitmap.pixel(atContextPoint: CGPoint(x: 10.5, y: 10.5)) == .clear)
+                #expect(bitmap.pixel(atContextPoint: CGPoint(x: 70.5, y: 70.5)) == .red)
+            }
+
             // MARK: - drawSquare Tests
 
             @Test func `draw square strokes over the fill`() throws {
@@ -213,6 +223,47 @@
                 #expect(inkPerRow[top + 2] > 3 * inkPerRow[bottom - 2], "rows: \(inkPerRow[top + 2]) vs \(inkPerRow[bottom - 2])")
             }
 
+            @Test(arguments: [false, true], [0, 45, 90, 135, 180, 225, 270, 315, -90] as [CGFloat])
+            func `draw text is never mirrored in rotated contexts`(flipped: Bool, degrees: CGFloat) throws {
+                let bitmap = try #require(RGBABitmap(width: 200, height: 200))
+                let context = bitmap.context
+                if flipped {
+                    context.translateBy(x: 0, y: 200)
+                    context.scaleBy(x: 1, y: -1)
+                }
+                context.translateBy(x: 100, y: 100)
+                context.rotate(by: degrees * .pi / 180)
+
+                context.drawText(
+                    text: "L",
+                    rect: CGRect(-60.0, -60.0, 120.0, 120.0),
+                    font: CalderPlatformFont.boldSystemFont(ofSize: 80),
+                    color: CalderPlatformColor.black
+                )
+
+                // The inked points in the rotated coordinates that the text was drawn in.
+                let ink = (0 ..< 200).flatMap { y -> [CGPoint] in
+                    (0 ..< 200).filter { bitmap.pixel(x: $0, y: y).alpha > 127 }.map { x in
+                        CGPoint(x: Double(x) + 0.5, y: 199.5 - Double(y)).applying(context.ctm.inverted())
+                    }
+                }
+                let xs = ink.map(\.x)
+                let ys = ink.map(\.y)
+                let left = try #require(xs.min())
+                let right = try #require(xs.max())
+                let low = try #require(ys.min())
+                let high = try #require(ys.max())
+                let centroid = CGPoint(x: xs.reduce(0, +) / CGFloat(ink.count), y: ys.reduce(0, +) / CGFloat(ink.count))
+
+                // Most of an "L" is at its left, in the stem, and at its bottom, which has the higher y when flipped.
+                #expect(centroid.x < (left + right) / 2 - 3)
+                if flipped {
+                    #expect(centroid.y > (low + high) / 2 + 3)
+                } else {
+                    #expect(centroid.y < (low + high) / 2 - 3)
+                }
+            }
+
             @Test func `draw text empty string paints nothing`() throws {
                 let bitmap = try #require(RGBABitmap(width: 100, height: 100))
 
@@ -274,6 +325,16 @@
                 let total = bitmap.paintedPixelCount(inContextRect: CGRect(0, 0, 100, 100))
                 #expect(total > 0)
                 #expect(bitmap.paintedPixelCount(inContextRect: rect) == total)
+            }
+
+            @Test func `draw star paints only its own shape`() throws {
+                let bitmap = try #require(RGBABitmap(width: 100, height: 100))
+                bitmap.context.addRect(CGRect(0.0, 0.0, 20.0, 20.0))
+
+                bitmap.context.drawStar(rect: CGRect(50.0, 50.0, 40.0, 40.0), color: CalderPlatformColor.red)
+
+                #expect(bitmap.pixel(atContextPoint: CGPoint(x: 10.5, y: 10.5)) == .clear)
+                #expect(bitmap.pixel(atContextPoint: CGPoint(x: 70.5, y: 70.5)) == .red)
             }
 
             // MARK: - Deprecated names

@@ -30,6 +30,7 @@
 
 ### Fixes
 
+- `CGContext.drawText(text:rect:font:color:)` no longer mirrors the text when the context is rotated by more than 90 degrees. `drawPie` and `drawStar` paint only their own shape, not a path that was already in progress in the context. The documentation of `CGPoint.isNear(other:tolerance:)` says that the differences must be less than the tolerance, which was always the case (#251).
 - `AVAsset.thumbnail(url:at:)` and `thumbnailData(url:at:)` return the frame at the requested time instead of a nearby keyframe, which could be seconds away. Cancelling the task stops loading and decoding the video and throws a `CancellationError` (#250).
 - The `CIImage` helpers that export a `UIImage` with metadata save rotated and mirrored photos upright, whatever orientation the metadata contains or omits. Without one the photo was saved sideways and its rotation was lost. These helpers and the HEIF ones also export a `UIImage` backed by a `CIImage`, such as the result of a filter, instead of failing (#248).
 - `UIImage.withColorMasked(_:_:)` changes only the pixels that match. In an image without an alpha channel, such as a JPEG, the others became translucent and took on the substitute colour, which also left a fringe on antialiased edges. Translucent pixels are compared by their own colour, and rotated images and SF Symbols keep their shape. `ColorRanges(_:_:)` matches the colour it was built from, also when a component isn't a whole number out of 255, as in `UIColor.orange` (#247).
