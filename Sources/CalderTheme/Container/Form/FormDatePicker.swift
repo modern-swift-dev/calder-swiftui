@@ -70,12 +70,12 @@
             public let min: Date?
             /// The maximum selectable date. If `nil`, `Date.distantFuture` is used.
             public let max: Date?
-            /// The locale to use for formatting dates and times in the picker. Defaults to `Locale.current`.
-            public let locale: Locale
-            /// The time zone to use for date calculations in the picker. Defaults to `TimeZone.current`.
-            public let timeZone: TimeZone
-            /// The calendar to use for date calculations in the picker. Defaults to `Calendar.current`.
-            public let calendar: Calendar
+            /// The locale to use for formatting dates and times in the picker, or `nil` to follow the environment.
+            public let locale: Locale?
+            /// The time zone to use for date calculations in the picker, or `nil` to follow the environment.
+            public let timeZone: TimeZone?
+            /// The calendar to use for date calculations in the picker, or `nil` to follow the environment.
+            public let calendar: Calendar?
 
             /// Initializes a new `FormDatePicker` view.
             ///
@@ -86,9 +86,9 @@
             ///   - min: The earliest selectable date. Defaults to `nil` (no minimum).
             ///   - max: The latest selectable date. Defaults to `nil` (no maximum). When `max` is earlier
             ///     than the minimum, only the minimum date is selectable.
-            ///   - locale: The locale to use for date formatting. Defaults to `Locale.current`.
-            ///   - timeZone: The time zone for the date picker. Defaults to `TimeZone.current`.
-            ///   - calendar: The calendar for the date picker. Defaults to `Calendar.current`.
+            ///   - locale: The locale to use for date formatting. Defaults to `nil`, which follows the environment.
+            ///   - timeZone: The time zone for the date picker. Defaults to `nil`, which follows the environment.
+            ///   - calendar: The calendar for the date picker. Defaults to `nil`, which follows the environment.
             ///   - value: A binding to the `Date` property that stores the selected date.
             public init(
                 name: String,
@@ -96,9 +96,9 @@
                 mode: Mode = .dateAndTime,
                 min: Date? = nil,
                 max: Date? = nil,
-                locale: Locale = .current,
-                timeZone: TimeZone = .current,
-                calendar: Calendar = .current,
+                locale: Locale? = nil,
+                timeZone: TimeZone? = nil,
+                calendar: Calendar? = nil,
                 value: Binding<Date>
             ) {
                 self.init(
@@ -125,9 +125,9 @@
             ///   - min: The earliest selectable date. Defaults to `nil` (no minimum).
             ///   - max: The latest selectable date. Defaults to `nil` (no maximum). When `max` is earlier
             ///     than the minimum, only the minimum date is selectable.
-            ///   - locale: The locale to use for date formatting. Defaults to `Locale.current`.
-            ///   - timeZone: The time zone for the date picker. Defaults to `TimeZone.current`.
-            ///   - calendar: The calendar for the date picker. Defaults to `Calendar.current`.
+            ///   - locale: The locale to use for date formatting. Defaults to `nil`, which follows the environment.
+            ///   - timeZone: The time zone for the date picker. Defaults to `nil`, which follows the environment.
+            ///   - calendar: The calendar for the date picker. Defaults to `nil`, which follows the environment.
             ///   - value: A binding to the `Date` property that stores the selected date.
             public init(
                 name: LocalizedStringResource,
@@ -135,9 +135,9 @@
                 mode: Mode = .dateAndTime,
                 min: Date? = nil,
                 max: Date? = nil,
-                locale: Locale = .current,
-                timeZone: TimeZone = .current,
-                calendar: Calendar = .current,
+                locale: Locale? = nil,
+                timeZone: TimeZone? = nil,
+                calendar: Calendar? = nil,
                 value: Binding<Date>
             ) {
                 self.init(
@@ -159,9 +159,9 @@
                 mode: Mode,
                 min: Date?,
                 max: Date?,
-                locale: Locale,
-                timeZone: TimeZone,
-                calendar: Calendar,
+                locale: Locale?,
+                timeZone: TimeZone?,
+                calendar: Calendar?,
                 value: Binding<Date>
             ) {
                 self.nameText = nameText
@@ -203,9 +203,9 @@
                     .datePickerStyle(.compact)
                     #endif
                     .labelsHidden()
-                    .environment(\.locale, locale)
-                    .environment(\.timeZone, timeZone)
-                    .environment(\.calendar, calendar)
+                    .transformEnvironment(\.locale) { $0 = locale ?? $0 }
+                    .transformEnvironment(\.timeZone) { $0 = timeZone ?? $0 }
+                    .transformEnvironment(\.calendar) { $0 = calendar ?? $0 }
                 }
             }
         }

@@ -120,6 +120,11 @@ variant keep their colors. If you want a button to keep its normal colors, leave
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).
 
+`FormDatePicker` takes its locale, calendar, and time zone from the environment, as `DatePicker` does, so its dates
+are in the same language as its name. It used to take them from the process. Pass `locale: .current`,
+`timeZone: .current`, or `calendar: .current` to keep that. Its `locale`, `timeZone`, and `calendar` properties are
+now optional, and `nil` when you don't pass a value.
+
 At accessibility text sizes, ``FormField`` and ``FormSwitch`` put the name above the content, and ``FormHeader``
 shows its whole title on several lines. Smaller text sizes keep the previous layout.
 

@@ -43,11 +43,13 @@
 - The default size of `FramedIcon` and the icon of a card-style `ListRow` grow with Dynamic Type. Pass a `size` to `FramedIcon` to keep it fixed (#241).
 - At accessibility text sizes, `FormField` and `FormSwitch` put the name above the content instead of breaking it in the middle of a word, and `FormHeader` shows its whole title on several lines instead of cutting it off (#242).
 - `FramedIcon` draws a background passed by the caller at full opacity instead of half, which also weakened the contrast of the icon. The default background looks the same. Pass `background.opacity(0.5)` to keep the previous look (#243).
+- `FormDatePicker` follows the environment's locale, calendar, and time zone, as `DatePicker` does, instead of the process's. Values passed to its initialisers still take precedence (#244).
 
 ### Source-breaking changes
 
 - `ImagePickerError` has a new case, `cannotPresent`. A `switch` over the error without a `default` has to handle it (#269).
 - `UIKitSceneDelegate` and `SwiftUISceneDelegate` implement `stateRestorationActivity(for:)`. A subclass that already implements it has to add `override` (#274).
+- The `locale`, `timeZone`, and `calendar` properties of `FormDatePicker` are optional, and `nil` when the picker follows the environment. Calls to its initialisers compile unchanged (#244).
 
 ### Deprecations
 
