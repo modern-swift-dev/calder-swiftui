@@ -88,8 +88,7 @@
             /// Returns a darker version of this color, blended towards black.
             ///
             /// If this color is dynamic, the result is dynamic too: it follows the appearance and the color scheme of
-            /// the view that uses it. Alpha is blended as well, which is a no-op for black.
-            /// A pattern color is returned unchanged.
+            /// the view that uses it. Alpha is preserved. A pattern color is returned unchanged.
             /// - Parameter amount: How far to blend towards black, from `0` (unchanged) to `1` (black). Values
             ///   outside that range are clamped. Defaults to `0.15`.
             /// - Returns: The darkened color.
@@ -100,7 +99,7 @@
             /// Returns a lighter version of this color, blended towards white.
             ///
             /// If this color is dynamic, the result is dynamic too: it follows the appearance and the color scheme of
-            /// the view that uses it. A pattern color is returned unchanged.
+            /// the view that uses it. Alpha is preserved. A pattern color is returned unchanged.
             /// - Parameter amount: How far to blend towards white, from `0` (unchanged) to `1` (white). Values
             ///   outside that range are clamped. Defaults to `0.15`.
             /// - Returns: The lightened color.
@@ -113,7 +112,9 @@
             /// Hue and saturation stay the same and alpha is preserved. Unlike ``lighten(amount:)``, this doesn't
             /// blend towards white. If this color is dynamic, the result is dynamic too.
             /// A pattern color is returned unchanged.
-            /// - Parameter amount: How much to add to the brightness, typically from `0` to `1`. Defaults to `0.15`.
+            /// - Parameter amount: The relative increase of the brightness, typically from `0` (unchanged) to `1` (doubled). The
+            ///   brightness is multiplied by `1 + amount` and doesn't rise above its maximum, and black stays black.
+            ///   Defaults to `0.15`.
             /// - Returns: The brightened color.
             func brighten(amount: CGFloat = 0.15) -> Color {
                 UIColor(self).brighten(amount).asSwiftUIColor
@@ -124,7 +125,8 @@
             /// Hue and saturation stay the same and alpha is preserved. Unlike ``darken(amount:)``, this doesn't
             /// blend towards black. If this color is dynamic, the result is dynamic too.
             /// A pattern color is returned unchanged.
-            /// - Parameter amount: How much to subtract from the brightness, typically from `0` to `1`. Defaults to `0.15`.
+            /// - Parameter amount: The relative decrease of the brightness, typically from `0` (unchanged) to `1` (black). The
+            ///   brightness is multiplied by `1 - amount` and doesn't fall below `0`. Defaults to `0.15`.
             /// - Returns: The dimmed color.
             func dim(amount: CGFloat = 0.15) -> Color {
                 UIColor(self).dim(amount).asSwiftUIColor

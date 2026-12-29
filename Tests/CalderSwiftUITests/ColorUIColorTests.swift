@@ -227,6 +227,26 @@
 
             // MARK: - Color contrastingTextColor
 
+            // MARK: - Opacity, gamut, and hue
+
+            @Test func `clear color stays clear when darkened or lightened`() {
+                #expect(getRGBComponents(Color.clear.darken()).alpha == 0)
+                #expect(getRGBComponents(Color.clear.lighten()).alpha == 0)
+            }
+
+            @Test func `derived display P3 colors keep their gamut`() {
+                let red = Color(.displayP3, red: 1, green: 0, blue: 0)
+                for unchanged in [red.darken(amount: 0), red.lighten(amount: 0), red.brighten(amount: 0), red.dim(amount: 0)] {
+                    // Display P3 red is brighter than sRGB red, whose linear red is 1.
+                    #expect(unchanged.resolve(in: EnvironmentValues()).linearRed > 1.2)
+                }
+                #expect(red.darken(amount: 0.01).resolve(in: EnvironmentValues()).linearRed > 1.1)
+            }
+
+            @Test func `brighten keeps the hue of a bright color`() {
+                #expect(Color(red: 1, green: 0.5, blue: 0).brighten(amount: 0.5).rgb == "#FF8000")
+            }
+
             // MARK: - Pattern colors
 
             @Test func `contrast helpers treat a pattern color as black`() {

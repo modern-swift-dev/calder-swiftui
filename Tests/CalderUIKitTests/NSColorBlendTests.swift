@@ -15,6 +15,49 @@
             #expect(abs(color.dim(0.2).alphaComponent - 0.4) < 0.01)
         }
 
+        // MARK: - Opacity, gamut, and hue
+
+        @Test func `darken and lighten keep the opacity`() {
+            let red = NSColor(red: 1, green: 0, blue: 0, alpha: 0.5)
+            #expect(Self.components(red.darken(0.5)) == [0.5, 0, 0, 0.5])
+            #expect(Self.components(red.lighten(0.5)) == [1, 0.5, 0.5, 0.5])
+            #expect(Self.components(NSColor.clear.darken(0.15))[3] == 0)
+            #expect(Self.components(NSColor.clear.lighten(0.15))[3] == 0)
+        }
+
+        @Test func `an amount of zero returns the same color`() {
+            let displayP3Red = NSColor(displayP3Red: 1, green: 0, blue: 0, alpha: 1)
+            #expect(displayP3Red.darken(0) == displayP3Red)
+            #expect(displayP3Red.lighten(0) == displayP3Red)
+            #expect(displayP3Red.blend(with: .blue, intensity: 0) == displayP3Red)
+            #expect(displayP3Red.brighten(0) == displayP3Red)
+            #expect(displayP3Red.dim(0) == displayP3Red)
+        }
+
+        @Test func `display P3 colors stay in their gamut`() {
+            // Display P3 red is (1.093, -0.227, -0.150) in extended sRGB.
+            let displayP3Red = NSColor(displayP3Red: 1, green: 0, blue: 0, alpha: 1)
+            #expect(Self.components(displayP3Red.darken(0.5)) == [0.547, -0.113, -0.075, 1])
+            #expect(Self.components(displayP3Red.lighten(0.5)) == [1.047, 0.387, 0.425, 1])
+            #expect(Self.components(displayP3Red.blend(with: NSColor(red: 0, green: 0, blue: 0, alpha: 1), intensity: 0.5)) == [0.547, -0.113, -0.075, 1])
+            #expect(Self.components(displayP3Red.dim(0.5)) == [0.547, -0.113, -0.075, 1])
+            #expect(Self.components(displayP3Red.brighten(0.5)) == [1.093, -0.227, -0.15, 1])
+        }
+
+        @Test func `brighten and dim keep the brightness between zero and one`() {
+            let orange = NSColor(red: 0.8, green: 0.4, blue: 0, alpha: 1)
+            #expect(Self.components(orange.brighten(0.5)) == [1, 0.5, 0, 1])
+            #expect(Self.components(NSColor(red: 1, green: 1, blue: 1, alpha: 1).brighten(0.15)) == [1, 1, 1, 1])
+            #expect(Self.components(orange.dim(1.5)) == [0, 0, 0, 1])
+        }
+
+        @Test func `brighten and dim scale the brightness`() {
+            let color = NSColor(red: 0.4, green: 0.2, blue: 0, alpha: 1)
+            #expect(Self.components(color.brighten(0.5)) == [0.6, 0.3, 0, 1])
+            #expect(Self.components(color.dim(0.5)) == [0.2, 0.1, 0, 1])
+            #expect(Self.components(NSColor(red: 0, green: 0, blue: 0, alpha: 1).brighten(0.5)) == [0, 0, 0, 1])
+        }
+
         // MARK: - Dynamic colors
 
         @Test func `colors derived from a dynamic color follow the appearance`() throws {
@@ -66,6 +109,14 @@
             rect.fill()
             return true
         })
+
+        /// The extended sRGB components and alpha of `color`, rounded to three decimals.
+        private static func components(_ color: NSColor) -> [CGFloat] {
+            guard let color = color.usingColorSpace(.extendedSRGB) else {
+                return []
+            }
+            return [color.redComponent, color.greenComponent, color.blueComponent, color.alphaComponent].map { ($0 * 1000).rounded() / 1000 }
+        }
 
         private static func dynamicGray(light: CGFloat, dark: CGFloat) -> NSColor {
             NSColor(name: nil) { appearance in

@@ -14,6 +14,12 @@
                 return (r, g, b, a)
             }
 
+            /// The extended sRGB components and alpha of `color`, rounded to three decimals.
+            private func roundedComponents(_ color: UIColor) -> [CGFloat] {
+                let (r, g, b, a) = getComponents(color)
+                return [r, g, b, a].map { ($0 * 1000).rounded() / 1000 }
+            }
+
             private func isApproximatelyEqual(_ a: CGFloat, _ b: CGFloat, tolerance: CGFloat = 0.01) -> Bool {
                 abs(a - b) < tolerance
             }
@@ -221,6 +227,49 @@
                 var resultBrightness: CGFloat = 0
                 dimmed.getHue(nil, saturation: nil, brightness: &resultBrightness, alpha: nil)
                 #expect(isApproximatelyEqual(resultBrightness, 0.0))
+            }
+
+            // MARK: - Opacity, gamut, and hue
+
+            @Test func `darken and lighten keep the opacity`() {
+                let red = UIColor(red: 1, green: 0, blue: 0, alpha: 0.5)
+                #expect(roundedComponents(red.darken(0.5)) == [0.5, 0, 0, 0.5])
+                #expect(roundedComponents(red.lighten(0.5)) == [1, 0.5, 0.5, 0.5])
+                #expect(roundedComponents(UIColor.clear.darken(0.15))[3] == 0)
+                #expect(roundedComponents(UIColor.clear.lighten(0.15))[3] == 0)
+            }
+
+            @Test func `an amount of zero returns the same color`() {
+                let displayP3Red = UIColor(displayP3Red: 1, green: 0, blue: 0, alpha: 1)
+                #expect(displayP3Red.darken(0) == displayP3Red)
+                #expect(displayP3Red.lighten(0) == displayP3Red)
+                #expect(displayP3Red.blend(with: .blue, intensity: 0) == displayP3Red)
+                #expect(displayP3Red.brighten(0) == displayP3Red)
+                #expect(displayP3Red.dim(0) == displayP3Red)
+            }
+
+            @Test func `display P3 colors stay in their gamut`() {
+                // Display P3 red is (1.093, -0.227, -0.150) in extended sRGB.
+                let displayP3Red = UIColor(displayP3Red: 1, green: 0, blue: 0, alpha: 1)
+                #expect(roundedComponents(displayP3Red.darken(0.5)) == [0.547, -0.113, -0.075, 1])
+                #expect(roundedComponents(displayP3Red.lighten(0.5)) == [1.047, 0.387, 0.425, 1])
+                #expect(roundedComponents(displayP3Red.blend(with: UIColor(red: 0, green: 0, blue: 0, alpha: 1), intensity: 0.5)) == [0.547, -0.113, -0.075, 1])
+                #expect(roundedComponents(displayP3Red.dim(0.5)) == [0.547, -0.113, -0.075, 1])
+                #expect(roundedComponents(displayP3Red.brighten(0.5)) == [1.093, -0.227, -0.15, 1])
+            }
+
+            @Test func `brighten and dim keep the brightness between zero and one`() {
+                let orange = UIColor(red: 0.8, green: 0.4, blue: 0, alpha: 1)
+                #expect(roundedComponents(orange.brighten(0.5)) == [1, 0.5, 0, 1])
+                #expect(roundedComponents(UIColor(red: 1, green: 1, blue: 1, alpha: 1).brighten(0.15)) == [1, 1, 1, 1])
+                #expect(roundedComponents(orange.dim(1.5)) == [0, 0, 0, 1])
+            }
+
+            @Test func `brighten and dim scale the brightness`() {
+                let color = UIColor(red: 0.4, green: 0.2, blue: 0, alpha: 1)
+                #expect(roundedComponents(color.brighten(0.5)) == [0.6, 0.3, 0, 1])
+                #expect(roundedComponents(color.dim(0.5)) == [0.2, 0.1, 0, 1])
+                #expect(roundedComponents(UIColor(red: 0, green: 0, blue: 0, alpha: 1).brighten(0.5)) == [0, 0, 0, 1])
             }
 
             // MARK: - Pattern colors

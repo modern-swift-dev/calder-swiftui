@@ -19,6 +19,8 @@ the changes in each release across all Calder modules.
 
 `lighten`, `darken`, `blend`, `brighten`, and `dim` on `UIColor` and `NSColor` return a dynamic color when a source color is dynamic, so the result follows the appearance instead of keeping the one it was created in. Read its components in the appearance you need, for example with `resolvedColor(with:)`. Two dynamic colors created by separate calls aren't equal, even with the same arguments; keep the color if you compare it. Colors derived from fixed colors are fixed and compare equal as before.
 
+`lighten` and `darken` keep the color's alpha. They used to blend it towards the opaque white or black, so a clear color became visible. To keep that result, blend with the color yourself, for example `color.blend(with: .black, intensity: 0.15)`. All five methods keep wide-gamut colors, such as Display P3 colors, instead of clipping them to sRGB, and return the same color for an amount of `0`. `brighten` doesn't raise the brightness above `1`, and its amount and that of `dim` are relative: the brightness is multiplied by `1 + amount` or `1 - amount`.
+
 A pattern color, such as `UIColor(patternImage:)`, has no components to blend, so these methods return it unchanged. On iOS they used to return a blend of transparent black, and on macOS they crashed. `toRGBA(_:)` and `toHSVA(_:)` format it as black with the pattern's opacity instead of transparent black, and `UIColor.alphaComponent` returns that opacity instead of `0`.
 
 ### Maps and location

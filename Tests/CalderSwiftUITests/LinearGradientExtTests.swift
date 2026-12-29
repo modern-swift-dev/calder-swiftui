@@ -95,6 +95,24 @@
             Self.expect(bitmap.bottomTrailing, near: Self.rgb(179, 128, 179))
         }
 
+        // MARK: - Opacity
+
+        @Test func `the end color keeps the opacity of a translucent color`() throws {
+            let translucent = Self.testWhite.opacity(0.5)
+            let darkened = try Self.render(LinearGradient(darken: translucent, amount: 0.5))
+            let lightened = try Self.render(LinearGradient(lighten: translucent, amount: 0.5))
+
+            // Premultiplied: half of the white channel's 128 after darkening, all of it after lightening.
+            Self.expect(darkened.bottom, near: Pixel(red: 64, green: 64, blue: 64, alpha: 128))
+            Self.expect(lightened.bottom, near: Pixel(red: 128, green: 128, blue: 128, alpha: 128))
+        }
+
+        @Test func `a clear color stays clear`() throws {
+            let bitmap = try Self.render(LinearGradient(darken: .clear, amount: 0.5))
+
+            Self.expect(bitmap.bottom, near: .clear)
+        }
+
         // MARK: - Helpers
 
         private static func rgb(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Pixel {
