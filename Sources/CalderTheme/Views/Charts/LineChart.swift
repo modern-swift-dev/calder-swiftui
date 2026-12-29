@@ -328,7 +328,8 @@
         }
 
         /// The Audio Graphs description of the chart: one continuous series of the data points, in
-        /// input order, with dates on the X-axis described as abbreviated dates.
+        /// input order, with dates on the X-axis described as abbreviated dates. The descriptions include
+        /// the time when several points fall on the same day.
         /// - Parameter locale: The locale used to resolve localized labels and format values and dates.
         /// - Returns: The chart's descriptor.
         func chartDescriptor(locale: Locale) -> ChartDescriptor {
@@ -338,7 +339,8 @@
             let points = plottedPoints.map { (date: $0.date.timeIntervalSince1970, value: Double($0.value)) }
             let dates = points.map(\.date)
             let dateRange = (dates.min() ?? 0) ... (dates.max() ?? 0)
-            let dateStyle = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)
+            let days = Set(dataPoints.map { Calendar.current.startOfDay(for: $0.date) })
+            let dateStyle = Date.FormatStyle(date: .abbreviated, time: days.count < dataPoints.count ? .shortened : .omitted, locale: locale)
             return ChartDescriptor {
                 AXChartDescriptor(
                     title: title,

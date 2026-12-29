@@ -17,6 +17,17 @@
             make()
         }
 
+        /// Replaces the content of the descriptor SwiftUI keeps for the chart, after its data or locale changed.
+        /// - Parameter descriptor: The descriptor to update.
+        func updateChartDescriptor(_ descriptor: AXChartDescriptor) {
+            let current = make()
+            descriptor.title = current.title
+            descriptor.xAxis = current.xAxis
+            descriptor.yAxis = current.yAxis
+            descriptor.additionalAxes = current.additionalAxes
+            descriptor.series = current.series
+        }
+
         /// Resolves a chart label for a locale.
         /// - Parameters:
         ///   - text: The label, displayed unchanged or looked up in its string catalog.

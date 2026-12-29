@@ -125,6 +125,8 @@
 - The camera-access message of the barcode scanner and selector scrolls when it doesn't fit, for example at the largest text size on a small iPhone, where the Open Settings button was out of reach (#225).
 - The highlight of `BarcodeSelector` covers the whole code when the code is tilted (#226).
 - The barcode scanner draws its crosshair with the `crossHairImageScaleModel` of its model instead of always stretching it (#226).
+- The VoiceOver Audio Graph of every chart follows the chart's data, labels, and locale. It used to keep describing the first data set after a reload, filter, or locale change (#227).
+- The Audio Graph of `LineChart` includes the time when several points fall on the same day, instead of giving them all the same date (#227).
 
 ### Packaging, tooling, and documentation
 

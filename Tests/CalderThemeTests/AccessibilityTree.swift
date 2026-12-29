@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Accessibility
     import Foundation
     import SwiftUI
     import UIKit
@@ -14,22 +15,21 @@
             let value: String?
             let traits: UIAccessibilityTraits
             let expandedStatus: UIAccessibility.ExpandedStatus
+
+            /// Reads the attributes of `object`.
+            @MainActor init(_ object: NSObject) {
+                label = object.accessibilityLabel
+                value = object.accessibilityValue
+                traits = object.accessibilityTraits
+                expandedStatus = object.accessibilityExpandedStatus
+            }
         }
 
         /// Returns the accessibility elements exposed by `view`, in traversal order.
         /// - Parameter view: The view to host in a window.
         /// - Returns: Every element whose `isAccessibilityElement` is `true`.
         static func elements(of view: some View) -> [Element] {
-            withObjects(of: view) { objects in
-                objects.map { object in
-                    Element(
-                        label: object.accessibilityLabel,
-                        value: object.accessibilityValue,
-                        traits: object.accessibilityTraits,
-                        expandedStatus: object.accessibilityExpandedStatus
-                    )
-                }
-            }
+            withObjects(of: view) { $0.map(Element.init) }
         }
 
         /// Activates the element with the given label, as a VoiceOver double tap does.
@@ -71,32 +71,57 @@
             return body(objects)
         }
 
-        private static func collect(_ object: NSObject, into result: inout [NSObject]) {
-            if object.isAccessibilityElement {
-                result.append(object)
+        /// Returns the accessibility elements in `view`, which a window must already show, in traversal order.
+        static func elements(in view: UIView) -> [Element] {
+            var objects: [NSObject] = []
+            collect(view, into: &objects)
+            return objects.map(Element.init)
+        }
+
+        /// Returns the Audio Graph descriptor of the first chart in `view`, which a window must already show.
+        static func chartDescriptor(in view: UIView) -> AXChartDescriptor? {
+            var result: AXChartDescriptor?
+            visit(view) { object in
+                if result == nil, let chart = object as? any AXChart {
+                    result = chart.accessibilityChartDescriptor
+                }
             }
+            return result
+        }
+
+        private static func collect(_ object: NSObject, into result: inout [NSObject]) {
+            visit(object) { object in
+                if object.isAccessibilityElement {
+                    result.append(object)
+                }
+            }
+        }
+
+        private static func visit(_ object: NSObject, _ body: (NSObject) -> Void) {
+            body(object)
             if let elements = object.accessibilityElements {
                 for case let child as NSObject in elements {
-                    collect(child, into: &result)
+                    visit(child, body)
                 }
             } else {
                 let count = object.accessibilityElementCount()
                 if count != NSNotFound {
                     for index in 0 ..< count {
                         if let child = object.accessibilityElement(at: index) as? NSObject {
-                            collect(child, into: &result)
+                            visit(child, body)
                         }
                     }
                 }
             }
             if let view = object as? UIView {
                 for subview in view.subviews {
-                    collect(subview, into: &result)
+                    visit(subview, body)
                 }
             }
         }
 
-        private static func enableAccessibility() {
+        /// Turns accessibility on for the test process.
+        static func enableAccessibility() {
             let root = ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? ""
             guard let handle = dlopen(root + "/usr/lib/libAccessibility.dylib", RTLD_NOW),
                   let symbol = dlsym(handle, "_AXSApplicationAccessibilitySetEnabled") else {
