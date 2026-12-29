@@ -159,7 +159,7 @@ Notification callbacks complete even when the service's weak delegate has been r
 
 ### Web content
 
-`UIContentSizeCategory.adjust(webView:)` now scales web text with the category. It sets `-webkit-text-size-adjust` to the body text style's size for the category relative to its size at `large`, such as `124%` for `extraExtraLarge`, instead of always `100%`.
+`UIContentSizeCategory.adjust(webView:)` now scales web text with the category. It sets `-webkit-text-size-adjust` to the body text style's size for the category relative to its size at `large`, such as `124%` for `extraExtraLarge`, instead of always `100%`. WebKit ignores that style in desktop content mode, the default on iPad, so there the method sets the body's `zoom` style instead, which also scales images. To scale only the text on iPad, set the web view configuration's `defaultWebpagePreferences.preferredContentMode` to `.mobile`.
 
 The static `WKWebView.clearCaches()` clears the default website data store, the shared cookie storage, and the shared URL cache. It no longer clears a newly created non-persistent data store, which had no effect. To clear the data of a web view that uses its own data store, call the new instance method `clearCaches()` on that web view. Both methods now really remove the responses in the shared URL cache, and return only once they are gone; `URLSession.shared` opens new connections afterwards.
 

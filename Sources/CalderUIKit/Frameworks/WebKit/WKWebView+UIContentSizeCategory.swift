@@ -31,12 +31,31 @@
 
             /// Applies this content size category to the text of a web view's page.
             ///
-            /// Sets the page body's `-webkit-text-size-adjust` style to the body text style's scale
-            /// for this category relative to `large`, or to `auto` for `unspecified`. Call it after
-            /// the page finishes loading and again when the category changes.
+            /// Scales the text by the body text style's size for this category relative to `large`, or restores
+            /// the page's own size for `unspecified`. Call it after the page finishes loading and again when the
+            /// category changes; the scales don't add up.
+            ///
+            /// The page body's `-webkit-text-size-adjust` style scales only the text. WebKit ignores that style in
+            /// desktop content mode, the default on iPad. There, the body's `zoom` style scales the whole page,
+            /// including its images.
             /// - Parameter webView: The web view whose loaded page should be adjusted.
             @MainActor func adjust(webView: WKWebView) {
-                let javascript = "document.getElementsByTagName('body')[0].style.webkitTextSizeAdjust='\(webTextSizeAdjustment)'"
+                // Two values that give the same font size mean that the page ignores `-webkit-text-size-adjust`.
+                let javascript = """
+                (function() {
+                    const body = document.body;
+                    const fontSizeAdjusted = function(value) {
+                        body.style.webkitTextSizeAdjust = value;
+                        return getComputedStyle(body).fontSize;
+                    };
+                    const adjustsText = fontSizeAdjusted('100%') !== fontSizeAdjusted('200%');
+                    const scale = '\(webTextSizeAdjustment)';
+                    const zooms = !adjustsText && scale !== 'auto' && scale !== '100%';
+                    // In desktop content mode, WebKit sizes the text itself and undoes the zoom, except with `none`.
+                    body.style.webkitTextSizeAdjust = zooms ? 'none' : scale;
+                    body.style.zoom = zooms ? scale : '';
+                })()
+                """
                 webView.evaluateJavaScript(javascript, completionHandler: nil)
             }
         }

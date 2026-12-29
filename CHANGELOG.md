@@ -44,6 +44,7 @@
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 - `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
 - The inputs and text views show their `invalidMessage`, and give it to VoiceOver as the hint, only while `invalid` is `true`. An invalid `TextView` or `AttributedTextView` draws its error border even when `displayTextViewBorder` is `false` (#201).
+- `UIContentSizeCategory.adjust(webView:)` also enlarges the text on iPad, where web pages load in desktop content mode and ignored it. In that mode it zooms the whole page, images included (#213).
 - `WKWebView.clearCaches()`, static and instance, removes the responses in the shared URL cache. They used to stay in the cache and could still be served after a sign-out (#212).
 
 ### Packaging, tooling, and documentation
