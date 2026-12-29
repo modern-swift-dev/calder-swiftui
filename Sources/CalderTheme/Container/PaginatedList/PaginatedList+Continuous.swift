@@ -16,15 +16,20 @@
         /// When a next-page request fails, the indicator is replaced by a row that retries the failed page.
         /// When the data source has no current page, the list requests the first page as soon as it
         /// appears, whatever the height of its header.
+        ///
+        /// The binding passed to a row follows the item's ID. A row can write to it after waiting, for
+        /// example for a server: the write reaches the same item wherever it is in the list, and does
+        /// nothing when the item is gone.
         struct Continuous<DataType: Identifiable & Sendable, Content: View, HeaderContent: View, FooterView: View>: View {
             /// The data source responsible for fetching and managing the paginated data.
-            @Bindable var dataSource: DataSource<DataType>
+            var dataSource: DataSource<DataType>
 
             /// A `ViewBuilder` closure that provides the content for the table header.
             var tableHeader: () -> HeaderContent
             /// A `ViewBuilder` closure that provides the content for the table footer.
             var tableFooter: () -> FooterView
-            /// A `ViewBuilder` closure that creates a view for each data item. It receives a `Binding` to the `DataType` item.
+            /// A `ViewBuilder` closure that creates a view for each data item. It receives a `Binding` to the
+            /// `DataType` item, which follows the item's ID.
             let viewFactory: (Binding<DataType>) -> Content
 
             /// Initializes a new `Continuous` paginated list.
@@ -119,8 +124,8 @@
                     .listRowBackground(Color.clear)
 
                     Section {
-                        ForEach($dataSource.items) { item in
-                            viewFactory(item)
+                        ForEach(Array(dataSource.items.enumerated()), id: \.element.id) { index, item in
+                            viewFactory(dataSource.rowBinding(for: item, at: index))
                                 .listRowInsets(EdgeInsets())
                             #if !os(macOS) && !os(watchOS) && !os(tvOS)
                                 .listRowSpacing(0)

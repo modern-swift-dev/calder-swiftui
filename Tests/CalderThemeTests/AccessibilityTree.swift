@@ -20,6 +20,35 @@
         /// - Parameter view: The view to host in a window.
         /// - Returns: Every element whose `isAccessibilityElement` is `true`.
         static func elements(of view: some View) -> [Element] {
+            withObjects(of: view) { objects in
+                objects.map { object in
+                    Element(
+                        label: object.accessibilityLabel,
+                        value: object.accessibilityValue,
+                        traits: object.accessibilityTraits,
+                        expandedStatus: object.accessibilityExpandedStatus
+                    )
+                }
+            }
+        }
+
+        /// Activates the element with the given label, as a VoiceOver double tap does.
+        /// - Parameters:
+        ///   - label: The label of the element to activate.
+        ///   - view: The view to host in a window.
+        ///   - change: Work to run right before the activation, before the view updates.
+        /// - Returns: `true` if the element exists and handled the activation.
+        static func activate(_ label: String, in view: some View, after change: () -> Void) -> Bool {
+            withObjects(of: view) { objects in
+                guard let object = objects.first(where: { $0.accessibilityLabel == label }) else {
+                    return false
+                }
+                change()
+                return object.accessibilityActivate()
+            }
+        }
+
+        private static func withObjects<Value>(of view: some View, _ body: ([NSObject]) -> Value) -> Value {
             enableAccessibility()
             let controller = UIHostingController(rootView: view)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
@@ -28,21 +57,14 @@
             controller.view.layoutIfNeeded()
             defer { window.isHidden = true }
 
-            var result: [Element] = []
-            collect(controller.view, into: &result)
-            return result
+            var objects: [NSObject] = []
+            collect(controller.view, into: &objects)
+            return body(objects)
         }
 
-        private static func collect(_ object: NSObject, into result: inout [Element]) {
+        private static func collect(_ object: NSObject, into result: inout [NSObject]) {
             if object.isAccessibilityElement {
-                result.append(
-                    Element(
-                        label: object.accessibilityLabel,
-                        value: object.accessibilityValue,
-                        traits: object.accessibilityTraits,
-                        expandedStatus: object.accessibilityExpandedStatus
-                    )
-                )
+                result.append(object)
             }
             if let elements = object.accessibilityElements {
                 for case let child as NSObject in elements {

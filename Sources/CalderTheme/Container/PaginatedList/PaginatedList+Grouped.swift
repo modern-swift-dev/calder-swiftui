@@ -19,15 +19,20 @@
         /// that page fills. When a next-page request fails, the loading row is replaced by a row that
         /// retries the failed page. When the data source has no current page, the list requests the
         /// first page as soon as it appears.
+        ///
+        /// The binding passed to a row follows the item's ID. A row can write to it after waiting, for
+        /// example for a server: the write reaches the same item wherever it is in the list, and does
+        /// nothing when the item is gone.
         struct Grouped<DataType: Identifiable & Sendable, Content: View>: View {
             @Environment(\.theme) var theme
             /// The data source responsible for fetching and managing the paginated data.
-            @Bindable var dataSource: DataSource<DataType>
+            var dataSource: DataSource<DataType>
 
             /// A closure that provides the grouping key (discriminator) for each data item.
             /// The return `String` value is used to create sections.
             let groupBy: (Binding<DataType>) -> String
-            /// A `ViewBuilder` closure that creates a view for each data item. It receives a `Binding` to the `DataType` item.
+            /// A `ViewBuilder` closure that creates a view for each data item. It receives a `Binding` to the
+            /// `DataType` item, which follows the item's ID.
             let viewFactory: (Binding<DataType>) -> Content
 
             /// The comparator that orders sections by their discriminator.
@@ -35,7 +40,9 @@
 
             /// Computes the sections for the list by grouping the data source's items.
             var sections: [CollectionGroup<Binding<DataType>>] {
-                $dataSource.items.groupedBy(groupBy, sectionOrder: sectionOrder)
+                dataSource.items.enumerated()
+                    .map { dataSource.rowBinding(for: $0.element, at: $0.offset) }
+                    .groupedBy(groupBy, sectionOrder: sectionOrder)
             }
 
             /// Initializes a new `Grouped` paginated list.

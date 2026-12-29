@@ -71,6 +71,10 @@ indicator when there are no items or the first page fails, and the list once ite
 The error indicator shows the error's `localizedDescription`. Call the data source's `reload()` to
 retry a failed first page, for example from a refresh action.
 
+The binding each row receives follows the item's ID, not its position. A row can write to it after
+waiting, for example once a server has saved a change: the write reaches the same item even when
+the list changed in the meantime, and does nothing when the item is gone.
+
 ### Refresh loaded items
 
 Reloading while items are loaded is a refresh. The items stay visible and `state` stays
