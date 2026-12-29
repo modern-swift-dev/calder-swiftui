@@ -362,7 +362,8 @@
                 switch item {
                     case let .barcode(value):
                         if let barcode = value.payloadStringValue {
-                            dataScanner.stopScanning()
+                            // Not only the data scanner, so that the selector stays stopped when it comes back on screen.
+                            stop()
                             scanDelegate?.onBarcodeRecognized(self, result: (barcode, value.observation.symbology))
                         }
                     default:
