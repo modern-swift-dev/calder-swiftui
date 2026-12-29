@@ -28,6 +28,29 @@ dependencies: [
 ]
 ```
 
+### Packages that can't be combined with Calder
+
+Calder depends on forks of two packages, `modern-swift-dev/swift-snapshot-testing` and `modern-swift-dev/swift-markdown-ui`. Swift Package Manager identifies a package by the last part of its URL, so it treats a fork and its original as the same package, and their version ranges don't overlap. An app or package that also depends on one of these can't resolve its packages, even when it uses only `CalderStdLib` or `CalderUIKit`, or needs the original only in a test target:
+
+- `pointfreeco/swift-snapshot-testing`
+- `gonzalezreal/swift-markdown-ui`
+
+The error looks like this:
+
+```text
+error: Dependencies could not be resolved because root depends on 'calder-swiftui' 1.4.0..<2.0.0 and root depends on 'swift-snapshot-testing' 1.17.0..<2.0.0.
+'calder-swiftui' >= 1.4.0 practically depends on 'swift-snapshot-testing' 3.1.0..<4.0.0 because no versions of 'calder-swiftui' match the requirement 1.4.1..<2.0.0 and 'calder-swiftui' 1.4.0 depends on 'swift-snapshot-testing' 3.1.0..<4.0.0.
+```
+
+To use snapshot testing or Markdown views beside Calder, depend on the forks instead. Their modules are still called `SnapshotTesting` and `MarkdownUI`, so your imports stay the same:
+
+```swift
+.package(url: "https://github.com/modern-swift-dev/swift-snapshot-testing", from: "3.1.0"),
+.package(url: "https://github.com/modern-swift-dev/swift-markdown-ui", from: "3.5.0")
+```
+
+A package that you depend on can cause the same conflict if it depends on one of the originals. There is no workaround in that case.
+
 ## 3. Select products
 
 The screen below imports CalderTheme. Your package must declare platforms at least as new as Calder's, for example `platforms: [.iOS(.v18), .macOS(.v15)]`.

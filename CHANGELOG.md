@@ -5,6 +5,7 @@
 ### Packaging, tooling, and documentation
 
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).
+- The README and the getting-started page explain why Calder can't be combined with the original `swift-snapshot-testing` and `swift-markdown-ui` packages, and how to use the forks instead (#277).
 
 ## 1.4.0 (2026-12-24)
 
