@@ -2,6 +2,7 @@
     import CalderSwiftUI
     import Combine
     import Foundation
+    import GameController
     import SwiftUI
     import Testing
     import UIKit
@@ -20,7 +21,6 @@
                 ]
             )
             try await waitUntil { observer.visible && observer.keyboardSize == softwareSize }
-            #expect(!observer.isHardwareKeyboard)
 
             let hardwareSize = CGSize(width: 320, height: 55)
             NotificationCenter.default.post(
@@ -32,12 +32,10 @@
                 ]
             )
             try await waitUntil { observer.keyboardSize == hardwareSize }
-            #expect(observer.isHardwareKeyboard)
 
             postHide()
             try await waitUntil { !observer.visible }
             #expect(observer.keyboardSize == .zero)
-            #expect(!observer.isHardwareKeyboard)
         }
 
         @Test func `hide notifications from a non-local keyboard are ignored`() async throws {
@@ -62,13 +60,11 @@
             postShow(size: CGSize(width: 320, height: 260))
             postFrameChange(size: CGSize(width: 320, height: 55))
             try await waitUntil { observer.visible && observer.keyboardSize == CGSize(width: 320, height: 55) }
-            #expect(observer.isHardwareKeyboard)
 
             postFrameChange(size: CGSize(width: 320, height: 300))
             postHide()
             try await waitUntil { !observer.visible }
             #expect(observer.keyboardSize == .zero)
-            #expect(!observer.isHardwareKeyboard)
         }
 
         @Test func `frame changes from a non-local keyboard are ignored`() async throws {
@@ -84,7 +80,6 @@
             postShow(size: nil)
             try await waitUntil { changeCount > 0 }
             #expect(observer.keyboardSize == localSize)
-            #expect(!observer.isHardwareKeyboard)
             subscription.cancel()
         }
 
@@ -103,8 +98,73 @@
             try await waitUntil { changeCount >= 3 }
             #expect(observer.visible)
             #expect(observer.keyboardSize == .zero)
-            #expect(!observer.isHardwareKeyboard)
             subscription.cancel()
+        }
+
+        #if !os(visionOS)
+            @Test func `a frame change of a keyboard already on screen counts as shown`() async throws {
+                let observer = KeyboardObserver()
+                let screen = UIWindow().screen
+                let size = CGSize(width: screen.bounds.width, height: 300)
+
+                postFrameChange(CGRect(origin: CGPoint(x: 0, y: screen.bounds.maxY - 300), size: size), on: screen)
+
+                try await waitUntil { observer.visible }
+                #expect(observer.keyboardSize == size)
+            }
+
+            @Test func `frame changes of hidden and remote keyboards don't count as shown`() async throws {
+                let observer = KeyboardObserver()
+                let screen = UIWindow().screen
+                let width = screen.bounds.width
+                var changeCount = 0
+                let subscription = observer.objectWillChange.sink { changeCount += 1 }
+
+                // Below the screen, without a height as with a hardware keyboard on iPhone, and of another app.
+                postFrameChange(CGRect(x: 0, y: screen.bounds.maxY, width: width, height: 300), on: screen)
+                postFrameChange(CGRect(x: 0, y: screen.bounds.maxY, width: width, height: 0), on: screen)
+                postFrameChange(CGRect(x: 0, y: screen.bounds.maxY - 300, width: width, height: 300), on: screen, isLocal: false)
+                // Events apply in order, so once this show is applied, the others were ignored.
+                postShow(size: nil)
+                try await waitUntil { observer.visible }
+
+                #expect(changeCount == 1)
+                #expect(observer.keyboardSize == .zero)
+                subscription.cancel()
+            }
+
+            private func postFrameChange(_ frame: CGRect, on screen: UIScreen, isLocal: Bool = true) {
+                NotificationCenter.default.post(
+                    name: UIResponder.keyboardDidChangeFrameNotification,
+                    object: screen,
+                    userInfo: [
+                        UIResponder.keyboardIsLocalUserInfoKey: NSNumber(value: isLocal),
+                        UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: frame)
+                    ]
+                )
+            }
+        #endif
+
+        @Test func `hardware keyboard follows its connection whether or not the software keyboard is visible`() async throws {
+            let observer = KeyboardObserver()
+            NotificationCenter.default.post(name: .GCKeyboardDidConnect, object: nil)
+            try await waitUntil { observer.isHardwareKeyboard }
+            #expect(!observer.visible)
+
+            postShow(size: CGSize(width: 320, height: 300))
+            try await waitUntil { observer.visible }
+            #expect(observer.isHardwareKeyboard)
+            postHide()
+            try await waitUntil { !observer.visible }
+            #expect(observer.isHardwareKeyboard)
+
+            NotificationCenter.default.post(name: .GCKeyboardDidDisconnect, object: nil)
+            try await waitUntil { !observer.isHardwareKeyboard }
+
+            // The height of the software keyboard says nothing about a hardware keyboard.
+            postShow(size: CGSize(width: 320, height: 55))
+            try await waitUntil { observer.visible }
+            #expect(!observer.isHardwareKeyboard)
         }
 
         @Test func `notification subscriptions do not retain observer`() {

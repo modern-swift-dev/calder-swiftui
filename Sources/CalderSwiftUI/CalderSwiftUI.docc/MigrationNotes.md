@@ -33,9 +33,11 @@ The misspelled `KeyboardObserver.isHardwardKeyboard` property was removed. Use `
 
 `KeyboardObserver` no longer debounces keyboard notifications by 150 milliseconds. It applies show, frame-change, and hide notifications on the main actor one at a time, in the order they are posted.
 
-`KeyboardObserver` ignores frame-change notifications from non-local keyboards and frame changes received while the keyboard is hidden, so `keyboardSize` stays zero while `visible` is false.
+`KeyboardObserver` ignores frame-change notifications from non-local keyboards, and those that leave a hidden keyboard off screen, so `keyboardSize` stays zero while `visible` is false. A frame change of a local keyboard that is on screen counts as showing it, for an observer created while the keyboard was already up.
 
-`KeyboardObserver` also ignores hide notifications from non-local keyboards, such as a keyboard shown by another app in Split View. Only a hide notification from the local keyboard resets `visible`, `isHardwareKeyboard`, and `keyboardSize`.
+`KeyboardObserver` also ignores hide notifications from non-local keyboards, such as a keyboard shown by another app in Split View. Only a hide notification from the local keyboard resets `visible` and `keyboardSize`.
+
+`KeyboardObserver.isHardwareKeyboard` now tells whether a hardware keyboard is connected, whether or not the software keyboard is visible. It used to be `true` only for a visible keyboard at most 75 points high, which never happened on iPhone. To find out whether only the shortcut bar is on screen, check `visible` and the height of `keyboardSize` yourself. The state comes from the Game Controller framework, which CalderSwiftUI now links.
 
 ### Migrating to the new names
 

@@ -21,6 +21,7 @@
 - `UIScrollView.setupKeyboardAutoAdjustment(keepCentered:)` restores your content insets when the keyboard hides and when the returned `AnyCancellable` is cancelled or released. With `keepCentered`, the content no longer stays centred after the keyboard has gone: the top inset is yours again (#270).
 - `UIScrollView.adjustInset(toCenterVertically:)` centres the content in the safe area instead of the whole view, unless `contentInsetAdjustmentBehavior` is `.never` (#270).
 - When several windows of an app are active at once, such as side by side on iPad, the `UIApplication` lookups, including `keyWindow(for:)`, `windowScene(for:)`, and `topMostPresentedViewController(for:)`, return the one with the active appearance first. They used to pick one of the key windows arbitrarily (#272).
+- `KeyboardObserver.isHardwareKeyboard` tells whether a hardware keyboard is connected, using `GCKeyboard` of the Game Controller framework, instead of guessing it from the height of the visible keyboard. It can be `true` while no keyboard is on screen, and hiding the keyboard no longer resets it (#275).
 
 ### Source-breaking changes
 
@@ -97,6 +98,8 @@
 - `UIApplication.displayName` falls back to `CFBundleName`, as the system does, when the app has no `CFBundleDisplayName`. It used to be empty (#273).
 - `openAppStore(country:appName:storeId:)` and `openAppStoreWriteReview(country:appName:storeId:)` escape the app's name, so a name with "?", "#", or "/" no longer cuts off the ID and the review action (#273).
 - An activity passed to `UIViewController.saveState(_:)` comes back when the system recreates a scene that uses `UIKitSceneDelegate` or `SwiftUISceneDelegate`, for example after it ended the app. The delegates didn't return it to UIKit, so it was never saved (#274).
+- `KeyboardObserver` counts a frame change of a local keyboard on screen as shown, so an observer created while the keyboard is up catches up at the next frame change (#275).
+- `KeyboardObserver.isHardwareKeyboard` is `true` on iPhone too when a hardware keyboard is connected (#275).
 
 ### Packaging, tooling, and documentation
 
