@@ -19,6 +19,10 @@
 - `UIView.takeScreenshot()` returns an image with the size of the view's `bounds` instead of its `frame`, so the image of a scaled or rotated view contains its whole content without the transform. Images of views without a transform keep their size (#265).
 - `UITableView.registerReusableCell(type:)` uses the full class name, `String(reflecting: type)`, as the reuse identifier instead of the short one. Code that dequeues such a cell with the short name itself has to call `dequeueReusableCell(type:for:)` (#267).
 
+### Source-breaking changes
+
+- `ImagePickerError` has a new case, `cannotPresent`. A `switch` over the error without a `default` has to handle it (#269).
+
 ### Deprecations
 
 - The `focused` property of `InputText` and `InputPassword` is deprecated: setting it never moved the focus. Apply SwiftUI's `focused(_:)` modifier to the input instead (#202).
@@ -78,6 +82,8 @@
 - The gradient of `UIView.setViewGradient` follows the view's appearance, including an overridden style and a later switch to dark mode. It used to keep the colours of the appearance that was current at the call (#266).
 - Two nested cell classes with the same short name, such as `ProfileRow.Cell` and `SettingsRow.Cell`, work in one table. The second registration replaced the first, and dequeuing the first class crashed (#267).
 - `UIFont.scaledSystemFont` and `UIFont.scaledFont` add traits to the font instead of replacing the ones it has, so a bold font with `.traitItalic` is bold and italic. It used to become regular italic. System fonts keep every weight; the documentation describes the exceptions for monospaced and named fonts (#268).
+- `UIViewController.pickImages(source:limit:)` returns an empty array when the picker goes away without the user's doing, for example when the app dismisses it at sign-out, and throws the new `ImagePickerError.cannotPresent` when the view controller's view isn't in a window. It used to wait forever in both cases (#269).
+- With a `limit` other than 1, the photo picker of `pickImages(source:limit:)` numbers the selected photos, and the images are returned in that order, as documented. They used to come in the picker's default order (#269).
 
 ### Packaging, tooling, and documentation
 

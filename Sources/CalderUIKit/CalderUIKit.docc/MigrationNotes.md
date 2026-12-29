@@ -121,6 +121,8 @@ do {
 
 Pass `limit: 0` for no limit. The call throws `ImagePickerError.alreadyPresenting` instead of silently doing nothing when the view controller is already presenting another view controller.
 
+The call also ends when the picker goes away without the user's doing, for example when your code dismisses it at sign-out: it returns an empty array, as if the user had cancelled. It throws `ImagePickerError.cannotPresent` when the view controller's view isn't in a window. Both used to wait forever. If you `switch` over `ImagePickerError` without a `default`, handle the new case.
+
 ### Views
 
 `UIView.setViewGradient(startLocation:startPoint:startColor:endLocation:endPoint:endColor:type:)` now hosts its gradient in a single non-interactive subview at index 0 that resizes with the view. Repeated calls reconfigure that gradient instead of stacking layers. The method no longer sets `masksToBounds` on the view, so shadows are no longer clipped; the gradient clips itself using the view's corner radius at the time of the call.

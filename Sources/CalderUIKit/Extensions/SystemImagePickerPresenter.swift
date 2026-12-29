@@ -18,23 +18,29 @@
             }
 
             func presentPicker(source: ImagePickerSource, limit: Int, from viewController: UIViewController) async throws -> [UIImage] {
+                guard viewController.viewIfLoaded?.window != nil else {
+                    throw ImagePickerError.cannotPresent
+                }
                 let session = Session()
-                switch source {
-                    case .photoLibrary:
-                        var configuration = PHPickerConfiguration()
-                        configuration.filter = .images
-                        configuration.selectionLimit = limit
-                        let picker = PHPickerViewController(configuration: configuration)
-                        picker.delegate = session
-                        await session.run(picker, from: viewController)
-                    case .camera:
-                        let picker = UIImagePickerController()
-                        picker.sourceType = .camera
-                        picker.delegate = session
-                        await session.run(picker, from: viewController)
+                await session.run(from: viewController) {
+                    switch source {
+                        case .photoLibrary:
+                            var configuration = PHPickerConfiguration()
+                            configuration.filter = .images
+                            configuration.selectionLimit = limit
+                            configuration.selection = limit == 1 ? .default : .ordered
+                            let picker = PHPickerViewController(configuration: configuration)
+                            picker.delegate = session
+                            return picker
+                        case .camera:
+                            let picker = UIImagePickerController()
+                            picker.sourceType = .camera
+                            picker.delegate = session
+                            return picker
+                    }
                 }
                 switch session.selection {
-                    case .cancelled:
+                    case nil:
                         return []
                     case let .photo(image):
                         return [image]
@@ -59,64 +65,109 @@
             }
 
             /// Owns one presentation and acts as the picker's delegate. The delegate properties are weak, so the
-            /// caller keeps the session alive while it awaits `run(_:from:)`.
+            /// caller keeps the session alive while it awaits `run(from:makePicker:)`.
             @MainActor
             private final class Session: NSObject, PHPickerViewControllerDelegate, UIImagePickerControllerDelegate,
                 UINavigationControllerDelegate, UIAdaptivePresentationControllerDelegate {
 
-                /// What the user picked. Kept here, rather than passed through the continuation, because
-                /// `NSItemProvider` isn't `Sendable`.
                 enum Selection {
-                    case cancelled
                     case photo(UIImage)
                     case providers([NSItemProvider])
                 }
 
-                private(set) var selection = Selection.cancelled
+                /// What the user picked, or `nil` when they cancelled. Kept here, rather than passed through the
+                /// continuation, because `NSItemProvider` isn't `Sendable`.
+                private(set) var selection: Selection?
 
                 private var continuation: CheckedContinuation<Void, Never>?
 
-                func run(_ picker: UIViewController, from presenter: UIViewController) async {
+                /// Presents a picker and waits for it to go away.
+                /// - Parameters:
+                ///   - presenter: The view controller to present the picker from.
+                ///   - makePicker: Creates the picker. Only UIKit keeps the picker, so its release ends the wait.
+                func run(from presenter: UIViewController, makePicker: () -> UIViewController) async {
                     await withCheckedContinuation { continuation in
                         self.continuation = continuation
+                        let picker = makePicker()
                         picker.presentationController?.delegate = self
+                        picker.view.addSubview(PickerExitView(picker: picker, session: self))
                         presenter.present(picker, animated: true)
                     }
                 }
 
-                private func finish(_ selection: Selection, dismissing picker: UIViewController?) {
-                    guard let continuation else {
-                        return
-                    }
-                    self.continuation = nil
-                    self.selection = selection
-                    guard let picker else {
-                        continuation.resume()
-                        return
-                    }
+                /// Ends the wait. Does nothing when it has already ended.
+                func end() {
+                    continuation?.resume()
+                    continuation = nil
+                }
+
+                private func finish(_ selection: Selection?, dismissing picker: UIViewController) {
+                    self.selection = self.selection ?? selection
                     picker.dismiss(animated: true) {
-                        continuation.resume()
+                        self.end()
                     }
                 }
 
                 func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-                    finish(results.isEmpty ? .cancelled : .providers(results.map(\.itemProvider)), dismissing: picker)
+                    finish(results.isEmpty ? nil : .providers(results.map(\.itemProvider)), dismissing: picker)
                 }
 
                 func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
                     if let image = info[.originalImage] as? UIImage {
                         finish(.photo(image), dismissing: picker)
                     } else {
-                        finish(.cancelled, dismissing: picker)
+                        finish(nil, dismissing: picker)
                     }
                 }
 
                 func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-                    finish(.cancelled, dismissing: picker)
+                    finish(nil, dismissing: picker)
                 }
 
                 func presentationControllerDidDismiss(_: UIPresentationController) {
-                    finish(.cancelled, dismissing: nil)
+                    end()
+                }
+            }
+
+            /// Invisible view inside a picker that ends the session when the picker goes away without telling its
+            /// delegate, which is what happens when the app dismisses it.
+            private final class PickerExitView: UIView {
+                private weak var picker: UIViewController?
+                private let session: Session
+                private var wasInWindow = false
+
+                init(picker: UIViewController, session: Session) {
+                    self.picker = picker
+                    self.session = session
+                    super.init(frame: .zero)
+                    isHidden = true
+                }
+
+                @available(*, unavailable)
+                required init?(coder _: NSCoder) {
+                    fatalError("init(coder:) has not been implemented")
+                }
+
+                override func didMoveToWindow() {
+                    super.didMoveToWindow()
+                    if window != nil {
+                        wasInWindow = true
+                    } else if wasInWindow {
+                        // Checked in the next main-actor turn, because a transition can move the view between
+                        // containers. A screen presented over the picker also takes it out of the window.
+                        Task { [weak self] in
+                            if let self, window == nil, picker?.presentedViewController == nil {
+                                session.end()
+                            }
+                        }
+                    }
+                }
+
+                /// Covers a picker that was dismissed under another screen, or before UIKit had shown it.
+                deinit {
+                    Task { @MainActor [session] in
+                        session.end()
+                    }
                 }
             }
         }

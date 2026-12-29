@@ -9,6 +9,9 @@
 
             /// The view controller is already presenting another view controller, so the picker can't be shown.
             case alreadyPresenting
+
+            /// The view controller can't present the picker because its view isn't in a window.
+            case cannotPresent
         }
     #endif
 
