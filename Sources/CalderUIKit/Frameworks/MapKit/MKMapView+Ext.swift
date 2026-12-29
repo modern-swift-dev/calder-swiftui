@@ -207,6 +207,8 @@
             }
 
             /// Centers and zooms the map view to encompass a given array of coordinates.
+            ///
+            /// Ignores coordinates that fail `CLLocationCoordinate2DIsValid(_:)`, and does nothing when there are no others.
             /// - Parameters:
             ///   - coordinates: An array of `CLLocationCoordinate2D` objects to center on.
             ///   - padding: The distance in meters to pad around the coordinates.
@@ -216,7 +218,7 @@
                 padding: CLLocationDistance,
                 animated: Bool
             ) {
-                guard !coordinates.isEmpty else {
+                guard coordinates.contains(where: CLLocationCoordinate2DIsValid) else {
                     return
                 }
                 let region = coordinates.coordinateRegion(padding: padding)
@@ -224,10 +226,11 @@
             }
 
             /// Centers the map view on a given array of overlays.
-            /// The map will adjust its visible rect to fit all overlays.
+            /// The map will adjust its visible rect to fit all overlays. Does nothing when `overlays` is `nil` or
+            /// empty, or when no overlay has an extent, such as a polygon without points.
             /// - Parameter overlays: An optional array of `MKOverlay` objects to center on.
             func center(on overlays: [any MKOverlay]?) {
-                guard let overlays, !overlays.isEmpty, let rect = overlays.boundingRect() else {
+                guard let rect = overlays?.boundingRect(), !rect.isNull else {
                     return
                 }
                 setVisibleMapRect(rect, animated: true)
@@ -236,12 +239,13 @@
             #if canImport(UIKit)
                 /// Fits the map's visible rectangle to the overlays, with padding, and animates the change.
                 ///
-                /// Does nothing when `overlays` is `nil` or empty.
+                /// Does nothing when `overlays` is `nil` or empty, or when no overlay has an extent, such as a polygon
+                /// without points.
                 /// - Parameters:
                 ///   - overlays: The overlays to show.
                 ///   - edges: The padding around the overlays, in points.
                 func center(on overlays: [any MKOverlay]?, edges: UIEdgeInsets) {
-                    guard let overlays, !overlays.isEmpty, let rect = overlays.boundingRect() else {
+                    guard let rect = overlays?.boundingRect(), !rect.isNull else {
                         return
                     }
                     setVisibleMapRect(rect, edgePadding: edges, animated: true)

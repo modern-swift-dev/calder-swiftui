@@ -115,6 +115,19 @@
             #expect(!coord1.isNear(coord2, threshold: 1.0))
         }
 
+        @Test(arguments: [
+            CLLocationCoordinate2D(latitude: .nan, longitude: 0),
+            CLLocationCoordinate2D(latitude: 0, longitude: .nan)
+        ])
+        func `a NaN coordinate is not near any other`(invalid: CLLocationCoordinate2D) {
+            let coordinate = CLLocationCoordinate2D(0, 0)
+
+            #expect(!coordinate.isNear(invalid, threshold: 1.0))
+            #expect(!invalid.isNear(coordinate, threshold: 1.0))
+            #expect(!coordinate.isNear(invalid, thresholdInMeters: 1000))
+            #expect(!invalid.isNear(coordinate, thresholdInMeters: 1000))
+        }
+
         // MARK: - isNear (meters) Tests
 
         @Test func `is near meters within threshold`() {

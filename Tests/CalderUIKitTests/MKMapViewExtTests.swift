@@ -337,6 +337,24 @@
                 cleanupMapView(mapView)
             }
 
+            @Test(arguments: [
+                [[CLLocationCoordinate2D]().center()],
+                [CLLocationCoordinate2D(latitude: .nan, longitude: .nan)]
+            ])
+            func `center and zoom on only invalid locations leaves the region unchanged`(coordinates: [CLLocationCoordinate2D]) {
+                let mapView = createMapView()
+                let initial = mapView.region
+                mapView.centerAndZoomOnLocations(coordinates: coordinates, padding: 100, animated: false)
+                expectRegion(mapView.region, equals: initial)
+            }
+
+            @Test func `center and zoom on locations ignores an invalid one`() {
+                let mapView = createMapView()
+                let coordinate = CLLocationCoordinate2D(40, -100)
+                mapView.centerAndZoomOnLocations(coordinates: [kCLLocationCoordinate2DInvalid, coordinate], padding: 1000, animated: false)
+                expectRegion(mapView.region, contains: [coordinate])
+            }
+
             // MARK: - Center on Overlays Tests
 
             @Test func `center on overlays nil leaves the visible rect unchanged`() async throws {
@@ -363,6 +381,21 @@
                 mapView.center(on: [circle])
                 try await waitUntil { Self.fits(circle.boundingMapRect, in: mapView.visibleMapRect) }
                 cleanupMapView(mapView)
+            }
+
+            @Test(arguments: [nil, UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)])
+            func `center on overlays without an extent leaves the visible rect unchanged`(edges: UIEdgeInsets?) async throws {
+                let mapView = createMapView()
+                let initial = mapView.visibleMapRect
+                let empty = MKPolygon(coordinates: [], count: 0)
+                if let edges {
+                    mapView.center(on: [empty], edges: edges)
+                } else {
+                    mapView.center(on: [empty])
+                }
+                // Centering animates, so give a change the time to land before checking.
+                try await Task.sleep(for: .milliseconds(300))
+                #expect(MKMapRectEqualToRect(mapView.visibleMapRect, initial))
             }
 
             @Test func `center on overlays with edges nil leaves the visible rect unchanged`() async throws {

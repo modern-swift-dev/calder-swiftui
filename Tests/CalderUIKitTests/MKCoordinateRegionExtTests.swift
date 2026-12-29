@@ -173,6 +173,33 @@
             #expect(region.span.longitudeDelta.isFinite)
         }
 
+        @Test(arguments: [
+            kCLLocationCoordinate2DInvalid,
+            CLLocationCoordinate2D(latitude: .nan, longitude: .nan),
+            CLLocationCoordinate2D(latitude: 45.0, longitude: .nan)
+        ])
+        func `coordinate region skips an invalid coordinate`(invalid: CLLocationCoordinate2D) {
+            let region = [
+                CLLocationCoordinate2D(40.0, -100.0),
+                invalid,
+                CLLocationCoordinate2D(42.0, -98.0)
+            ].coordinateRegion()
+
+            #expect(abs(region.center.latitude - 41.0) < 0.0001)
+            #expect(abs(region.center.longitude - -99.0) < 0.0001)
+            #expect(abs(region.span.latitudeDelta - 2.0) < 0.0001)
+            #expect(abs(region.span.longitudeDelta - 2.0) < 0.0001)
+        }
+
+        @Test func `coordinate region of only invalid coordinates is the default region`() {
+            let region = [kCLLocationCoordinate2DInvalid].coordinateRegion(padding: 100)
+
+            #expect(region.center.latitude == 0)
+            #expect(region.center.longitude == 0)
+            #expect(region.span.latitudeDelta == 0)
+            #expect(region.span.longitudeDelta == 0)
+        }
+
         // MARK: - Sequence<CLLocation> coordinateRegion Tests
 
         @Test func `coordinate region locations`() {

@@ -25,16 +25,18 @@
             /// both axes, and the result is clamped so its latitudes stay within `-90°...90°` and its spans stay
             /// within MapKit's limits of `180°` and `360°`.
             ///
+            /// Coordinates that fail `CLLocationCoordinate2DIsValid(_:)` are skipped.
+            ///
             /// - Parameter padding: The additional distance in meters to add to each axis of the calculated span,
             ///   ensuring content fits with a margin. Defaults to 0.
-            /// - Returns: An `MKCoordinateRegion` covering all coordinates, or `MKCoordinateRegion()`, which has a
-            ///   zero center and a zero span, if the sequence is empty.
+            /// - Returns: An `MKCoordinateRegion` covering all valid coordinates, or `MKCoordinateRegion()`, which has
+            ///   a zero center and a zero span, if there are none.
             func coordinateRegion(padding: CLLocationDistance = 0) -> MKCoordinateRegion {
                 var furthestNorth = -90.0
                 var furthestSouth = 90.0
                 var longitudes: [CLLocationDegrees] = []
 
-                for location in self {
+                for location in self where CLLocationCoordinate2DIsValid(location) {
                     furthestNorth = Swift.max(furthestNorth, location.latitude)
                     furthestSouth = Swift.min(furthestSouth, location.latitude)
                     // Wrap into -180..<180 so the longitudes can be ordered around the globe.
@@ -85,7 +87,8 @@
             /// with an optional padding.
             /// - Parameter padding: The additional distance in meters to add to each axis of the calculated span,
             ///   ensuring content fits with a margin. Defaults to 0.
-            /// - Returns: An `MKCoordinateRegion` covering all locations, or `MKCoordinateRegion()` if the sequence is empty.
+            /// - Returns: An `MKCoordinateRegion` covering all locations with a valid coordinate, or
+            ///   `MKCoordinateRegion()` if there are none.
             func coordinateRegion(padding: CLLocationDistance = 0) -> MKCoordinateRegion {
                 map(\.coordinate).coordinateRegion(padding: padding)
             }
@@ -97,7 +100,8 @@
             /// with an optional padding.
             /// - Parameter padding: The additional distance in meters to add to each axis of the calculated span,
             ///   ensuring content fits with a margin. Defaults to 0.
-            /// - Returns: An `MKCoordinateRegion` covering all annotations, or `MKCoordinateRegion()` if the sequence is empty.
+            /// - Returns: An `MKCoordinateRegion` covering all annotations with a valid coordinate, or
+            ///   `MKCoordinateRegion()` if there are none.
             func coordinateRegion(padding: CLLocationDistance = 0) -> MKCoordinateRegion {
                 map(\.coordinate).coordinateRegion(padding: padding)
             }

@@ -64,26 +64,20 @@
             /// - Parameters:
             ///   - otherLocation: The other `CLLocationCoordinate2D` to compare against.
             ///   - threshold: The maximum allowed distance in degrees for the coordinates to be considered "near".
-            /// - Returns: `true` if the coordinates are within the specified threshold, `false` otherwise.
+            /// - Returns: `true` if the coordinates are within the specified threshold, `false` otherwise, including when
+            ///   a coordinate is NaN.
             func isNear(_ otherLocation: CLLocationCoordinate2D, threshold: CLLocationDegrees) -> Bool {
-                let distance = distance(from: otherLocation)
-                if distance > threshold {
-                    return false
-                }
-                return true
+                distance(from: otherLocation) <= threshold
             }
 
             /// Checks if the current coordinate is near another coordinate within a specified meter threshold.
             /// - Parameters:
             ///   - otherLocation: The other `CLLocationCoordinate2D` to compare against.
             ///   - thresholdInMeters: The maximum allowed distance in meters for the coordinates to be considered "near".
-            /// - Returns: `true` if the coordinates are within the specified threshold, `false` otherwise.
+            /// - Returns: `true` if the coordinates are within the specified threshold, `false` otherwise, including when
+            ///   a coordinate is NaN.
             func isNear(_ otherLocation: CLLocationCoordinate2D, thresholdInMeters: CLLocationDistance) -> Bool {
-                let distance = distanceInMeters(from: otherLocation)
-                if distance > thresholdInMeters {
-                    return false
-                }
-                return true
+                distanceInMeters(from: otherLocation) <= thresholdInMeters
             }
         }
 

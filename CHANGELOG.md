@@ -44,6 +44,9 @@
 - Tapping the placeholder of `TextView` or `AttributedTextView` starts editing. The placeholder used to take the touches (#199).
 - `TextView` and `AttributedTextView` with a `maxLength` shorten the text being inserted instead of cutting the end of the existing text, and keep the caret in place. Text being composed, for example in Chinese, Japanese, or Korean, is cut only once it's committed, and lowering `maxLength` cuts text over the new limit (#200).
 - The inputs and text views show their `invalidMessage`, and give it to VoiceOver as the hint, only while `invalid` is `true`. An invalid `TextView` or `AttributedTextView` draws its error border even when `displayTextViewBorder` is `false` (#201).
+- The `centerAndZoomOn...` helpers of `MKMapView` and `coordinateRegion(padding:)` skip invalid coordinates, such as the one `center()` returns for an empty list. Only invalid ones used to crash, and one beside valid ones gave a region covering much of the world. Without a valid coordinate, the map stays where it is (#215).
+- `CLLocationCoordinate2D.isNear(...)` returns `false` when a coordinate is NaN, so clustering no longer puts such an annotation in a cluster with others (#215).
+- `MKMapView.center(on:)` and `center(on:edges:)` leave the map alone when no overlay has an extent, instead of moving it to the Arctic (#215).
 - `SelfSizingWebView` follows its page's height down as well as up: for content that collapses, a shorter page, text that reflows at a larger width, and zooming back out. It used to keep its greatest height and show a blank gap (#214).
 - `SelfSizingWebView` settles at a finite height for a page with viewport-relative heights, such as a `100vh` block with a footer, instead of growing without limit (#214).
 - `UIContentSizeCategory.adjust(webView:)` also enlarges the text on iPad, where web pages load in desktop content mode and ignored it. In that mode it zooms the whole page, images included (#213).
