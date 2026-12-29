@@ -1,5 +1,9 @@
 #if canImport(CoreGraphics)
     import CoreGraphics
+    import Testing
+    #if canImport(UIKit)
+        import UIKit
+    #endif
 
     /// A zero-filled 8-bit premultiplied RGBA sRGB bitmap used to inspect rendered pixels in tests.
     struct RGBABitmap {
@@ -51,6 +55,20 @@
         init?(image: CGImage) {
             self.init(width: image.width, height: image.height)
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+
+        #if canImport(UIKit) && !os(watchOS)
+            /// Creates a bitmap containing the pixels of `image`, which must be backed by an upright `CGImage`.
+            init(rendering image: UIImage) throws {
+                try #require(image.imageOrientation == .up)
+                let cgImage = try #require(image.cgImage)
+                self = try #require(RGBABitmap(image: cgImage))
+            }
+        #endif
+
+        /// The opacity of every pixel, row by row from the top left.
+        var alphas: [UInt8] {
+            (0 ..< height).flatMap { y in (0 ..< width).map { pixel(x: $0, y: y).alpha } }
         }
 
         /// The pixel at column `x` and row `y`, where row 0 is the top row of the image.

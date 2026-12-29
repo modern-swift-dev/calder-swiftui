@@ -4,6 +4,7 @@
 
 ### Behaviour changes
 
+- A vertical `UIImage.tintGradient(colors:vertical:)` runs from the top to the bottom, like gradients in UIKit and SwiftUI. It used to run from the bottom to the top; reverse `colors` to keep that. `UIImage.tint(_:)` returns an image with the scale and pixel size of the original instead of the screen's scale (#246).
 - On macOS, `Color.secondarySystemBackground`, `Color.tertiarySystemBackground`, and their grouped versions have their own values, so a card stands out from its background in light and dark mode. They all had the window's colour on recent macOS versions. This visibly changes views that use them, including `background2`, `background3`, and `textField` in the default `CalderTheme` theme. On tvOS, `Color.systemGray2` to `Color.systemGray6` have the values of iOS instead of one and the same grey (#256).
 - `darken` and `lighten` keep a colour's opacity, so `Color.clear.darken()` stays clear. They used to make translucent colours more opaque. `LinearGradient(darken:)` and `LinearGradient(lighten:)` change in the same way (#255).
 - Refreshing a `PaginatedList.Selection` keeps selected items that aren't in the new first page while the list has more pages, instead of deselecting them. They count towards the selection limit, and are deselected once the last page is loaded without them. Items removed explicitly are always deselected, even when they aren't loaded, and passing another `DataSource` keeps the selection (#210).
@@ -26,6 +27,7 @@
 
 ### Fixes
 
+- `UIImage.tint(_:)` and `tintGradient(colors:vertical:)` keep the orientation and proportions of rotated and mirrored images, and the shape of SF Symbols, which came out stretched. `tintGradient` covers an image without an alpha channel, such as a JPEG, fully instead of using its brightness as a mask (#246).
 - Every system colour of CalderSwiftUI equals itself. On macOS `Color.systemGray2` to `Color.systemGray6` and `Color.opaqueSeparator`, and on tvOS the backgrounds and fills, didn't, so `onChange(of:)` could report changes that hadn't happened (#256).
 - `darken`, `lighten`, `blend`, `brighten`, and `dim` keep Display P3 colours in their gamut on iOS and macOS, and return the same colour for an amount of 0. `brighten` stops at full brightness, so the hue of a bright colour no longer shifts. The documentation describes the amount of `brighten` and `dim` as a relative factor, which it always was (#255).
 - The colour helpers accept a pattern colour, such as `NSColor(patternImage:)`. On macOS the hex, blending, and contrast helpers crashed on one. Blending now returns it unchanged, hex strings show black with the pattern's opacity, and the contrast helpers count it as black. `UIColor.alphaComponent` returns the opacity of a pattern colour instead of `0` (#254).
