@@ -14,7 +14,7 @@
             for points in paretoPoints {
                 let chart = ParetoChart(title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "", points: points)
                 #expect(chart.markValues() == [0])
-                let allPercentagesAreFinite = points.computedPoints.allSatisfy(\.cumulated.isFinite)
+                let allPercentagesAreFinite = points.computedPoints.allSatisfy(\.share.isFinite)
                 #expect(allPercentagesAreFinite)
             }
         }

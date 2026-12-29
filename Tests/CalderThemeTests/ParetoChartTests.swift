@@ -2,6 +2,7 @@
     import Accessibility
     @testable import CalderTheme
     import Foundation
+    import SwiftUI
     import Testing
 
     @MainActor struct ParetoChartTests {
@@ -31,8 +32,7 @@
 
             #expect(computed.map(\.name) == ["Large", "Medium", "Small"])
             #expect(computed.map(\.value) == [100, 80, 20])
-            // Cumulative share scaled to the 100 axis maximum: 50%, 90%, 100%.
-            #expect(computed.map(\.cumulated) == [50, 90, 100])
+            #expect(computed.map(\.share) == [0.5, 0.9, 1])
         }
 
         @Test func `negative values are clamped to zero`() {
@@ -50,15 +50,51 @@
 
             let computed = points.computedPoints
 
-            // Scaled to the 100 axis maximum: 50%, 100%, then the clamped point adds nothing.
+            // The clamped point adds nothing.
             #expect(computed.map(\.name) == ["A", "C", "B"])
-            #expect(computed.map(\.cumulated) == [50, 100, 100])
+            #expect(computed.map(\.share) == [0.5, 1, 1])
         }
 
         @Test func `only negative values produce a zero total without division by zero`() {
             let computed = [ParetoChart.RawDataPoint(name: "A", value: -5)].computedPoints
 
-            #expect(computed.map(\.cumulated) == [0])
+            #expect(computed.map(\.share) == [0])
+        }
+
+        @Test func `the cumulative line ends at 100 percent for any maximum value`() throws {
+            var chart = ParetoChart(
+                title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "",
+                points: [.init(name: "A", value: 300), .init(name: "B", value: 100)]
+            )
+            let expected = try topOfLine(chart)
+
+            chart.maxValue = 1000
+
+            #expect(try topOfLine(chart) == expected)
+        }
+
+        @Test func `totals past the largest integer give correct shares`() throws {
+            let chart = ParetoChart(title: "", xAxisLabel: "", leftYAxisTitle: "", rightYAxisTitle: "", points: [
+                .init(name: "B", value: .max), .init(name: "A", value: .max), .init(name: "A", value: .max), .init(name: "C", value: 1)
+            ])
+
+            let points = try #require(chart.chartDescriptor(locale: Self.english).makeChartDescriptor().series.first).dataPoints
+
+            #expect(points.map(\.xValue.__category) == ["A", "B", "C"])
+            let shares = points.compactMap { $0.__additionalValues.first?.__number }
+            #expect(shares.map { $0.formatted(.chartPercent(locale: Self.english)) } == ["66.67%", "100%", "100%"])
+        }
+
+        /// The first row of the rendered chart that has the red of the cumulative line.
+        private func topOfLine(_ chart: ParetoChart) throws -> Int {
+            let bitmap = try #require(RenderedBitmap(rendering: chart.frame(width: 320, height: 320)))
+            let row = (0 ..< bitmap.height).first { y in
+                (0 ..< bitmap.width).contains { x in
+                    let pixel = bitmap.pixel(x: x, y: y)
+                    return pixel.red > 150 && pixel.green < 90 && pixel.blue < 90
+                }
+            }
+            return try #require(row)
         }
 
         @Test func `points that share a name become one category`() throws {

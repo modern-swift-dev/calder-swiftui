@@ -133,6 +133,8 @@
 - `PercentageCircle` and `PercentView` treat a value that isn't finite, such as 0/0, as zero in the text, the ring, and the accessibility value. `PercentageCircle` used to show "NaN%" inside a full ring (#228).
 - The value axis of `VerticalBarChart` fits points that share a name, which are stacked. The bars used to run through the title (#229).
 - VoiceOver reads each chart mark once, with the right value: a `ParetoChart` category with its value and cumulative percentage instead of a total and an average, a bar with its name once instead of twice, and a `LineChart` point with its date and value instead of a range (#230).
+- The cumulative line of `ParetoChart` ends at 100% when you change `maxValue`, which scales only the bars. It used to be scaled down (#231).
+- `ParetoChart` no longer crashes when the sum of its values is larger than `Int.max` (#231).
 
 ### Packaging, tooling, and documentation
 

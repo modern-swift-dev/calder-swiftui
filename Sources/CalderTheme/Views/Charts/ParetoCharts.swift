@@ -40,10 +40,8 @@
             var name: String
             /// The absolute value associated with the category (left Y-axis).
             var value: Int
-            /// The cumulative share of the total, from `0` to `1`, described as a percentage.
+            /// The cumulative share of the total, from `0` to `1`, shown as a percentage (right Y-axis).
             var share: Double
-            /// The cumulative percentage value, scaled to the maximum value (right Y-axis).
-            var cumulated: Double
         }
 
         /// The requested number of intervals on each Y-axis. The marks are evenly spaced, so an axis can have
@@ -163,6 +161,8 @@
         @Environment(\.locale) private var locale
 
         /// The maximum value for scaling the left Y-axis.
+        ///
+        /// Changing it scales the bars only: the top of the right Y-axis is always 100%.
         public var maxValue: Int
 
         /// The processed data points, including cumulative percentages.
@@ -304,7 +304,7 @@
                     ForEach(dataPoints) { data in
                         LineMark(
                             x: .value(xAxisLabelText.text, data.name),
-                            y: .value(rightYAxisTitleText.text, data.cumulated)
+                            y: .value(rightYAxisTitleText.text, data.share * Double(axisMaximum))
                         )
                         .lineStyle(StrokeStyle(lineWidth: 2))
                         .foregroundStyle(theme.error)
@@ -316,7 +316,7 @@
                     ForEach(dataPoints) { data in
                         PointMark(
                             x: .value(xAxisLabelText.text, data.name),
-                            y: .value(rightYAxisTitleText.text, data.cumulated)
+                            y: .value(rightYAxisTitleText.text, data.share * Double(axisMaximum))
                         )
                         .foregroundStyle(theme.error)
                         .symbol {
@@ -473,27 +473,20 @@
             ChartAxis.domain(ofStacked: map { (name: $0.name, value: $0.value) }).upperBound
         }
 
-        /// One point per name, in order of first appearance, with the sum of the values of that name.
-        private var mergedByName: Self {
-            let totals = Dictionary(map { ($0.name, $0.value) }, uniquingKeysWith: ChartAxis.saturatedSum)
-            return ChartDescriptor.categories(map(\.name)).map { .init(name: $0, value: totals[$0] ?? 0) }
-        }
-
-        /// Merges the points by name, sorts them by descending value, and computes their cumulative percentage.
-        /// The `cumulated` value is scaled to `maxValue` for display on the secondary Y-axis.
+        /// Merges the points by name, sorts them by descending value, and computes their cumulative share.
+        ///
+        /// The shares are computed in floating point, so that a total above `Int.max` doesn't overflow.
         var computedPoints: [ParetoChart.DataPoint] {
-            let total = map(\.value).reduce(0, +)
-            var cumulativeSum = 0
-            return mergedByName.sorted { $0.value > $1.value }.enumerated().map { index, point in
-                cumulativeSum += point.value
-                let share = total == 0 ? 0 : Double(cumulativeSum) / Double(total)
-                return .init(
-                    id: index,
-                    name: point.name,
-                    value: point.value,
-                    share: share,
-                    cumulated: share * Double(maxValue)
-                )
+            let sums = Dictionary(map { ($0.name, Double($0.value)) }, uniquingKeysWith: +)
+            let values = Dictionary(map { ($0.name, $0.value) }, uniquingKeysWith: ChartAxis.saturatedSum)
+            let categories = ChartDescriptor.categories(map(\.name))
+                .map { (name: $0, value: values[$0] ?? 0, sum: sums[$0] ?? 0) }
+                .sorted { ($0.value, $0.sum) > ($1.value, $1.sum) }
+            let total = categories.map(\.sum).reduce(0, +)
+            var cumulativeSum = 0.0
+            return categories.enumerated().map { index, category in
+                cumulativeSum += category.sum
+                return .init(id: index, name: category.name, value: category.value, share: total == 0 ? 0 : cumulativeSum / total)
             }
         }
     }
