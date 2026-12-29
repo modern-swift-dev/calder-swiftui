@@ -180,6 +180,154 @@
             #expect(recorder.frames[1]?.minX == rowStart + expectedOffset)
         }
 
+        // MARK: - Infinite width
+
+        @Test(arguments: [
+            Alignment.leading, .center, .trailing, .topLeading, .top, .topTrailing, .bottomLeading, .bottom, .bottomTrailing
+        ])
+        func `an infinite width gives the width of the widest row`(alignment: Alignment) {
+            let recorder = Recorder()
+            let renderer = ImageRenderer(content: WrappingHStackLayout(alignment: alignment, horizontalSpacing: 5, verticalSpacing: 0) {
+                Probe(id: 0, size: CGSize(width: 40, height: 10), recorder: recorder) { Color.clear }
+                Probe(id: 1, size: CGSize(width: 30, height: 10), recorder: recorder) { Color.clear }
+            })
+            renderer.scale = 1
+            renderer.proposedSize = .infinity
+
+            #expect(renderer.cgImage?.width == 75)
+            #expect(recorder.frames[1]?.minX == (recorder.frames[0]?.minX ?? 0) + 45)
+        }
+
+        // MARK: - Ideal width
+
+        /// Measures its child without a proposal, then places it at the size it asked for, inside padding.
+        struct IdealSizePlacer: Layout {
+            let padding: CGFloat
+
+            func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+                let ideal = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+                return CGSize(width: ideal.width + padding, height: ideal.height)
+            }
+
+            func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+                subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width - padding, height: bounds.height))
+            }
+        }
+
+        @Test(arguments: [1, 2, 3], [CGFloat(0), 16])
+        func `a stack placed at its ideal width keeps its single row`(scale: Int, padding: CGFloat) {
+            let recorder = Recorder()
+            let widths = [60, 65, 73, 79, 94, 97, 100, 127].map { CGFloat($0) / CGFloat(scale) }
+            let rows = widths.flatMap { first in widths.flatMap { second in widths.map { [first, second, $0] } } }
+            _ = ImageRenderer(content: VStack(alignment: .leading, spacing: 0) {
+                ForEach(rows.indices, id: \.self) { row in
+                    IdealSizePlacer(padding: padding) {
+                        WrappingHStackLayout(alignment: .topLeading, horizontalSpacing: 8, verticalSpacing: 8) {
+                            ForEach(0 ..< 3, id: \.self) { index in
+                                Probe(id: row * 3 + index, size: CGSize(width: rows[row][index], height: 1), recorder: recorder) { Color.clear }
+                            }
+                        }
+                    }
+                }
+            }).cgImage
+
+            #expect(recorder.frames.count == rows.count * 3)
+            let wrapped = rows.indices.filter { recorder.frames[$0 * 3]?.minY != recorder.frames[$0 * 3 + 2]?.minY }
+            #expect(wrapped.isEmpty)
+        }
+
+        // MARK: - Spacers
+
+        /// The frames of the probes, relative to the first one, in a leading stack of the given width.
+        ///
+        /// The default minimum length of a spacer depends on the platform, so narrow rows need an explicit one.
+        private func frames(width: CGFloat, @ViewBuilder _ content: (Recorder) -> some View) -> [Int: CGRect] {
+            let recorder = Recorder()
+            _ = ImageRenderer(
+                content: WrappingHStackLayout(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 5) {
+                    content(recorder)
+                }
+                .frame(width: width, height: 100, alignment: .topLeading)
+            ).cgImage
+            let origin = recorder.frames[0]?.origin ?? .zero
+            return recorder.frames.mapValues { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
+        }
+
+        private func box(_ id: Int, _ recorder: Recorder, width: CGFloat = 40) -> some View {
+            Probe(id: id, size: CGSize(width: width, height: 30), recorder: recorder) { Color.clear }
+        }
+
+        @Test func `a spacer takes the width left over in its row`() {
+            let frames = frames(width: 200) { recorder in
+                box(0, recorder)
+                Spacer()
+                box(1, recorder)
+            }
+
+            #expect(frames[1] == CGRect(x: 160, y: 0, width: 40, height: 30))
+        }
+
+        @Test func `the spacers of a row share its leftover width`() {
+            let frames = frames(width: 200) { recorder in
+                box(0, recorder)
+                Spacer(minLength: 0)
+                box(1, recorder)
+                Spacer(minLength: 0)
+                box(2, recorder)
+            }
+
+            #expect(frames[1]?.minX == 80)
+            #expect(frames[2]?.minX == 160)
+            #expect(frames[2]?.minY == 0)
+        }
+
+        @Test func `a spacer only affects its own row`() {
+            let frames = frames(width: 100) { recorder in
+                box(0, recorder)
+                box(1, recorder)
+                box(2, recorder)
+                Spacer(minLength: 0)
+                box(3, recorder)
+            }
+
+            #expect(frames[1]?.origin == CGPoint(x: 40, y: 0))
+            #expect(frames[2]?.origin == CGPoint(x: 0, y: 35))
+            #expect(frames[3]?.origin == CGPoint(x: 60, y: 35))
+        }
+
+        @Test func `a spacer keeps its minimum length`() {
+            let frames = frames(width: 100) { recorder in
+                box(0, recorder)
+                Spacer(minLength: 30)
+                box(1, recorder)
+            }
+
+            // 40 + 30 + 40 exceeds 100, so the second box wraps.
+            #expect(frames[1]?.origin == CGPoint(x: 0, y: 35))
+        }
+
+        @Test func `a spacer without room doesn't take a row of its own`() {
+            let frames = frames(width: 40) { recorder in
+                box(0, recorder)
+                Spacer()
+                box(1, recorder)
+            }
+
+            #expect(frames[1]?.origin == CGPoint(x: 0, y: 35))
+        }
+
+        @Test func `a spacer has its minimum length in a stack of ideal width`() {
+            let recorder = Recorder()
+            let renderer = ImageRenderer(content: WrappingHStackLayout(horizontalSpacing: 0) {
+                box(0, recorder)
+                Spacer(minLength: 12)
+                box(1, recorder)
+            })
+            renderer.scale = 1
+
+            #expect(renderer.cgImage?.width == 92)
+        }
+
         // MARK: - Initialization
 
         @Test func `initializes with default values`() {

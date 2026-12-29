@@ -44,6 +44,7 @@
 - At accessibility text sizes, `FormField` and `FormSwitch` put the name above the content instead of breaking it in the middle of a word, and `FormHeader` shows its whole title on several lines instead of cutting it off (#242).
 - `FramedIcon` draws a background passed by the caller at full opacity instead of half, which also weakened the contrast of the icon. The default background looks the same. Pass `background.opacity(0.5)` to keep the previous look (#243).
 - `FormDatePicker` follows the environment's locale, calendar, and time zone, as `DatePicker` does, instead of the process's. Values passed to its initialisers still take precedence (#244).
+- A `Spacer` in `WrappingHStackLayout` takes the width left over in its row, as in an `HStack`, instead of a row of its own (#245).
 
 ### Source-breaking changes
 
@@ -69,6 +70,7 @@
 - The `CIImage` helpers that export a `UIImage` with metadata save rotated and mirrored photos upright, whatever orientation the metadata contains or omits. Without one the photo was saved sideways and its rotation was lost. These helpers and the HEIF ones also export a `UIImage` backed by a `CIImage`, such as the result of a filter, instead of failing (#248).
 - `UIImage.withColorMasked(_:_:)` changes only the pixels that match. In an image without an alpha channel, such as a JPEG, the others became translucent and took on the substitute colour, which also left a fringe on antialiased edges. Translucent pixels are compared by their own colour, and rotated images and SF Symbols keep their shape. `ColorRanges(_:_:)` matches the colour it was built from, also when a component isn't a whole number out of 255, as in `UIColor.orange` (#247).
 - `UIImage.tint(_:)` and `tintGradient(colors:vertical:)` keep the orientation and proportions of rotated and mirrored images, and the shape of SF Symbols, which came out stretched. `tintGradient` covers an image without an alpha channel, such as a JPEG, fully instead of using its brightness as a mask (#246).
+- `WrappingHStackLayout` no longer crashes when its width is infinite, for example in an `ImageRenderer`, and no longer wraps its last view on 3x displays when it has exactly the width it asked for (#245).
 - On compact width, the date and time buttons of `FormDatePicker` line up with the name on iOS. They could be shifted to the right by an amount that depended on the current date (#190).
 - The title of a `FormButton` is centred when it wraps, as documented (#242).
 - `StatusPill` shows its whole label when it wraps, and `GenericStateView` centres messages of several lines (#241).

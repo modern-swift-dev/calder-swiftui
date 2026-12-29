@@ -6,6 +6,9 @@
     ///
     /// This layout provides a flexible way to display a collection of views that
     /// automatically flow to the next line when the available horizontal space is exhausted.
+    ///
+    /// A `Spacer` takes the width left over in its row, as in an `HStack`. It never moves to a new row on its own:
+    /// when the view after it wraps, the spacer stays at the end of the previous row.
     public struct WrappingHStackLayout: Layout {
         /// The guide for aligning the subviews in this stack. This guide has the same screen coordinate for every subview.
         ///
@@ -74,8 +77,8 @@
         /// Asks the layout to recommend a size for the container.
         ///
         /// The height is the height of the stacked rows. The width is the proposed width, or the
-        /// widest row when the proposal is unspecified or narrower than a child, so a `.zero`
-        /// proposal reports the minimum size with every child on its own row.
+        /// widest row when the proposal is unspecified, infinite, or narrower than a child, so a
+        /// `.zero` proposal reports the minimum size with every child on its own row.
         ///
         /// - Parameters:
         ///   - proposal: The proposed size for the container.
@@ -93,7 +96,7 @@
                 return .zero
             }
 
-            let width = max(proposal.width ?? .zero, rows.map(\.width).reduce(.zero) { max($0, $1) })
+            let width = max(finiteWidth(of: proposal) ?? .zero, rows.map(\.width).reduce(.zero) { max($0, $1) })
 
             var height: CGFloat = .zero
             if let lastRow = rows.last {
@@ -162,9 +165,11 @@
                 return []
             }
 
-            // Measure each child against the container width only, letting it choose its own height.
-            let childProposal = ProposedViewSize(width: proposal.width, height: nil)
-            let sizes = subviews.map { $0.sizeThatFits(childProposal) }
+            // Measure each child against the container width only, letting it choose its own height. A spacer
+            // starts at its minimum length.
+            let width = finiteWidth(of: proposal)
+            let childProposal = ProposedViewSize(width: width, height: nil)
+            let sizes = subviews.map { $0.sizeThatFits(isSpacer($0) ? .zero : childProposal) }
 
             let hash = computeHash(proposal: proposal, sizes: sizes)
             if let (oldHash, oldRows) = cache.rows,
@@ -172,8 +177,8 @@
                 return oldRows
             }
 
-            var currentX = CGFloat.zero
             var currentRow = Row()
+            var isRowFull = false
             var rows = [Row]()
 
             for index in subviews.indices {
@@ -183,24 +188,36 @@
                 }
 
                 let size = sizes[index]
+                let isSpacer = isSpacer(subviews[index])
+                // Added up as the reported width is, so a row fits exactly the width it asked for. The tolerance
+                // covers the rounding of parents that add and remove padding.
+                var rowWidth = currentRow.width + (size.width + spacing)
+                let fits = rowWidth <= (width ?? .infinity) + 0.01
 
-                if currentX + size.width + spacing > proposal.width ?? .infinity,
-                   !currentRow.elements.isEmpty {
-                    currentRow.width = currentX
-                    rows.append(currentRow)
-                    currentRow = Row()
-                    spacing = .zero
-                    currentX = .zero
+                if isSpacer, !fits, !currentRow.elements.isEmpty {
+                    // There is no room for the spacer nor for what follows it, so the row ends here.
+                    currentRow.elements.append((index, CGSize(width: 0, height: size.height), currentRow.width))
+                    isRowFull = true
+                    continue
                 }
 
-                currentRow.elements.append((index, sizes[index], currentX + spacing))
-                currentX += size.width + spacing
+                if !fits || isRowFull, !currentRow.elements.isEmpty {
+                    rows.append(currentRow)
+                    currentRow = Row()
+                    isRowFull = false
+                    spacing = .zero
+                    rowWidth = size.width
+                }
+
+                currentRow.elements.append((index, size, currentRow.width + spacing))
+                currentRow.width = rowWidth
             }
 
             if !currentRow.elements.isEmpty {
-                currentRow.width = currentX
                 rows.append(currentRow)
             }
+
+            expandSpacers(in: &rows, subviews: subviews, width: width)
 
             var currentY = CGFloat.zero
             var previousMaxHeightIndex: Int?
@@ -227,6 +244,39 @@
             cache.rows = (hash, rows)
 
             return rows
+        }
+
+        /// The proposed width, or `nil` when it is unspecified or infinite, which both leave the width to the children.
+        private func finiteWidth(of proposal: ProposedViewSize) -> CGFloat? {
+            proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        }
+
+        /// Whether a subview is a `Spacer`, the only view SwiftUI gives this priority, so it takes what others leave.
+        private func isSpacer(_ subview: LayoutSubview) -> Bool {
+            subview.priority == -.infinity
+        }
+
+        /// Shares the width each row leaves unused between its spacers.
+        private func expandSpacers(in rows: inout [Row], subviews: Subviews, width: CGFloat?) {
+            let containerWidth = max(width ?? .zero, rows.map(\.width).reduce(.zero) { max($0, $1) })
+
+            for row in rows.indices {
+                let spacers = rows[row].elements.count { isSpacer(subviews[$0.index]) }
+                let extra = containerWidth - rows[row].width
+                guard spacers > 0, extra > 0 else {
+                    continue
+                }
+
+                var offset = CGFloat.zero
+                for element in rows[row].elements.indices {
+                    rows[row].elements[element].xOffset += offset
+                    if isSpacer(subviews[rows[row].elements[element].index]) {
+                        rows[row].elements[element].size.width += extra / CGFloat(spacers)
+                        offset += extra / CGFloat(spacers)
+                    }
+                }
+                rows[row].width = containerWidth
+            }
         }
 
         /// Computes a hash value based on the proposed size and the sizes of the subviews.

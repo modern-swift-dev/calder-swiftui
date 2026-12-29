@@ -254,6 +254,9 @@ keep their size at the default text size. Pass `size: 40` to keep a framed icon 
 A `background` passed to ``FramedIcon`` is drawn at full opacity instead of half: pass `color.opacity(0.5)` to keep
 the previous look. The default background is unchanged.
 
+A `Spacer` in ``WrappingHStackLayout`` takes the width left over in its row instead of a row of its own. If you used
+one to start a new row, put the views in separate stacks instead.
+
 ### Charts
 
 Charts accept localized titles and axis labels in the same way as other components; category
