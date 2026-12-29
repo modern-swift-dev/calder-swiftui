@@ -27,8 +27,8 @@
             ///
             /// Cancelling the task stops loading and decoding the video.
             /// - parameter url: The URL of the video
-            /// - parameter time: The time for the shot. Usually 0. A time without a frame, such as one past the end of the
-            ///   video, gives a nearby frame.
+            /// - parameter time: The time for the shot. Usually 0. A time past the end of the video gives its last
+            ///   frame, and another time without a frame gives a nearby one.
             /// - throws: A ``ThumbnailError`` if the video can't be read, or a `CancellationError` if the task is cancelled.
             /// - returns: A future UIImage
             static func thumbnail(url: URL, at time: CMTime = .zero) async throws -> UIImage {
@@ -39,8 +39,8 @@
             ///
             /// Cancelling the task stops loading and decoding the video.
             /// - parameter url: The URL of the video
-            /// - parameter time: The time for the shot. Usually 0. A time without a frame, such as one past the end of the
-            ///   video, gives a nearby frame.
+            /// - parameter time: The time for the shot. Usually 0. A time past the end of the video gives its last
+            ///   frame, and another time without a frame gives a nearby one.
             /// - throws: A ``ThumbnailError`` if the video can't be read, or a `CancellationError` if the task is cancelled.
             /// - returns: A future with PNG Data
             static func thumbnailData(url: URL, at time: CMTime = .zero) async throws -> Data? {
@@ -55,8 +55,8 @@
             ///
             /// Cancelling the task stops loading and decoding the video.
             /// - parameter url: The URL of the video
-            /// - parameter time: The time for the shot. Usually 0. A time without a frame, such as one past the end of the
-            ///   video, gives a nearby frame.
+            /// - parameter time: The time for the shot. Usually 0. A time past the end of the video gives its last
+            ///   frame, and another time without a frame gives a nearby one.
             /// - throws: A ``ThumbnailError`` if the video can't be read, or a `CancellationError` if the task is cancelled.
             /// - returns: A future with an NSImage
             static func thumbnail(url: URL, at time: CMTime = .zero) async throws -> NSImage {
@@ -68,8 +68,8 @@
             ///
             /// Cancelling the task stops loading and decoding the video.
             /// - parameter url: The URL of the video
-            /// - parameter time: The time for the shot. Usually 0. A time without a frame, such as one past the end of the
-            ///   video, gives a nearby frame.
+            /// - parameter time: The time for the shot. Usually 0. A time past the end of the video gives its last
+            ///   frame, and another time without a frame gives a nearby one.
             /// - throws: A ``ThumbnailError`` if the video can't be read, or a `CancellationError` if the task is cancelled.
             /// - returns: A future with an TIFF Data representation
             static func thumbnailData(url: URL, at time: CMTime = .zero) async throws -> Data? {
@@ -78,13 +78,21 @@
         #endif
 
         #if !os(watchOS)
-            /// Returns the frame of the video at `url` that is shown at `time`, or a nearby one if there is none.
+            /// Returns the frame of the video at `url` that is shown at `time`, the last one if the video ends before, or a nearby one.
             private static func frame(of url: URL, at time: CMTime) async throws -> CGImage {
                 let asset = AVURLAsset(url: url)
                 try await loadTracks(of: asset)
                 do {
                     return try await frame(of: asset, at: time, tolerance: .zero)
                 } catch let ThumbnailError.underlying(error as AVError) where error.code == .noImageAtTime {
+                    if let end = try? await asset.loadTracks(withMediaType: .video).first?.load(.timeRange).end, time >= end {
+                        // The last frame is the one shown right before the end.
+                        let lastTime = end - CMTime(value: 1, timescale: 600)
+                        if let lastFrame = try? await frame(of: asset, at: lastTime, tolerance: .zero) {
+                            return lastFrame
+                        }
+                        try Task.checkCancellation()
+                    }
                     return try await frame(of: asset, at: time, tolerance: .positiveInfinity)
                 }
             }

@@ -103,11 +103,11 @@
             #expect(try await color(at: 2.5, of: url) == .blue)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `thumbnail past the end of the video still returns an image`() async throws {
-            let url = try await Self.makeVideo()
+        @Test(.timeLimit(.minutes(1))) func `thumbnail past the end of the video shows its last frame`() async throws {
+            let url = try await Self.makeVideo(frames: 30)
             defer { try? FileManager.default.removeItem(at: url) }
 
-            #expect(try await color(at: 60, of: url) != nil)
+            #expect(try await color(at: 60, of: url) == .blue)
         }
 
         @Test(.timeLimit(.minutes(1))) func `thumbnail of a cancelled task throws a cancellation error`() async throws {
