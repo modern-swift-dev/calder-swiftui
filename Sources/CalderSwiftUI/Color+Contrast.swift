@@ -34,7 +34,7 @@
         ///
         /// Both colours are resolved in `environment` before they are compared, so dynamic colours and the
         /// colour scheme are taken into account. Opacity is ignored: each colour is treated as opaque.
-        /// The ratio is symmetric, so `a.contrastRatio(with: b)` equals `b.contrastRatio(with: a)`.
+        /// A pattern colour counts as black. The ratio is symmetric, so `a.contrastRatio(with: b)` equals `b.contrastRatio(with: a)`.
         /// - Parameters:
         ///   - other: The colour to compare with.
         ///   - environment: The environment used to resolve both colours. Defaults to a default `EnvironmentValues`.
@@ -47,7 +47,7 @@
         ///
         /// Returns whichever of `light` and `dark` has the higher WCAG 2.x contrast ratio against this
         /// colour (see ``contrastRatio(with:in:)``); `dark` wins a tie. All three colours are resolved in
-        /// `environment` and opacity is ignored.
+        /// `environment` and opacity is ignored. A pattern colour counts as black.
         /// - Parameters:
         ///   - light: The candidate for dark backgrounds. Defaults to white.
         ///   - dark: The candidate for light backgrounds. Defaults to black.

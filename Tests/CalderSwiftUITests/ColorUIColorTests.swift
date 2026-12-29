@@ -227,6 +227,29 @@
 
             // MARK: - Color contrastingTextColor
 
+            // MARK: - Pattern colors
+
+            @Test func `contrast helpers treat a pattern color as black`() {
+                let pattern = UIColor(patternImage: UIColor.red.asSquare(4))
+
+                #expect(pattern.contrastingTextColor() == .white)
+                #expect(abs(pattern.contrastRatio(with: .white) - 21) < 0.005)
+                #expect(Color(uiColor: pattern).textColor == .white)
+                #expect(Color(uiColor: pattern).contrastingTextColor() == .white)
+            }
+
+            @Test func `color helpers accept a pattern color`() {
+                let pattern = UIColor(patternImage: UIColor.red.asSquare(4))
+                let color = Color(uiColor: pattern)
+
+                #expect(color.rgb == "#000000")
+                #expect(color.rgba == "#000000FF")
+                #expect(UIColor(color.darken()) == pattern)
+                #expect(UIColor(color.lighten()) == pattern)
+                #expect(UIColor(color.brighten()) == pattern)
+                #expect(UIColor(color.dim()) == pattern)
+            }
+
             // MARK: - Color uiColor property
 
             @Test func `color UI color property`() {

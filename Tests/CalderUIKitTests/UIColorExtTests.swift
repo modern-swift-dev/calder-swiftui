@@ -34,6 +34,12 @@
                 #expect(abs(alpha - 0.75) < 0.01)
             }
 
+            @Test func `alpha component of a pattern color`() {
+                let pattern = UIColor(patternImage: UIColor.red.asSquare(4))
+                #expect(pattern.alphaComponent == 1)
+                #expect(abs(pattern.withAlphaComponent(0.5).alphaComponent - 0.5) < 0.01)
+            }
+
             // MARK: - asImage Tests
 
             @Test func `as image default size`() {

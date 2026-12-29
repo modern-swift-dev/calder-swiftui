@@ -190,6 +190,16 @@
 
             // MARK: - Invalid input
 
+            @Test func `a pattern color formats as black with its opacity`() {
+                let pattern = UIColor(patternImage: UIColor.red.asSquare(4))
+
+                #expect(pattern.toRGB("") == "000000")
+                #expect(pattern.toRGBA("") == "000000FF")
+                #expect(pattern.toHSV("") == "000000")
+                #expect(pattern.toHSVA("") == "000000FF")
+                #expect(pattern.withAlphaComponent(0.5).toRGBA("") == "00000080")
+            }
+
             @Test(arguments: ["#GGHHII", "#12345G", "0x12345Z", "+12345", "-12345", "#+1234F", "#0x1234", "##123456"])
             func `init rgb and hsv reject invalid digits`(_ hex: String) {
                 #expect(UIColor(rgb: hex) == nil)

@@ -19,6 +19,8 @@ the changes in each release across all Calder modules.
 
 `lighten`, `darken`, `blend`, `brighten`, and `dim` on `UIColor` and `NSColor` return a dynamic color when a source color is dynamic, so the result follows the appearance instead of keeping the one it was created in. Read its components in the appearance you need, for example with `resolvedColor(with:)`. Two dynamic colors created by separate calls aren't equal, even with the same arguments; keep the color if you compare it. Colors derived from fixed colors are fixed and compare equal as before.
 
+A pattern color, such as `UIColor(patternImage:)`, has no components to blend, so these methods return it unchanged. On iOS they used to return a blend of transparent black, and on macOS they crashed. `toRGBA(_:)` and `toHSVA(_:)` format it as black with the pattern's opacity instead of transparent black, and `UIColor.alphaComponent` returns that opacity instead of `0`.
+
 ### Maps and location
 
 `MapClusteringController.clusterize(newAnnotations:removedAnnotations:clusterOnlyIfMoreThan:completion:)` now clusters only when there are *more than* `clusterOnlyIfMoreThan` annotations, as the parameter name says. It previously clustered at that count or above, so the default of `20` now starts clustering at 21 annotations. Pass one less to keep the previous threshold.

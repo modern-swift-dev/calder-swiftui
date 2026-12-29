@@ -261,6 +261,37 @@
                 #expect(b == 1)
             }
 
+            // MARK: - Pattern colors
+
+            @Test func `contrast helpers treat a pattern color as black`() {
+                let pattern = NSColor(patternImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+                    NSColor.red.setFill()
+                    rect.fill()
+                    return true
+                })
+
+                #expect(pattern.contrastingTextColor() == .white)
+                #expect(abs(pattern.contrastRatio(with: .white) - 21) < 0.005)
+                #expect(Color(nsColor: pattern).textColor == .white)
+                #expect(Color(nsColor: pattern).contrastingTextColor() == .white)
+            }
+
+            @Test func `color helpers accept a pattern color`() {
+                let pattern = NSColor(patternImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+                    NSColor.red.setFill()
+                    rect.fill()
+                    return true
+                })
+                let color = Color(nsColor: pattern)
+
+                #expect(color.rgb == "#000000")
+                #expect(color.rgba == "#000000FF")
+                #expect(NSColor(color.darken()) == pattern)
+                #expect(NSColor(color.lighten()) == pattern)
+                #expect(NSColor(color.brighten()) == pattern)
+                #expect(NSColor(color.dim()) == pattern)
+            }
+
             // MARK: - Color nsColor property
 
             @Test func `color NS color property`() {

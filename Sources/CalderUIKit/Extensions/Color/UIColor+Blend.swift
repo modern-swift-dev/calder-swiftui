@@ -10,7 +10,8 @@
 
             /// Returns a lighter/brighter version of the original color.
             ///
-            /// If this color is dynamic, the result is dynamic too and follows the appearance.
+            /// If this color is dynamic, the result is dynamic too and follows the appearance. A pattern color is
+            /// returned unchanged.
             /// - Parameter amount: The intensity of the blending, typically a value between 0.0 and 1.0.
             /// - Returns: The newly lightened color.
             func lighten(_ amount: CGFloat) -> UIColor {
@@ -19,7 +20,8 @@
 
             /// Returns a darker version of the original color.
             ///
-            /// If this color is dynamic, the result is dynamic too and follows the appearance.
+            /// If this color is dynamic, the result is dynamic too and follows the appearance. A pattern color is
+            /// returned unchanged.
             /// - Parameter amount: The intensity of the blending, typically a value between 0.0 and 1.0.
             /// - Returns: The newly darkened color.
             func darken(_ amount: CGFloat) -> UIColor {
@@ -28,7 +30,8 @@
 
             /// Blends the color with another specified color.
             ///
-            /// If either color is dynamic, the result is dynamic too and follows the appearance.
+            /// If either color is dynamic, the result is dynamic too and follows the appearance. If either color is
+            /// a pattern color, which has no components to blend, this color is returned unchanged.
             /// - Parameters:
             ///   - color: The `UIColor` to blend with.
             ///   - intensity: The intensity of the blending, where 0.0 means no blending (returns original color)
@@ -42,10 +45,10 @@
                     let intensity1 = 1.0 - intensity2
 
                     var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                    self.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-
                     var (r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                    color.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+                    guard self.getRed(&r1, green: &g1, blue: &b1, alpha: &a1), color.getRed(&r2, green: &g2, blue: &b2, alpha: &a2) else {
+                        return self
+                    }
 
                     return UIColor(
                         red: range.clampedValue(intensity1 * r1 + intensity2 * r2),
@@ -60,13 +63,15 @@
             /// Returns a brighter version of the original color by increasing its brightness component.
             ///
             /// The alpha component is preserved. If this color is dynamic, the result is dynamic too and follows
-            /// the appearance.
+            /// the appearance. A pattern color is returned unchanged.
             /// - Parameter amount: The amount by which to increase the brightness, typically a value between 0.0 and 1.0.
             /// - Returns: The newly brightened color.
             func brighten(_ amount: CGFloat) -> UIColor {
                 UIColor.derived(from: self) {
                     var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                    self.getHue(&r1, saturation: &g1, brightness: &b1, alpha: &a1)
+                    guard self.getHue(&r1, saturation: &g1, brightness: &b1, alpha: &a1) else {
+                        return self
+                    }
 
                     return UIColor(
                         hue: r1,
@@ -80,13 +85,15 @@
             /// Returns a dimmer version of the original color by decreasing its brightness component.
             ///
             /// The alpha component is preserved. If this color is dynamic, the result is dynamic too and follows
-            /// the appearance.
+            /// the appearance. A pattern color is returned unchanged.
             /// - Parameter amount: The amount by which to decrease the brightness, typically a value between 0.0 and 1.0.
             /// - Returns: The newly dimmed color.
             func dim(_ amount: CGFloat) -> UIColor {
                 UIColor.derived(from: self) {
                     var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                    self.getHue(&r1, saturation: &g1, brightness: &b1, alpha: &a1)
+                    guard self.getHue(&r1, saturation: &g1, brightness: &b1, alpha: &a1) else {
+                        return self
+                    }
 
                     return UIColor(
                         hue: r1,
@@ -104,8 +111,8 @@
                 #if os(watchOS)
                     false
                 #else
-                    // A fixed color resolves to itself.
-                    resolvedColor(with: .current) !== self
+                    // A fixed color resolves to itself, and a pattern color to a copy of itself.
+                    resolvedColor(with: .current) !== self && cgColor.pattern == nil
                 #endif
             }
 

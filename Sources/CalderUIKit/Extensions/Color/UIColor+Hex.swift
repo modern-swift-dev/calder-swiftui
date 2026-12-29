@@ -77,6 +77,8 @@
             /// `init(rgb:)` formats back to the same digits. Wide-gamut colors, such as
             /// Display P3 colors, are read as extended-range sRGB and their channels clamped to `00`–`FF`.
             ///
+            /// A color without components, such as a pattern color, formats as black.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by six uppercase hexadecimal digits.
             func toRGB(_ prefix: String = "0x") -> String {
@@ -88,6 +90,8 @@
             /// Formats the color as a hexadecimal HSV string, such as `0xAABBCC`.
             ///
             /// Each channel is rounded to the nearest of 256 steps and clamped to `00`–`FF`, as `toRGB(_:)` does.
+            ///
+            /// A color without components, such as a pattern color, formats as black.
             ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by six uppercase hexadecimal digits.
@@ -101,12 +105,14 @@
             ///
             /// Each channel is rounded to the nearest of 256 steps and clamped to `00`–`FF`, as `toRGBA(_:)` does.
             ///
+            /// A color without components, such as a pattern color, formats as black with the color's opacity.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by eight uppercase hexadecimal digits.
             func toHSVA(_ prefix: String = "0x") -> String {
                 var (hue, sat, bri, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
                 getHue(&hue, saturation: &sat, brightness: &bri, alpha: &alpha)
-                return HexColorChannels.format([hue, sat, bri, alpha].map(\.double), prefix: prefix)
+                return HexColorChannels.format([hue, sat, bri, alphaComponent].map(\.double), prefix: prefix)
             }
 
             /// Formats the color as a hexadecimal RGBA string, such as `0xAABBCCDD`.
@@ -115,12 +121,14 @@
             /// `init(rgba:)` formats back to the same digits. Wide-gamut colors, such as
             /// Display P3 colors, are read as extended-range sRGB and their channels clamped to `00`–`FF`.
             ///
+            /// A color without components, such as a pattern color, formats as black with the color's opacity.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by eight uppercase hexadecimal digits.
             func toRGBA(_ prefix: String = "0x") -> String {
                 var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
                 getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-                return HexColorChannels.format([red, green, blue, alpha].map(\.double), prefix: prefix)
+                return HexColorChannels.format([red, green, blue, alphaComponent].map(\.double), prefix: prefix)
             }
         }
     #endif

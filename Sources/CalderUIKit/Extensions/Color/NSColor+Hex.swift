@@ -71,18 +71,26 @@
         // MARK: String
 
         public extension NSColor {
+            /// The color in the sRGB color space, whose components can be read safely.
+            ///
+            /// Reading the components of a color that has none, such as a pattern color, raises an exception. For
+            /// those colors this is black with the color's opacity.
+            package var srgbComponents: NSColor {
+                usingColorSpace(.sRGB) ?? NSColor(srgbRed: 0, green: 0, blue: 0, alpha: alphaComponent)
+            }
+
             /// Formats the color as a hexadecimal RGB string, such as `0xAABBCC`.
             ///
             /// Each sRGB channel is rounded to the nearest of 256 steps, so a color created with
             /// `init(rgb:)` formats back to the same digits.
             ///
+            /// A color without components, such as a pattern color, formats as black.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by six uppercase hexadecimal digits.
             func toRGB(_ prefix: String = "0x") -> String {
-                // Convert to sRGB color space to safely extract RGB components
-                let srgbColor = usingColorSpace(.sRGB) ?? self
                 var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                srgbColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+                srgbComponents.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
                 return HexColorChannels.format([red, green, blue].map(\.double), prefix: prefix)
             }
 
@@ -90,13 +98,13 @@
             ///
             /// Each channel is rounded to the nearest of 256 steps and clamped to `00`–`FF`, as `toRGB(_:)` does.
             ///
+            /// A color without components, such as a pattern color, formats as black.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by six uppercase hexadecimal digits.
             func toHSV(_ prefix: String = "0x") -> String {
-                // Convert to sRGB color space to safely extract HSB components
-                let srgbColor = usingColorSpace(.sRGB) ?? self
                 var (hue, sat, bri, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                srgbColor.getHue(&hue, saturation: &sat, brightness: &bri, alpha: &alpha)
+                srgbComponents.getHue(&hue, saturation: &sat, brightness: &bri, alpha: &alpha)
                 return HexColorChannels.format([hue, sat, bri].map(\.double), prefix: prefix)
             }
 
@@ -104,13 +112,13 @@
             ///
             /// Each channel is rounded to the nearest of 256 steps and clamped to `00`–`FF`, as `toRGBA(_:)` does.
             ///
+            /// A color without components, such as a pattern color, formats as black with the color's opacity.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by eight uppercase hexadecimal digits.
             func toHSVA(_ prefix: String = "0x") -> String {
-                // Convert to sRGB color space to safely extract HSB components
-                let srgbColor = usingColorSpace(.sRGB) ?? self
                 var (hue, sat, bri, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                srgbColor.getHue(&hue, saturation: &sat, brightness: &bri, alpha: &alpha)
+                srgbComponents.getHue(&hue, saturation: &sat, brightness: &bri, alpha: &alpha)
                 return HexColorChannels.format([hue, sat, bri, alpha].map(\.double), prefix: prefix)
             }
 
@@ -119,13 +127,13 @@
             /// Each sRGB channel is rounded to the nearest of 256 steps, so a color created with
             /// `init(rgba:)` formats back to the same digits.
             ///
+            /// A color without components, such as a pattern color, formats as black with the color's opacity.
+            ///
             /// - Parameter prefix: The string placed before the digits. Defaults to `0x`.
             /// - Returns: The prefix followed by eight uppercase hexadecimal digits.
             func toRGBA(_ prefix: String = "0x") -> String {
-                // Convert to sRGB color space to safely extract RGB components
-                let srgbColor = usingColorSpace(.sRGB) ?? self
                 var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-                srgbColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+                srgbComponents.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
                 return HexColorChannels.format([red, green, blue, alpha].map(\.double), prefix: prefix)
             }
         }

@@ -223,6 +223,23 @@
                 #expect(isApproximatelyEqual(resultBrightness, 0.0))
             }
 
+            // MARK: - Pattern colors
+
+            @Test func `blending returns a pattern color unchanged`() {
+                let pattern = UIColor(patternImage: UIColor.red.asSquare(4))
+
+                #expect(pattern.lighten(0.5) == pattern)
+                #expect(pattern.darken(0.5) == pattern)
+                #expect(pattern.blend(with: .red, intensity: 0.5) == pattern)
+                #expect(pattern.brighten(0.5) == pattern)
+                #expect(pattern.dim(0.5) == pattern)
+            }
+
+            @Test func `blending a color with a pattern color returns the color unchanged`() {
+                let color = UIColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 1)
+                #expect(color.blend(with: UIColor(patternImage: UIColor.red.asSquare(4)), intensity: 0.5) == color)
+            }
+
             // MARK: - Dynamic colors
 
             #if !os(watchOS)

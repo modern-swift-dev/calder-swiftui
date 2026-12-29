@@ -4,6 +4,7 @@
 
 ### Fixes
 
+- The colour helpers accept a pattern colour, such as `NSColor(patternImage:)`. On macOS the hex, blending, and contrast helpers crashed on one. Blending now returns it unchanged, hex strings show black with the pattern's opacity, and the contrast helpers count it as black. `UIColor.alphaComponent` returns the opacity of a pattern colour instead of `0` (#254).
 - `Color.textColor` returns a colour that is black or white according to the background's value in the current appearance. It always read the background in light mode, so in dark mode it gave black text on black for `Color.systemBackground` (#253).
 - Colours made with `darken`, `lighten`, `brighten`, `dim`, and `blend` from a dynamic colour, such as a system or asset colour, follow the light or dark appearance, as do `LinearGradient(darken:)`, `LinearGradient(lighten:)`, and the `ThemeColor` initialisers that use them. They used to keep the appearance they were created in, so a gradient could run from near-black to near-white after a switch to dark mode (#252).
 

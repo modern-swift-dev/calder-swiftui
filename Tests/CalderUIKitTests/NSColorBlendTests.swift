@@ -38,6 +38,35 @@
             #expect(fixed.brighten(0.5) == fixed.brighten(0.5))
         }
 
+        // MARK: - Pattern colors
+
+        @Test func `blending returns a pattern color unchanged`() {
+            let pattern = Self.pattern
+
+            #expect(pattern.lighten(0.5) == pattern)
+            #expect(pattern.darken(0.5) == pattern)
+            #expect(pattern.blend(with: .red, intensity: 0.5) == pattern)
+            #expect(pattern.brighten(0.5) == pattern)
+            #expect(pattern.dim(0.5) == pattern)
+        }
+
+        @Test func `blending a color with a pattern color returns the color unchanged`() {
+            let color = NSColor(srgbRed: 0.2, green: 0.4, blue: 0.6, alpha: 1)
+            #expect(color.blend(with: Self.pattern, intensity: 0.5) == color)
+        }
+
+        @Test func `a dynamic color that resolves to a pattern color can be blended`() {
+            let pattern = Self.pattern
+            let blended = NSColor(name: nil) { _ in pattern }.darken(0.5)
+            #expect(blended.usingType(.pattern) == pattern)
+        }
+
+        private static let pattern = NSColor(patternImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+            NSColor.red.setFill()
+            rect.fill()
+            return true
+        })
+
         private static func dynamicGray(light: CGFloat, dark: CGFloat) -> NSColor {
             NSColor(name: nil) { appearance in
                 let level = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light

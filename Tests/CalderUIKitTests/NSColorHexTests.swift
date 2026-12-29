@@ -162,6 +162,21 @@
                 #expect(NSColor(displayP3Red: 1, green: 0, blue: 0, alpha: 1).toRGBA("") == "FF0000FF")
             }
 
+            // MARK: - Pattern colors
+
+            @Test func `a pattern color formats as black`() {
+                let pattern = NSColor(patternImage: NSImage(size: NSSize(width: 4, height: 4), flipped: false) { rect in
+                    NSColor.red.setFill()
+                    rect.fill()
+                    return true
+                })
+
+                #expect(pattern.toRGB("") == "000000")
+                #expect(pattern.toRGBA("") == "000000FF")
+                #expect(pattern.toHSV("") == "000000")
+                #expect(pattern.toHSVA("") == "000000FF")
+            }
+
             // MARK: - Invalid input
 
             @Test(arguments: ["#GGHHII", "#12345G", "0x12345Z", "+12345", "-12345", "#+1234F", "#0x1234", "##123456"])

@@ -21,7 +21,7 @@
             ///
             /// Returns whichever of `light` and `dark` has the higher WCAG 2.x contrast ratio against this
             /// color (see ``contrastRatio(with:)``); `dark` wins a tie. Dynamic colors are resolved with the
-            /// current trait collection and alpha is ignored.
+            /// current trait collection and alpha is ignored. A pattern color counts as black.
             /// - Parameters:
             ///   - light: The candidate for dark backgrounds. Defaults to white.
             ///   - dark: The candidate for light backgrounds. Defaults to black.
@@ -33,7 +33,7 @@
             /// The WCAG 2.x contrast ratio between this color and another, from `1` to `21`.
             ///
             /// Colors are converted to sRGB (dynamic colors are resolved with the current trait collection)
-            /// and alpha is ignored. The ratio is symmetric.
+            /// and alpha is ignored. A pattern color counts as black. The ratio is symmetric.
             /// - Parameter other: The color to compare with.
             /// - Returns: The contrast ratio, between `1` and `21`.
             func contrastRatio(with other: UIColor) -> Double {
@@ -75,7 +75,7 @@
             /// contrast ratio.
             ///
             /// If this color is dynamic, the text color is dynamic too: it follows the appearance and the color
-            /// scheme of the view that uses it. To choose the candidates or the environment, use
+            /// scheme of the view that uses it. A pattern color counts as black. To choose the candidates or the environment, use
             /// ``contrastingTextColor(light:dark:in:)``.
             var textColor: Color {
                 let background = UIColor(self)
@@ -89,6 +89,7 @@
             ///
             /// If this color is dynamic, the result is dynamic too: it follows the appearance and the color scheme of
             /// the view that uses it. Alpha is blended as well, which is a no-op for black.
+            /// A pattern color is returned unchanged.
             /// - Parameter amount: How far to blend towards black, from `0` (unchanged) to `1` (black). Values
             ///   outside that range are clamped. Defaults to `0.15`.
             /// - Returns: The darkened color.
@@ -99,7 +100,7 @@
             /// Returns a lighter version of this color, blended towards white.
             ///
             /// If this color is dynamic, the result is dynamic too: it follows the appearance and the color scheme of
-            /// the view that uses it.
+            /// the view that uses it. A pattern color is returned unchanged.
             /// - Parameter amount: How far to blend towards white, from `0` (unchanged) to `1` (white). Values
             ///   outside that range are clamped. Defaults to `0.15`.
             /// - Returns: The lightened color.
@@ -111,6 +112,7 @@
             ///
             /// Hue and saturation stay the same and alpha is preserved. Unlike ``lighten(amount:)``, this doesn't
             /// blend towards white. If this color is dynamic, the result is dynamic too.
+            /// A pattern color is returned unchanged.
             /// - Parameter amount: How much to add to the brightness, typically from `0` to `1`. Defaults to `0.15`.
             /// - Returns: The brightened color.
             func brighten(amount: CGFloat = 0.15) -> Color {
@@ -121,6 +123,7 @@
             ///
             /// Hue and saturation stay the same and alpha is preserved. Unlike ``darken(amount:)``, this doesn't
             /// blend towards black. If this color is dynamic, the result is dynamic too.
+            /// A pattern color is returned unchanged.
             /// - Parameter amount: How much to subtract from the brightness, typically from `0` to `1`. Defaults to `0.15`.
             /// - Returns: The dimmed color.
             func dim(amount: CGFloat = 0.15) -> Color {
