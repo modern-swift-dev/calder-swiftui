@@ -17,6 +17,8 @@
         // MARK: - Primary Colors
         /// The accent color of themed buttons, toggles, focused inputs, selection indicators, and the info
         /// variants of ``MessageBox``, ``StatusPill``, and ``Tile``. Defaults to a blue based on `#066CDB`.
+        ///
+        /// In dark mode, themed buttons without a fill lighten it for their text if it's hard to read on ``background3``.
         public var primary: ThemeColor = .init(lighten: "#066CDB", ratio: 0.05, lightContrastRatio: 0.2)
         /// Text over ``primary``, such as the labels of primary buttons, destructive ones included. Defaults to white.
         public var textOverPrimary: ThemeColor = .init(light: .white, dark: .white)
@@ -43,7 +45,8 @@
         )
 
         /// The fill of ``SegmentedControl`` and ``PercentageCircle`` tracks, ``FramedIcon`` frames, chart gridlines,
-        /// and some toggle backgrounds. Defaults to the tertiary system background.
+        /// and some toggle backgrounds. In dark mode, the text of themed buttons without a fill is made legible on it.
+        /// Defaults to the tertiary system background.
         public var background3: ThemeColor = .init(
             light: .tertiarySystemBackground,
             dark: .tertiarySystemBackground
@@ -114,6 +117,8 @@
         public var textOverWarning: ThemeColor = .init(light: .black, dark: .black)
         /// Destructive actions, invalid inputs, required-field asterisks, and error states. Defaults to a red
         /// based on `#C62F2F`.
+        ///
+        /// In dark mode, themed buttons without a fill lighten it for their text if it's hard to read on ``background3``.
         public var error: ThemeColor = .init(lighten: "#C62F2F", ratio: 0.1, lightContrastRatio: 0.2)
         /// Text over ``error``. Defaults to white.
         public var textOverError: ThemeColor = .init(light: .white, dark: .white)

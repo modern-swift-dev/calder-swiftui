@@ -97,6 +97,12 @@ focused button. On visionOS, they have the system's hover effect. This includes 
 ``FormButton``. Leave some space around the buttons on tvOS, because the ring extends 10 points beyond them, and remove focus
 effects that you added yourself.
 
+In dark mode, the secondary, tertiary, and link variants of ``ThemedButtonStyle`` lighten ``ThemeDefinition/primary``
+or ``ThemeDefinition/error`` for their text and outline until it has a contrast ratio of at least 4.5 with
+``ThemeDefinition/background3``, or 7 with Increase Contrast. A color that is already light enough is used as it is.
+Their gradient gets lighter towards the bottom instead of darker. To choose the color yourself, pass it as the
+variant's `custom` style, for example `.tertiary(custom: theme.primary)`.
+
 ### Forms and inputs
 
 `FormDatePicker` now lays out like ``FormFieldResponsive``: in a compact horizontal size class (iPhone portrait) the name is shown above the picker rather than beside it, so the compact picker's reserved width can no longer squeeze the name into mid-word line breaks. In a regular size class the name and picker stay side by side. Review screenshots of date rows on iPhone (#190).

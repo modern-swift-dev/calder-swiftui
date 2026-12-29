@@ -74,14 +74,14 @@
                         if let gradient {
                             AnyShapeStyle(AnyShapeStyle(gradient).opacity(enabled ? 1.0 : 0.5))
                         } else {
-                            AnyShapeStyle((destructive ? LinearGradient(darken: theme.error) : LinearGradient(darken: theme.primary)).opacity(enabled ? 1.0 : 0.5))
+                            AnyShapeStyle(theme.textGradient(destructive ? theme.error : theme.primary).opacity(enabled ? 1.0 : 0.5))
                         }
                     case let .tertiary(destructive, gradient),
                          let .link(destructive, gradient):
                         if let gradient {
                             AnyShapeStyle(AnyShapeStyle(gradient).opacity(enabled ? 1.0 : 0.5))
                         } else {
-                            AnyShapeStyle((destructive ? LinearGradient(darken: theme.error) : LinearGradient(darken: theme.primary)).opacity(enabled ? 1.0 : 0.5))
+                            AnyShapeStyle(theme.textGradient(destructive ? theme.error : theme.primary).opacity(enabled ? 1.0 : 0.5))
                         }
                     case let .pill(_, foreground):
                         AnyShapeStyle(AnyShapeStyle(foreground).opacity(enabled ? 1.0 : 0.5))
@@ -130,7 +130,7 @@
                                 .stroke(AnyShapeStyle(gradient).opacity(enabled ? 1.0 : 0.5), lineWidth: 1)
                         } else {
                             backgroundShape()
-                                .stroke((destructive ? LinearGradient(darken: theme.error) : LinearGradient(darken: theme.primary)).opacity(enabled ? 1.0 : 0.5), lineWidth: 1)
+                                .stroke(theme.textGradient(destructive ? theme.error : theme.primary).opacity(enabled ? 1.0 : 0.5), lineWidth: 1)
                         }
                     case .tertiary:
                         backgroundShape().fill(Color.clear)
