@@ -62,11 +62,12 @@
                 }
             }
 
-            /// Provides the appropriate background color style for the given variant based on the theme.
-            /// - Parameter theme: The current theme environment.
-            /// - Returns: An `AnyShapeStyle` representing the background color.
-            func backgroundColor(theme: Theme) -> AnyShapeStyle {
-                AnyShapeStyle(Material.regular)
+            /// The background of the message box: a regular material, or the one given to a `.custom` variant.
+            var backgroundStyle: AnyShapeStyle {
+                switch self {
+                    case let .custom(_, background, _): AnyShapeStyle(background)
+                    default: AnyShapeStyle(Material.regular)
+                }
             }
 
             /// Provides the appropriate icon color style for the given variant based on the theme.
@@ -206,7 +207,7 @@
                 Spacer()
             }
             .padding(.spacingMedium)
-            .background(variant.backgroundColor(theme: theme))
+            .background(variant.backgroundStyle)
             .contentShape(RoundedRectangle(cornerRadius: .xxs))
             .clipShape(RoundedRectangle(cornerRadius: .xxs))
             .shadow(color: theme.shadow, radius: 4, x: 2, y: 2)

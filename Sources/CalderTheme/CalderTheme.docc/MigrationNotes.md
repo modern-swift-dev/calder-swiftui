@@ -238,6 +238,9 @@ one accessibility element, so UI tests find it by its combined label, such as "T
 
 ``GenericStateView`` gives VoiceOver a localized name, such as "Empty" or "Error", when a state has no message.
 
+The `.custom` variant of ``MessageBox`` draws its `background`, which used to be ignored in favour of the regular
+material. Review custom message boxes, and pass `Material.regular` to keep their previous appearance.
+
 ### Charts
 
 Charts accept localized titles and axis labels in the same way as other components; category
