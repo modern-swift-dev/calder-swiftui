@@ -592,5 +592,33 @@
             await configure()
             #expect(source.items.map(\.id) == [2])
         }
+
+        @Test func `a synchronous reload keeps the data source alive until its request ends`() async {
+            let loader = Loader()
+            var source: PaginatedList.DataSource<Item>? = PaginatedList.DataSource(items: [])
+            await source?.configureAndLoad(firstPageLoader: { .init(results: []) }, nextPageLoader: { _ in .init(results: []) })
+            let cancelled = Task { [source] in
+                await source?.configureAndLoad(firstPageLoader: { try await loader.load() }, nextPageLoader: { _ in .init(results: []) })
+            }
+            await loader.waitUntilStarted()
+            cancelled.cancel()
+            loader.finish()
+            await cancelled.value
+
+            weak let released = source
+            let reload = startReload(source)
+            await loader.waitUntilStarted()
+            source = nil
+            #expect(released != nil)
+
+            loader.finish()
+            await reload?.value
+            #expect(released == nil)
+        }
+
+        /// Calls the synchronous `reload()` overload.
+        private func startReload(_ source: PaginatedList.DataSource<Item>?) -> Task<Void, Never>? {
+            source?.reload()
+        }
     }
 #endif

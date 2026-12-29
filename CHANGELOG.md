@@ -29,11 +29,13 @@
 - A last page created with `PaginatedList.Results(results:)` keeps the total the server reported as the `count` of a `DataSource`, instead of replacing it with the size of that page (#209).
 - Editing a paginated `DataSource` while its first page loads, or after that load failed, no longer replaces the `.loading` or `.error` state with `.empty` while no items are loaded (#209).
 - `PaginatedList.DataSource.init(items:)` merges items with a repeated ID, as `replaceAll(values:)` does, and both count such items once (#209).
+- The empty space at the end of every `PaginatedList` is hidden from VoiceOver, which could stop on an element without a label after the last row (#211).
 
 ### Packaging, tooling, and documentation
 
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).
 - The README and the getting-started page explain why Calder can't be combined with the original `swift-snapshot-testing` and `swift-markdown-ui` packages, and how to use the forks instead (#277).
+- The documentation of the synchronous `reload()` of a paginated `DataSource` states that the returned task keeps the data source alive until the request ends. It used to say the opposite (#211).
 
 ## 1.4.0 (2026-12-24)
 

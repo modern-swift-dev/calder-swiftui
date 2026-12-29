@@ -113,6 +113,7 @@
                     }
 
                     Color.clear.frame(height: .xxxl)
+                        .accessibilityHidden(true)
                         .listRowInsets(EdgeInsets())
                     #if !os(macOS)
                         #if !os(watchOS) && !os(tvOS)

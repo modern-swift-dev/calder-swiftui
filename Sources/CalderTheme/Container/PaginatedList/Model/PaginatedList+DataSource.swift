@@ -386,8 +386,9 @@
             /// The reload runs in a new task on the main actor, as `reload() async` does. Await the
             /// returned task's `value` to wait for the reload to finish, or cancel the task to cancel
             /// the reload: a reload cancelled before it starts changes nothing, and one cancelled
-            /// while loading restores the page and state from before loading. The task doesn't keep
-            /// the data source alive.
+            /// while loading restores the page and state from before loading. Once
+            /// started, the task keeps the data source alive until the request ends, even when nothing
+            /// else uses the data source.
             ///
             /// Like `reload() async`, this does nothing for a data source created with
             /// ``init(items:)`` and never configured with page loaders.
