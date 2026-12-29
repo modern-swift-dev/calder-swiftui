@@ -116,6 +116,9 @@
 - A `BarcodeScanner` without a `zoomFactor` binding keeps the zoom the user pinched to. Any SwiftUI update used to reset it to 1, for example when a code was scanned (#223).
 - `BarcodeScanner` follows changes of `supportedTypes`, `hapticFeedback`, `announcesScans`, and `cooldown`, and `BarcodeSelector` those of `recognizedTypes`, while they're on screen. They used to keep the values they were created with (#223).
 - `BarcodeSelector` writes to its current `scannedCode` binding. It kept writing to the one it was created with, so a tapped code could go to the wrong field (#223).
+- `BarcodeScanner` restarts its camera after a runtime error, and `start()` works after one. The preview used to stay frozen (#224).
+- `BarcodeScanner` shows a message while the system interrupts its camera, for example because several apps are on an iPad's screen, and removes it when the camera comes back (#224).
+- The barcode scanner applies its torch setting again each time the camera starts or comes back after an interruption, and recomputes the scan region when the preview rotates (#224).
 
 ### Packaging, tooling, and documentation
 

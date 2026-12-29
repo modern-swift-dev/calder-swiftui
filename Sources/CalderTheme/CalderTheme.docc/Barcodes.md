@@ -164,6 +164,10 @@ undetermined. When access is denied or restricted, they show a message, themed w
 environment's `themeDefinition`, with a button that opens Settings, and they start scanning
 when the app becomes active with access granted.
 
+While the system interrupts the camera, for example because another app uses it or several apps are
+on an iPad's screen, they show a message, which goes away when the camera comes back. They restart
+the camera after a runtime error.
+
 `BarcodeSelector` and `BarcodeSelectorViewController` don't prompt for camera access. When the
 device supports scanning but `BarcodeSelectorViewController.isAvailable` is `false` as the view
 loads, for example because access is denied, they show the same message with the Settings button

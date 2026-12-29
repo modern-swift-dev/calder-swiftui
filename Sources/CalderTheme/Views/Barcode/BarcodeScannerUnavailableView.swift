@@ -12,6 +12,8 @@
                 case permissionDenied
                 /// The device has no camera or scanner support that can scan codes.
                 case unsupported
+                /// The system interrupted the camera, for example because several apps share the screen. It comes back by itself.
+                case interrupted
             }
 
             @Environment(\.theme) private var theme
@@ -42,6 +44,13 @@
                                 icon: Image(systemSymbol: .cameraFill),
                                 title: LocalizedStringResource("barcodeScanner.unsupported.title", bundle: .module),
                                 message: LocalizedStringResource("barcodeScanner.unsupported.message", bundle: .module)
+                            )
+                        case .interrupted:
+                            MessageBox(
+                                variant: .info,
+                                icon: Image(systemSymbol: .videoSlashFill),
+                                title: LocalizedStringResource("barcodeScanner.interrupted.title", bundle: .module),
+                                message: LocalizedStringResource("barcodeScanner.interrupted.message", bundle: .module)
                             )
                     }
                 }

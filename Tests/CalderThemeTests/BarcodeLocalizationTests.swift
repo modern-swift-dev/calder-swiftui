@@ -13,6 +13,11 @@
             ("barcodeScanner.permissionDenied.openSettings", "Open Settings"),
             ("barcodeScanner.unsupported.title", "Scanning unavailable"),
             ("barcodeScanner.unsupported.message", "This device cannot scan codes with its camera."),
+            ("barcodeScanner.interrupted.title", "Camera paused"),
+            (
+                "barcodeScanner.interrupted.message",
+                "Another app may be using the camera, or several apps are on screen. Scanning resumes when the camera is available again."
+            ),
             ("barcodeGenerator.generationFailed", "Unable to generate barcode")
         ])
         func `barcode messages come from the package string catalog`(key: String, expected: String) {
@@ -22,7 +27,11 @@
         #if os(iOS)
             @Test(arguments: [
                 (BarcodeScannerUnavailableView.Reason.permissionDenied, "Camera access is off, Allow camera access in Settings to scan codes."),
-                (.unsupported, "Scanning unavailable, This device cannot scan codes with its camera.")
+                (.unsupported, "Scanning unavailable, This device cannot scan codes with its camera."),
+                (
+                    .interrupted,
+                    "Camera paused, Another app may be using the camera, or several apps are on screen. Scanning resumes when the camera is available again."
+                )
             ])
             func `unavailable view shows its message`(reason: BarcodeScannerUnavailableView.Reason, expected: String) {
                 let labels = AccessibilityTree.elements(of: BarcodeScannerUnavailableView(reason: reason)).compactMap(\.label)

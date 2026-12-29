@@ -103,6 +103,9 @@
                 let view = BarcodeScannerView(model: scannerModel)
                 view.translatesAutoresizingMaskIntoConstraints = false
                 view.delegate = self
+                view.onInterruptionChange = { [weak self] in
+                    self?.interruptionDidChange()
+                }
                 return view
             }()
 
@@ -255,7 +258,7 @@
 
                 switch cameraAccess.authorizationStatus() {
                     case .authorized:
-                        showUnavailableMessage(nil)
+                        showUnavailableMessage(barcodeScanner.isInterrupted ? .interrupted : nil)
                         barcodeScanner.start()
                     case .notDetermined:
                         requestCameraAccess()
@@ -304,15 +307,31 @@
                 startCameraIfPermitted()
             }
 
+            /// Shows a message while the system interrupts the camera, and removes it afterwards.
+            private func interruptionDidChange() {
+                if barcodeScanner.isInterrupted {
+                    showUnavailableMessage(.interrupted)
+                } else if unavailableReason == .interrupted {
+                    showUnavailableMessage(nil)
+                }
+            }
+
             /// Shows the message for `reason` over the camera feed, or removes it when `reason` is `nil`.
+            ///
+            /// The camera stops, except during an interruption, after which the system resumes it.
             /// - Parameter reason: Why the scanner cannot scan, or `nil` when it can.
             private func showUnavailableMessage(_ reason: BarcodeScannerUnavailableView.Reason?) {
                 guard reason != unavailableReason else {
                     return
                 }
                 unavailableReason = reason
-                if reason != nil {
-                    barcodeScanner.stop()
+                switch reason {
+                    case .permissionDenied,
+                         .unsupported:
+                        barcodeScanner.stop()
+                    case .interrupted,
+                         nil:
+                        break
                 }
                 updateUnavailableMessage()
             }

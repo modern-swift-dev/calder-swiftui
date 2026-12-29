@@ -279,6 +279,9 @@ screen and comes back. If you use `BarcodeScannerViewController` directly and sc
 from another screen, call `start()`, for example in `viewWillAppear(_:)`: the controller no longer resumes
 by itself after it has called its `callback`.
 
+While the system interrupts the camera, for example because several apps are on an iPad's screen, the
+scanner covers the preview with a message until the camera comes back.
+
 `BarcodeScanner` has a `torch` binding, off by default, that turns the torch on or off while the
 camera runs; a device without a torch ignores it. Existing scanners behave as before.
 

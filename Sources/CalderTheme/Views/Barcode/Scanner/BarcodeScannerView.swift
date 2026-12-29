@@ -209,6 +209,21 @@
             /// The `CAShapeLayer` used for the transparent overlay around the scan region.
             private var scanRegionImageShape: CAShapeLayer?
 
+            /// Whether the system is interrupting the camera, other than by sending the app to the background.
+            private(set) var isInterrupted = false {
+                didSet {
+                    if isInterrupted != oldValue {
+                        onInterruptionChange?()
+                    }
+                }
+            }
+
+            /// Called when ``isInterrupted`` changes.
+            var onInterruptionChange: (() -> Void)?
+
+            /// Whether the scanner has restarted the session after a runtime error, and the session hasn't started since.
+            private var isRecovering = false
+
             /// The main-actor task that updates the `rectOfInterest` when the input format changes while the scanner runs.
             private var inputFormatObservation: Task<Void, Never>?
 
@@ -494,9 +509,13 @@
             /// This method should be called when the view is ready to capture video.
             ///
             /// The session is configured and started on the view's serial session queue, so this method returns
-            /// without waiting for the camera.
+            /// without waiting for the camera. If the session stopped because of an error, this method starts it again.
             func start() {
-                guard sessionController == nil, let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
+                if let sessionController {
+                    sessionController.startRunning()
+                    return
+                }
+                guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
                     return
                 }
                 attach(device)
@@ -539,6 +558,7 @@
                 rotationCoordinator = nil
                 avVideoPreviewLayer?.removeFromSuperlayer()
                 avVideoPreviewLayer = nil
+                stopObservingSession()
                 sessionController?.stopRunning()
                 sessionController = nil
                 avDevice = nil
@@ -547,9 +567,10 @@
 
         extension BarcodeScannerView {
             /// Starts driving `device`: shows its preview, applies the requested torch state and zoom to it, and starts a session.
-            /// - Parameter device: The camera to scan with.
-            func attach(_ device: any BarcodeScannerCaptureDevice) {
-                let session = AVCaptureSession()
+            /// - Parameters:
+            ///   - device: The camera to scan with.
+            ///   - session: The session that captures from the camera. A test passes its own.
+            func attach(_ device: any BarcodeScannerCaptureDevice, session: AVCaptureSession = AVCaptureSession()) {
                 let controller = BarcodeScannerSessionController(session: session, queue: sessionQueue)
                 sessionController = controller
 
@@ -566,6 +587,7 @@
 
                 self.layer.insertSublayer(layer, at: 0)
                 observeInputFormatChanges()
+                observe(session)
 
                 // The session can't capture from the camera a test attaches.
                 guard let device = device as? AVCaptureDevice else {
@@ -595,6 +617,84 @@
                 updateRectOfInterest()
                 observeRotation(of: device, previewLayer: layer)
                 controller.startRunning()
+            }
+        }
+
+        // MARK: - Session Events
+
+        extension BarcodeScannerView {
+            /// The notifications of the running session that the scanner reacts to.
+            private static let sessionEvents: [Notification.Name] = [
+                AVCaptureSession.didStartRunningNotification,
+                AVCaptureSession.runtimeErrorNotification,
+                AVCaptureSession.wasInterruptedNotification,
+                AVCaptureSession.interruptionEndedNotification
+            ]
+
+            /// Reacts to the ``sessionEvents`` of `session` until ``stopObservingSession()``.
+            /// - Parameter session: The session that is about to start.
+            private func observe(_ session: AVCaptureSession) {
+                for name in Self.sessionEvents {
+                    NotificationCenter.default.addObserver(self, selector: #selector(sessionDidPost), name: name, object: session)
+                }
+            }
+
+            /// Stops reacting to the session, and forgets its interruption.
+            private func stopObservingSession() {
+                for name in Self.sessionEvents {
+                    NotificationCenter.default.removeObserver(self, name: name, object: nil)
+                }
+                isRecovering = false
+                isInterrupted = false
+            }
+
+            /// Hands an event of the session, which can arrive on any thread, to the main actor.
+            /// - Parameter notification: One of the ``sessionEvents``.
+            @objc private nonisolated func sessionDidPost(_ notification: Notification) {
+                guard let session = notification.object as? AVCaptureSession else {
+                    return
+                }
+                let sessionID = ObjectIdentifier(session)
+                let name = notification.name
+                let reason = (notification.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int)
+                    .flatMap(AVCaptureSession.InterruptionReason.init(rawValue:))
+                Task { @MainActor [weak self] in
+                    // The scanner may have stopped this session in the meantime.
+                    guard let self, let current = avVideoPreviewLayer?.session, ObjectIdentifier(current) == sessionID else {
+                        return
+                    }
+                    handleSessionEvent(name, interruptionReason: reason)
+                }
+            }
+
+            /// Recovers from an error or an interruption of the session, and applies the torch, which the system can turn off,
+            /// each time the camera starts.
+            /// - Parameters:
+            ///   - name: One of the ``sessionEvents``.
+            ///   - interruptionReason: Why the system interrupts the session, if it does.
+            private func handleSessionEvent(_ name: Notification.Name, interruptionReason: AVCaptureSession.InterruptionReason?) {
+                switch name {
+                    case AVCaptureSession.didStartRunningNotification:
+                        isRecovering = false
+                        applyTorch()
+                    case AVCaptureSession.runtimeErrorNotification:
+                        // Restart once, so that a session that can't start doesn't fail over and over. start() tries again.
+                        guard !isRecovering else {
+                            return
+                        }
+                        isRecovering = true
+                        sessionController?.startRunning()
+                    case AVCaptureSession.wasInterruptedNotification:
+                        // In the background nobody sees the scanner, and the camera comes back with the app.
+                        if interruptionReason != .videoDeviceNotAvailableInBackground {
+                            isInterrupted = true
+                        }
+                    case AVCaptureSession.interruptionEndedNotification:
+                        isInterrupted = false
+                        applyTorch()
+                    default:
+                        break
+                }
             }
         }
 
@@ -722,7 +822,8 @@
             /// interface orientation.
             ///
             /// The angle comes from `AVCaptureDevice.RotationCoordinator`, which derives it from the camera and the
-            /// preview layer's interface orientation rather than from `UIDevice.orientation`.
+            /// preview layer's interface orientation rather than from `UIDevice.orientation`. The scan region follows the
+            /// rotation, because the camera output measures it relative to the unrotated video.
             func configureVideoOrientation() {
                 guard let rotationCoordinator, let connection = avVideoPreviewLayer?.connection else {
                     return
@@ -730,6 +831,7 @@
                 let angle = rotationCoordinator.videoRotationAngleForHorizonLevelPreview
                 if connection.isVideoRotationAngleSupported(angle) {
                     connection.videoRotationAngle = angle
+                    updateRectOfInterest()
                 }
             }
         }

@@ -49,6 +49,54 @@
         }
       }
     },
+    "barcodeScanner.interrupted.message" : {
+      "comment" : "Message a barcode scanner shows while the system interrupts the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app may be using the camera, or several apps are on screen. Scanning resumes when the camera is available again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que otra app esté usando la cámara o que haya varias apps en pantalla. El escaneo se reanuda cuando la cámara vuelva a estar disponible."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une autre app utilise peut-être l'appareil photo, ou plusieurs apps sont à l'écran. Le scan reprend dès que l'appareil photo est de nouveau disponible."
+          }
+        }
+      }
+    },
+    "barcodeScanner.interrupted.title" : {
+      "comment" : "Title of the message a barcode scanner shows while the system interrupts the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera paused"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámara en pausa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil photo en pause"
+          }
+        }
+      }
+    },
     "barcodeScanner.permissionDenied.message" : {
       "comment" : "Explanation shown when camera access is off, telling the user to allow it in Settings.",
       "extractionState" : "manual",
