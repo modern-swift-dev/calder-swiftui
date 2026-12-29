@@ -6,10 +6,12 @@
         public extension UITableView {
 
             /// Registers a reusable `UITableViewCell` subclass with the table view.
-            /// The reuse identifier is automatically derived from the class name.
+            /// The reuse identifier is the class's full name, `String(reflecting: type)`, which includes its module and
+            /// enclosing types. Nested classes with the same short name can therefore be registered in one table.
+            /// Dequeue the cell with `dequeueReusableCell(type:for:)` instead of spelling out the identifier.
             /// - Parameter type: The `UITableViewCell` subclass to register.
             func registerReusableCell(type: (some UITableViewCell).Type) {
-                register(type, forCellReuseIdentifier: String(describing: type))
+                register(type, forCellReuseIdentifier: String(reflecting: type))
             }
 
             /// Dequeues a reusable `UITableViewCell` for a given `IndexPath`.
@@ -19,7 +21,7 @@
             /// - Returns: An instance of the specified `UITableViewCell` subclass.
             /// - FatalError: If the cell with the derived identifier is not registered or cannot be cast to the specified type.
             func dequeueReusableCell<T: UITableViewCell>(type: T.Type, for indexPath: IndexPath) -> T {
-                let identifier = String(describing: type)
+                let identifier = String(reflecting: type)
                 guard let cell = dequeueReusableCell(withIdentifier: identifier, for: indexPath) as? T else {
                     fatalError("\(identifier) not registered!")
                 }

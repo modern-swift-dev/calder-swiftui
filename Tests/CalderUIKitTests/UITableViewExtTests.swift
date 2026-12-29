@@ -9,6 +9,14 @@
         private class TestTableViewCell: UITableViewCell {}
         private class AnotherTestCell: UITableViewCell {}
 
+        private enum ProfileRow {
+            final class Cell: UITableViewCell {}
+        }
+
+        private enum SettingsRow {
+            final class Cell: UITableViewCell {}
+        }
+
         /// Simple data source for testing
         private class SimpleTableDataSource: NSObject, UITableViewDataSource {
             var sections: [[String]]
@@ -39,7 +47,26 @@
 
             // MARK: - registerReusableCell Tests
 
-            @Test func `register reusable cell registers with class name`() {
+            @Test func `nested cell classes with the same name work in one table`() throws {
+                let tableView = UITableView()
+                tableView.registerReusableCell(type: ProfileRow.Cell.self)
+                tableView.registerReusableCell(type: SettingsRow.Cell.self)
+                tableView.register(UITableViewCell.self, forCellReuseIdentifier: "cell")
+                let dataSource = SimpleTableDataSource(sections: [["Item 1", "Item 2"]])
+                tableView.dataSource = dataSource
+                tableView.reloadData()
+
+                // The documented identifier. Unlike the typed method, this lookup doesn't crash for an unknown one.
+                try #require(tableView.dequeueReusableCell(withIdentifier: String(reflecting: ProfileRow.Cell.self)) is ProfileRow.Cell)
+                try #require(tableView.dequeueReusableCell(withIdentifier: String(reflecting: SettingsRow.Cell.self)) is SettingsRow.Cell)
+
+                let profileCell: UITableViewCell = tableView.dequeueReusableCell(type: ProfileRow.Cell.self, for: IndexPath(row: 0, section: 0))
+                let settingsCell: UITableViewCell = tableView.dequeueReusableCell(type: SettingsRow.Cell.self, for: IndexPath(row: 1, section: 0))
+                #expect(profileCell is ProfileRow.Cell)
+                #expect(settingsCell is SettingsRow.Cell)
+            }
+
+            @Test func `register reusable cell registers with the full class name`() {
                 let tableView = UITableView()
                 tableView.registerReusableCell(type: TestTableViewCell.self)
 
@@ -50,7 +77,7 @@
                 tableView.reloadData()
 
                 let cell = tableView.dequeueReusableCell(type: TestTableViewCell.self, for: IndexPath(row: 0, section: 0))
-                #expect(cell.reuseIdentifier == String(describing: TestTableViewCell.self))
+                #expect(cell.reuseIdentifier == String(reflecting: TestTableViewCell.self))
             }
 
             @Test func `register reusable cell multiple types`() {
@@ -66,8 +93,8 @@
                 let cell1 = tableView.dequeueReusableCell(type: TestTableViewCell.self, for: IndexPath(row: 0, section: 0))
                 let cell2 = tableView.dequeueReusableCell(type: AnotherTestCell.self, for: IndexPath(row: 1, section: 0))
 
-                #expect(cell1.reuseIdentifier == String(describing: TestTableViewCell.self))
-                #expect(cell2.reuseIdentifier == String(describing: AnotherTestCell.self))
+                #expect(cell1.reuseIdentifier == String(reflecting: TestTableViewCell.self))
+                #expect(cell2.reuseIdentifier == String(reflecting: AnotherTestCell.self))
             }
 
             // MARK: - lastSection Tests
