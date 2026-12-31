@@ -37,7 +37,13 @@ Record and verify iOS snapshots using Xcode 27.3 and the iPhone 17 Pro simulator
 
 ## Documentation
 
-The [central documentation repository](https://github.com/modern-swift-dev/docs) owns Astro, the shared theme, and website/API generation. It builds from `main` daily and on manual runs. Edit page Markdown in `Documentation/Site/` and keep DocC catalogs beside the module sources. See the [docs README](https://github.com/modern-swift-dev/docs/blob/main/README.md) for local build and preview commands. Do not commit generated HTML to this repository.
+The guides are Markdown files in [Documentation/Site](Documentation/Site), and the DocC catalogs are beside the sources of each module. The [central documentation repository](https://github.com/modern-swift-dev/docs) builds them into the website. Its [README](https://github.com/modern-swift-dev/docs/blob/main/README.md) explains how guides are organized and how to preview them. A change appears on the website after the next release of this package. Do not commit generated HTML to this repository.
+
+The README of this repository only introduces the package. Put everything else in a guide or a DocC article.
+
+Run `make check-documentation-samples` after changing a page or a public API. It compiles every Swift sample of the README, the guides, and the DocC catalogs for iOS, and needs no simulator. The samples of a page form one program, so a sample can use what the page showed before it. Put `<!-- separate example -->` above a sample that starts over, and `<!-- not compiled: reason -->` above one that is not code to run. Samples with the title `Package.swift` are skipped.
+
+The pictures of the guides are crops of the snapshot images in `Tests/CalderThemeTests/__Snapshots__/PreviewSnapshotTests`, with light mode on the left and dark mode on the right. When a snapshot changes, make its picture again.
 
 ## Build the release documentation archive
 
@@ -51,4 +57,4 @@ Each archive documents the macOS and the iOS API together, so the script needs t
 
 ## Publish a release
 
-CI doesn't build or test Calder, so run `make lint` and `make test` with Xcode 27.3 first. Then push a `MAJOR.MINOR.PATCH` tag without a `v` prefix, such as `1.0.0`, to run the release workflow in `.github/workflows/release.yml`. It runs `make documentation` and attaches `Calder-Documentation.zip` to the GitHub release for that tag. If the release does not exist yet, the workflow creates it with generated release notes.
+CI doesn't run the tests of Calder, so run `make lint`, `make test`, and `make check-documentation-samples` with Xcode 27.3 first. Then push a `MAJOR.MINOR.PATCH` tag without a `v` prefix, such as `1.0.0`, to run the release workflow in `.github/workflows/release.yml`. It compiles the documentation samples, runs `make documentation`, and attaches `Calder-Documentation.zip` to the GitHub release for that tag. If the release does not exist yet, the workflow creates it with generated release notes.

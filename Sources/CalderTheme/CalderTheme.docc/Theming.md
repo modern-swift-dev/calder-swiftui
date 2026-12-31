@@ -36,7 +36,7 @@ extension ThemeDefinition {
 
 struct RootView: View {
     var body: some View {
-        ContentView()
+        Text("Hello")
             .environment(\.themeDefinition, .brand)
     }
 }

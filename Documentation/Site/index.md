@@ -1,59 +1,83 @@
 ---
-title: "Calder for Swift"
-description: "Focused Swift utilities for Apple application code, split into four modules."
+title: "Calder"
+description: "Themed SwiftUI components, and small helpers for SwiftUI, UIKit, AppKit, and Swift types."
 ---
 
-Swift utilities for Apple apps
+SwiftUI gives you controls, but not the look of your app. Sooner or later each screen repeats the same work: brand colors for light and dark mode, button styles, form rows with an error message, a list that loads more rows, and views for the loading, empty, and error states.
 
-# Take only the modules your app uses.
+Calder has these parts ready. You define your colors once in a theme, and the components below it in the view hierarchy use them, in light mode, in dark mode, and with Increase Contrast.
 
-Calder packages themed SwiftUI components, SwiftUI and UIKit helpers, and small type extensions as separate Swift products.
-
-[Get started](/docs/calder-swiftui/documentation/getting-started/) · [Examples](/docs/calder-swiftui/examples/) · [View on GitHub ↗](https://github.com/modern-swift-dev/calder-swiftui)
-
-A SwiftUI view
-
-```swift
-import CalderSwiftUI
+```swift title="SaveView.swift"
+import CalderTheme
 import SwiftUI
 
-struct ContentView: View {
+extension ThemeDefinition {
+    static var brand: ThemeDefinition {
+        var definition = ThemeDefinition()
+        definition.primary = ThemeColor(lighten: "#0A7F5A", ratio: 0.1)
+        return definition
+    }
+}
+
+struct SaveView: View {
+    @State private var name = ""
+
     var body: some View {
-        Text("Hello, Calder")
+        VStack {
+            InputText("Name", text: $name)
+            Button("Save") {}
+                .applyThemedStyle()
+        }
+        .environment(\.themeDefinition, .brand)
     }
 }
 ```
 
+Here is another screen, in Calder's default blue theme. It has themed toolbar buttons, a header, and list rows:
+
+![A screen in light and dark mode, with Close and Save buttons, a greeting, and three rows with a title, a subtitle, a caption, and a chevron, on a light blue gradient](screen.png)
+
+<a id="take-only-the-modules-your-app-uses"></a>
+<a id="apple-platforms"></a>
+
 ## Four products
 
-Choose a foundational module or an Apple UI module. Each product has its own DocC reference.
+Calder is one package with four libraries. Import only what a target needs.
 
-## Apple platforms
+- `CalderTheme` has the themed SwiftUI components: buttons, forms, text fields, list rows, paginated lists, messages, charts, and barcode views.
+- `CalderSwiftUI` helps you write your own SwiftUI views: colors from hex strings, contrast, gradients, padding, size classes, and the keyboard.
+- `CalderUIKit` is for UIKit and AppKit code: Auto Layout, photo picking, images, colors, barcode images, maps, notifications, and web views.
+- `CalderStdLib` has small extensions of Swift and Foundation types: strings, dates, ranges, arrays, and numbers.
 
-Calder supports iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2 with Swift 6.
+`CalderTheme` uses the three others. `CalderSwiftUI` uses `CalderUIKit` and `CalderStdLib`. `CalderUIKit` uses `CalderStdLib`. A few components don't exist on every system: see [platform availability](/docs/calder-swiftui/documentation/platform-availability/).
 
-## Source and docs
+## When not to use it
 
-The package source and DocC catalogs live in the public repository. Documentation on this site describes the latest release.
+- **You want the look of the system.** Plain SwiftUI controls change with each release of the system. Calder's components keep their own look.
+- **You need one small helper.** Your app then resolves all the packages that Calder depends on, even for `CalderStdLib`. Copy the few lines instead.
+- **Your app uses the original Swift Snapshot Testing or MarkdownUI package.** Calder depends on forks of them, and Swift Package Manager can't combine a fork with its original. See [packages that can't be combined with Calder](/docs/calder-swiftui/documentation/package-conflicts/).
 
-[Inspect the source ↗](https://github.com/modern-swift-dev/calder-swiftui)
+## Compared with plain SwiftUI
 
-Start here
+Calder's components are SwiftUI views and styles. You can use them beside the ones of the system, in the same screen.
 
-## [Getting started](/docs/calder-swiftui/documentation/getting-started/)
+| | Plain SwiftUI | Calder |
+| --- | --- | --- |
+| Brand colors | `tint(_:)`, an asset catalog, and environment values that you write | One [theme](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/theming/) in the environment, with colors for light, dark, and more contrast |
+| Buttons | The styles of the system, or a `ButtonStyle` that you write | [Six variants](/docs/calder-swiftui/documentation/buttons/) that use the theme |
+| `Form` | Rows in the style of each system | [Rows with one layout](/docs/calder-swiftui/documentation/build-a-form/), a mark for required fields, and [error messages](/docs/calder-swiftui/documentation/text-and-number-inputs/) |
+| `List` | You write the code that loads the next page | [Paginated lists](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/paginatedlists/) that load, retry, group, and select |
+| Loading, empty, and error states | `ProgressView`, `ContentUnavailableView`, and your own `switch` | [One view for all states](/docs/calder-swiftui/documentation/status-and-messages/) |
+| Charts | Swift Charts: you build each chart from marks | [Five complete charts](/docs/calder-swiftui/documentation/charts/), drawn with Swift Charts |
 
-Add a Calder release and build a themed SwiftUI screen.
+<a id="getting-started"></a>
+<a id="examples"></a>
+<a id="api-documentation"></a>
+<a id="source-and-docs"></a>
 
-[Read more →](/docs/calder-swiftui/documentation/getting-started/)
+## Next steps
 
-## [Examples](/docs/calder-swiftui/examples/)
-
-Short examples for the four libraries.
-
-[Read more →](/docs/calder-swiftui/examples/)
-
-## [API documentation](/docs/calder-swiftui/documentation/)
-
-Open the generated DocC reference for any of Calder's four products.
-
-[Read more →](/docs/calder-swiftui/documentation/)
+- [Get started](/docs/calder-swiftui/documentation/getting-started/): add the package and build a themed form.
+- [Theming components](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/theming/): all the ways to define colors, and how to use them in your own views.
+- [Paginated lists](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/paginatedlists/): load results page by page.
+- [Scanning and generating barcodes](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/barcodes/): use the camera to read codes.

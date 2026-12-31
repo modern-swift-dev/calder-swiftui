@@ -198,6 +198,10 @@ retry. A page that fills the screen doesn't request the following page until peo
 
 ### Cancel and replace content
 
+The data source and its loaders run on the main actor. A reload makes the data source ignore the
+results of earlier requests, including a next page that is still loading. While a page loads, other
+calls of `load()` or `next()` for the same page are ignored.
+
 Cancelling a first-page load or reload keeps the loaded items and restores the page and state
 from before loading, so pagination continues and the load can be retried.
 

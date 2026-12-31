@@ -14,7 +14,7 @@ TVOS_DESTINATION ?= id=$$(bash Scripts/ensure-simulator.sh 'Apple TV 4K (3rd gen
 WATCHOS_DESTINATION ?= id=$$(bash Scripts/ensure-simulator.sh 'Apple Watch Series 12 (46mm)' watchOS $(OTHER_RUNTIME))
 VISIONOS_DESTINATION ?= id=$$(bash Scripts/ensure-simulator.sh 'Apple Vision Pro' visionOS $(OTHER_RUNTIME))
 
-.PHONY: setup lint format documentation test test-macos test-ios test-tvos test-watchos test-visionos
+.PHONY: setup lint format documentation check-documentation-samples test test-macos test-ios test-tvos test-watchos test-visionos
 
 setup:
 	brew bundle install
@@ -31,6 +31,9 @@ format:
 
 documentation:
 	bash Scripts/build-documentation.sh
+
+check-documentation-samples:
+	bash Scripts/check-documentation-samples.sh
 
 test-macos: 
 	set -o pipefail && \

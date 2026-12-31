@@ -107,6 +107,8 @@ The `reload(at:animated:duration:options:completion:)` methods of `UITableView` 
 
 `UIViewController.openImagePicker(sender:allowEditing:canPickFromLibrary:buttonFileText:buttonCameraText:buttonCancelText:)` was removed. Its replacement, `pickImages(source:limit:)`, is `async throws` and returns the images directly, so the presenting view controller no longer conforms to `UIImagePickerControllerDelegate` and `UINavigationControllerDelegate`. The photo library now uses `PHPickerViewController`, which needs no photo-library permission and supports picking several images; the camera still uses `UIImagePickerController` and needs an `NSCameraUsageDescription`. The old method also showed an action sheet to choose between the camera and the library; the new one takes the source as an argument, so show your own choice first, and the editing option is gone.
 
+<!-- not compiled: this method was removed -->
+
 ```swift
 // Before
 openImagePicker(
@@ -117,13 +119,23 @@ openImagePicker(
     buttonCancelText: "Cancel"
 )
 // Handle the result in imagePickerController(_:didFinishPickingMediaWithInfo:)
+```
 
+```swift
 // After
-do {
-    let images = try await pickImages(source: .photoLibrary, limit: 3)
-    // `images` is empty when the user cancels.
-} catch ImagePickerError.sourceUnavailable {
-    // For example, the camera on a simulator.
+import CalderUIKit
+import UIKit
+
+final class AttachmentViewController: UIViewController {
+    func addPhotos() async throws {
+        do {
+            let images = try await pickImages(source: .photoLibrary, limit: 3)
+            // `images` is empty when the user cancels.
+            print(images.count)
+        } catch ImagePickerError.sourceUnavailable {
+            // For example, the camera on a simulator.
+        }
+    }
 }
 ```
 

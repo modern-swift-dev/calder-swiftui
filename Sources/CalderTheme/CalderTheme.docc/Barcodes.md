@@ -70,7 +70,12 @@ Pass a `torch` binding to turn the torch on or off while the camera runs. It's o
 A device without a torch ignores it, so check `BarcodeScannerViewController.isTorchAvailable`
 to hide a torch button on devices that can't use it:
 
+<!-- separate example -->
+
 ```swift
+import CalderTheme
+import SwiftUI
+
 struct TicketScanner: View {
     @State private var result: BarcodeScanner.ScanResult?
     @State private var torch = false
@@ -97,9 +102,14 @@ clamps the factor to the range it supports. Pinching the preview changes the zoo
 factor to the binding. Without a binding, the scanner keeps the zoom the user pinched to:
 
 ```swift
-@State private var zoom: CGFloat = 1
+struct ZoomingScanner: View {
+    @State private var result: BarcodeScanner.ScanResult?
+    @State private var zoom: CGFloat = 1
 
-BarcodeScanner(result: $result, state: .scanning, zoomFactor: $zoom)
+    var body: some View {
+        BarcodeScanner(result: $result, state: .scanning, zoomFactor: $zoom)
+    }
+}
 ```
 
 With UIKit, set `BarcodeScannerView.Model.zoomFactor` when you create the scanner, or use
@@ -112,8 +122,14 @@ it. To scan many items in a row, such as the items of an order, pass an `onScan`
 The scanner keeps scanning and calls the closure for every code it reads:
 
 ```swift
-BarcodeScanner(state: .scanning, cooldown: .seconds(2)) { scanned in
-    add(scanned.payload)
+struct OrderScanner: View {
+    @State private var items: [String] = []
+
+    var body: some View {
+        BarcodeScanner(state: .scanning, cooldown: .seconds(2)) { scanned in
+            items.append(scanned.payload)
+        }
+    }
 }
 ```
 
@@ -132,7 +148,13 @@ environment's locale, and the UIKit scanner in the current locale. Turn either o
 `hapticFeedback: false` or `announcesScans: false`:
 
 ```swift
-BarcodeScanner(result: $result, state: .scanning, hapticFeedback: false, announcesScans: true)
+struct SilentScanner: View {
+    @State private var result: BarcodeScanner.ScanResult?
+
+    var body: some View {
+        BarcodeScanner(result: $result, state: .scanning, hapticFeedback: false, announcesScans: true)
+    }
+}
 ```
 
 With UIKit, use `BarcodeScannerView.Model.providesHapticFeedback` and `announcesScannedCode`.

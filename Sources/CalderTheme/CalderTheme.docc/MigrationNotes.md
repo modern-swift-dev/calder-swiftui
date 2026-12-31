@@ -72,6 +72,10 @@ further, to a ratio of at least 7. Themes that set these colors aren't affected.
 previous colors in your theme definition to keep them:
 
 ```swift
+import CalderTheme
+import SwiftUI
+
+var definition = ThemeDefinition()
 definition.success = ThemeColor(lighten: "#4E9A53", ratio: 0.1)
 definition.error = ThemeColor(darken: "#EB5757", ratio: 0.1)
 definition.primary = ThemeColor(lighten: "#066CDB", ratio: 0.1)
@@ -83,6 +87,8 @@ On macOS, `background2`, `background3`, and `textField` are distinct from `backg
 `Color.secondarySystemBackground` and `Color.tertiarySystemBackground` no longer have the window's
 color. Tiles, tracks, and fields that use them are now visible against the background. To keep the
 previous colors:
+
+<!-- not compiled: it uses AppKit, and the samples are compiled for iOS -->
 
 ```swift
 definition.background2 = ThemeColor(light: Color(nsColor: .controlBackgroundColor))
@@ -137,12 +143,15 @@ creates never moved the focus. Declare a `@FocusState` property in the parent vi
 input:
 
 ```swift
-@FocusState private var isNameFocused: Bool
+struct NameField: View {
+    @State private var name = ""
+    @FocusState private var isNameFocused: Bool
 
-var body: some View {
-    InputText(text: $name, placeholder: "Name", invalid: name.isEmpty)
-        .focused($isNameFocused)
-        .onAppear { isNameFocused = true }
+    var body: some View {
+        InputText(text: $name, placeholder: "Name", invalid: name.isEmpty)
+            .focused($isNameFocused)
+            .onAppear { isNameFocused = true }
+    }
 }
 ```
 
@@ -383,6 +392,7 @@ are deprecated and have `LocalizedStringResource` replacements. Set the resource
 need and resolve it with `String(localized:)`:
 
 ```swift
+let button = FormButton(text: LocalizedStringResource("form.apply")) {}
 var resource = button.textResource
 resource.locale = Locale(identifier: "fr")
 let text = String(localized: resource)

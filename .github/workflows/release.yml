@@ -28,6 +28,8 @@ jobs:
         run: |
           xcodebuild -version | grep -F 'Xcode 27.3'
           swift --version | grep -F 'Swift version 6.4'
+      - name: Compile documentation samples
+        run: make check-documentation-samples
       - name: Build documentation archive
         run: make documentation
       - name: Attach documentation archive to release

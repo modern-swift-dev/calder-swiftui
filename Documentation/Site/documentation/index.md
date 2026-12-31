@@ -1,46 +1,23 @@
 ---
-title: "Calder documentation"
-description: "Getting started and API references for Calder's four Swift products."
+title: "Documentation"
+description: "This page has moved. The sidebar lists every Calder guide."
+moved: true
 ---
 
-Documentation
+<a id="content"></a>
+<a id="calders-module-references"></a>
 
-# Calder's module references.
+# Documentation
 
-Start with the package setup, then open the generated DocC reference for the product you import.
+The sidebar now lists every guide and API reference. Good places to start:
 
-## [Getting started](/docs/calder-swiftui/documentation/getting-started/)
+- <a id="getting-started"></a>[Getting started](/docs/calder-swiftui/documentation/getting-started/)
+- <a id="examples"></a>[Build a form](/docs/calder-swiftui/documentation/build-a-form/)
+- [Theming components](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/theming/)
 
-Add a Calder release and build a themed SwiftUI screen.
+## API reference
 
-[Read more →](/docs/calder-swiftui/documentation/getting-started/)
-
-## [Examples](/docs/calder-swiftui/examples/)
-
-Common tasks with each of the four libraries.
-
-[Read more →](/docs/calder-swiftui/examples/)
-
-## [CalderStdLib API reference](/docs/calder-swiftui/api/calder-stdlib/documentation/calderstdlib/)
-
-Extensions and value utilities for Swift types.
-
-[Read more →](/docs/calder-swiftui/api/calder-stdlib/documentation/calderstdlib/)
-
-## [CalderSwiftUI API reference](/docs/calder-swiftui/api/calder-swiftui/documentation/calderswiftui/)
-
-SwiftUI values, views, and extensions.
-
-[Read more →](/docs/calder-swiftui/api/calder-swiftui/documentation/calderswiftui/)
-
-## [CalderTheme API reference](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/)
-
-Reusable themed controls and layouts.
-
-[Read more →](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/)
-
-## [CalderUIKit API reference](/docs/calder-swiftui/api/calder-uikit/documentation/calderuikit/)
-
-UIKit and AppKit helpers.
-
-[Read more →](/docs/calder-swiftui/api/calder-uikit/documentation/calderuikit/)
+- <a id="calderstdlib-api-reference"></a>[CalderStdLib](/docs/calder-swiftui/api/calder-stdlib/documentation/calderstdlib/)
+- <a id="calderswiftui-api-reference"></a>[CalderSwiftUI](/docs/calder-swiftui/api/calder-swiftui/documentation/calderswiftui/)
+- <a id="caldertheme-api-reference"></a>[CalderTheme](/docs/calder-swiftui/api/calder-theme/documentation/caldertheme/)
+- <a id="calderuikit-api-reference"></a>[CalderUIKit](/docs/calder-swiftui/api/calder-uikit/documentation/calderuikit/)
