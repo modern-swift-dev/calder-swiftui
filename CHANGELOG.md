@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 (2026-12-30)
 
 ### Behaviour changes
 
@@ -168,7 +168,7 @@
 
 ### Packaging, tooling, and documentation
 
-- Calder accepts versions 3.1 and later of `swift-snapshot-testing`, including 4.x. It only accepted 3.x, so a project could not use 4.0.0. Using 4.x also needs a version of `swift-markdown-ui` later than 3.6.0.
+- Calder accepts versions 3.1 and later of `swift-snapshot-testing`, including 4.x. It only accepted 3.x, so a project could not use 4.0.0. It requires `swift-markdown-ui` 3.7.0 or later, which accepts 4.x too.
 - The documentation of `MapClusteringController` says that `clusterSize` is a fraction of the visible longitude span, not degrees, and that `clusterables(mode: .clustered)` returns the annotations inside the clusters, not the clusters (#217).
 - The documentation of `Header` explains that list spacing is set on the `List`: the header never removed it, and no longer applies modifiers that had no effect. The documentation of `Cardify` describes the material it draws, instead of a theme background (#243).
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).

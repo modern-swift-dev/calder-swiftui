@@ -19,8 +19,8 @@ This is also true when you use only `CalderStdLib` or `CalderUIKit`, or when you
 Swift Package Manager stops with a message like this one:
 
 ```text
-error: Dependencies could not be resolved because root depends on 'calder-swiftui' 1.4.0..<2.0.0 and root depends on 'swift-snapshot-testing' 1.17.0..<2.0.0.
-'calder-swiftui' >= 1.4.0 practically depends on 'swift-snapshot-testing' 3.1.0..<4.0.0 because no versions of 'calder-swiftui' match the requirement 1.4.1..<2.0.0 and 'calder-swiftui' 1.4.0 depends on 'swift-snapshot-testing' 3.1.0..<4.0.0.
+error: Dependencies could not be resolved because root depends on 'calder-swiftui' 2.0.0..<3.0.0 and root depends on 'swift-snapshot-testing' 1.17.0..<2.0.0.
+'calder-swiftui' >= 2.0.0 practically depends on 'swift-snapshot-testing' 3.1.0..<5.0.0 because no versions of 'calder-swiftui' match the requirement 2.0.1..<3.0.0 and 'calder-swiftui' 2.0.0 depends on 'swift-snapshot-testing' 3.1.0..<5.0.0.
 ```
 
 ## Why it happens
@@ -32,8 +32,8 @@ Calder depends on forks of the two packages, `modern-swift-dev/swift-snapshot-te
 Their modules are still called `SnapshotTesting` and `MarkdownUI`, so your imports stay the same:
 
 ```swift title="Package.swift"
-.package(url: "https://github.com/modern-swift-dev/swift-snapshot-testing", from: "3.1.0"),
-.package(url: "https://github.com/modern-swift-dev/swift-markdown-ui", from: "3.5.0")
+.package(url: "https://github.com/modern-swift-dev/swift-snapshot-testing", from: "4.0.0"),
+.package(url: "https://github.com/modern-swift-dev/swift-markdown-ui", from: "3.7.0")
 ```
 
 A package that you depend on can cause the same conflict, if it depends on one of the originals. There is no workaround in that case.

@@ -12,7 +12,7 @@ Add the package:
 dependencies: [
     .package(
         url: "https://github.com/modern-swift-dev/calder-swiftui.git",
-        from: "1.4.0"
+        from: "2.0.0"
     )
 ]
 ```

@@ -1,5 +1,5 @@
 {
-  "originHash" : "093634f3fe62fb5cb47a3340a0038acfa1116e152faa3e91aaf0d9723b4786eb",
+  "originHash" : "1625152d56c78924afc4aee8f634a5657d239928e46c483e456a6aa8e2d50b62",
   "pins" : [
     {
       "identity" : "sfsafesymbols",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/modern-swift-dev/swift-markdown-ui.git",
       "state" : {
-        "revision" : "9f58a629bde71fb96867ee8dbc742c542e041352",
-        "version" : "3.5.0"
+        "revision" : "3c68c26dfef701c3a134d0ddf9b7e181eb759f47",
+        "version" : "3.7.0"
       }
     },
     {
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/modern-swift-dev/swift-snapshot-testing",
       "state" : {
-        "revision" : "cb29ac0b44a79cae43a04ac2e306e0e8cf6590df",
-        "version" : "3.1.0"
+        "revision" : "231c287bf9e85871ba81c5165828e7b24b2996f3",
+        "version" : "4.0.0"
       }
     },
     {
