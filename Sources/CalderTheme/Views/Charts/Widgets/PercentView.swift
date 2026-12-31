@@ -1,11 +1,14 @@
 #if canImport(SwiftUI)
     import SwiftUI
 
-    /// A SwiftUI view that displays a percentage as a filled circular segment.
+    /// A SwiftUI view that displays a percentage as a circular segment, filled with ``ThemeDefinition/primary``.
     ///
     /// The view is a single accessibility element whose value is the percentage, formatted for the
     /// environment's locale.
     public struct PercentView: View {
+        /// The theme of the environment.
+        @Environment(\.theme) private var theme
+
         /// The user's locale, used to format the accessibility value.
         @Environment(\.locale) private var locale
 
@@ -38,7 +41,7 @@
         /// The content and behavior of the view.
         public var body: some View {
             Circle()
-                .strokeBorder(Color.accentColor, lineWidth: borderWidth)
+                .strokeBorder(theme.primary, lineWidth: borderWidth)
                 .overlay {
                     Path { path in
                         let center = CGPoint(x: radius * 0.5, y: radius * 0.5)
@@ -54,7 +57,7 @@
                         )
 
                     }
-                    .fill(Color.accentColor.opacity(0.75))
+                    .fill(theme.primary.opacity(0.75))
                     .flipsForRightToLeftLayoutDirection(true)
                 }
                 .frame(width: radius, height: radius)

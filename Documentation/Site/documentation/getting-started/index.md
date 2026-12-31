@@ -132,7 +132,7 @@ struct ProfileScreen: View {
 
 ## Apply the theme
 
-Put the definition in the environment near the root of your app. The Calder components below it use your colors, in light and dark mode. [Charts and progress views](/docs/calder-swiftui/documentation/charts/#colors) are an exception.
+Put the definition in the environment near the root of your app. The Calder components below it use your colors, in light and dark mode. The [bars of charts](/docs/calder-swiftui/documentation/charts/#colors) are an exception.
 
 ```swift title="MyApp.swift"
 import CalderTheme

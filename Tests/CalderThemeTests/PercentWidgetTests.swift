@@ -73,6 +73,18 @@
             #expect(view.height == 60)
         }
 
+        @Test func `progress views use the primary color of the theme`() throws {
+            var red = ThemeDefinition()
+            red.primary = ThemeColor(light: .red, dark: .red)
+            var green = ThemeDefinition()
+            green.primary = ThemeColor(light: .green, dark: .green)
+
+            let circle = PercentageCircle(percent: 0.5)
+            #expect(try bitmap(circle.environment(\.themeDefinition, red)) != bitmap(circle.environment(\.themeDefinition, green)))
+            let segment = PercentView(value: 0.5)
+            #expect(try bitmap(segment.environment(\.themeDefinition, red)) != bitmap(segment.environment(\.themeDefinition, green)))
+        }
+
         private func bitmap(_ view: some View) throws -> RenderedBitmap {
             try #require(RenderedBitmap(rendering: view.environment(\.locale, Self.english)))
         }

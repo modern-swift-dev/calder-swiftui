@@ -20,9 +20,9 @@
         }
 
         private static let styles: [(style: ThemedButtonStyle.TextStyle, font: Font)] = [
-            (.veryProminent, .title3),
+            (.veryProminent, .title2),
             (.prominent, .headline),
-            (.large, .subheadline),
+            (.large, .title3),
             (.medium, .body),
             (.small, .caption)
         ]

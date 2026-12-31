@@ -42,7 +42,7 @@ struct OrderActions: View {
 
 A button with the `.destructive` role is red, except a pill or a button with your own style. `destructive: true` does the same without the role.
 
-The first argument sets the size of the text: `.small`, `.medium` (the default), `.large`, `.prominent`, or `.veryProminent`. `.large` uses the subheadline font, which is smaller than the body font of `.medium`.
+The first argument sets the size of the text: `.small`, `.medium` (the default), `.large`, `.prominent`, or `.veryProminent`. `.prominent` has the size of `.medium`, in semibold.
 
 ## Use your own color or gradient
 

@@ -13,7 +13,7 @@ let swiftSettings: [SwiftSetting] = testSwiftSettings + [
 let packageDependencies: [Package.Dependency] = [
     .package(url: "https://github.com/apple/swift-collections.git", .upToNextMajor(from: "1.1.4")),
     .package(url: "https://github.com/swiftlang/swift-docc-plugin", .upToNextMajor(from: "1.5.0")),
-    .package(url: "https://github.com/modern-swift-dev/swift-snapshot-testing", .upToNextMajor(from: "3.1.0")),
+    .package(url: "https://github.com/modern-swift-dev/swift-snapshot-testing", "3.1.0" ..< "5.0.0"),
     .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols.git", .upToNextMajor(from: "7.0.0")),
     .package(url: "https://github.com/modern-swift-dev/swift-markdown-ui.git", .upToNextMajor(from: "3.5.0"))
 ]

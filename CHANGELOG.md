@@ -45,6 +45,8 @@
 - `FramedIcon` draws a background passed by the caller at full opacity instead of half, which also weakened the contrast of the icon. The default background looks the same. Pass `background.opacity(0.5)` to keep the previous look (#243).
 - `FormDatePicker` follows the environment's locale, calendar, and time zone, as `DatePicker` does, instead of the process's. Values passed to its initialisers still take precedence (#244).
 - A `Spacer` in `WrappingHStackLayout` takes the width left over in its row, as in an `HStack`, instead of a row of its own (#245).
+- The `.large` text style of `ThemedButtonStyle` uses the title 3 font instead of the subheadline font, which was smaller than the body font of `.medium`. `.veryProminent` uses title 2 instead of title 3, so it stays the largest. Toggles with these styles change too.
+- `PercentBar`, `PercentageCircle`, and `PercentView` use the theme's `primary` colour, as `FormSwitch` does, instead of the accent colour of the app. If you coloured them with `tint(_:)`, set `primary` in the theme definition instead.
 
 ### Source-breaking changes
 
@@ -166,6 +168,7 @@
 
 ### Packaging, tooling, and documentation
 
+- Calder accepts versions 3.1 and later of `swift-snapshot-testing`, including 4.x. It only accepted 3.x, so a project could not use 4.0.0. Using 4.x also needs a version of `swift-markdown-ui` later than 3.6.0.
 - The documentation of `MapClusteringController` says that `clusterSize` is a fraction of the visible longitude span, not degrees, and that `clusterables(mode: .clustered)` returns the annotations inside the clusters, not the clusters (#217).
 - The documentation of `Header` explains that list spacing is set on the `List`: the header never removed it, and no longer applies modifiers that had no effect. The documentation of `Cardify` describes the material it draws, instead of a theme background (#243).
 - The script that prepares the test simulators reuses a simulator only when its device type matches as well as its name, so snapshot tests can't run on the wrong screen size (#280).

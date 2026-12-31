@@ -15,8 +15,8 @@
         public init() {}
 
         // MARK: - Primary Colors
-        /// The accent color of themed buttons, toggles, focused inputs, selection indicators, and the info
-        /// variants of ``MessageBox``, ``StatusPill``, and ``Tile``. Defaults to a blue based on `#066CDB`.
+        /// The accent color of themed buttons, toggles, focused inputs, selection indicators, progress views such as
+        /// ``PercentBar``, and the info variants of ``MessageBox``, ``StatusPill``, and ``Tile``. Defaults to a blue based on `#066CDB`.
         ///
         /// In dark mode, themed buttons without a fill lighten it for their text if it's hard to read on ``background3``.
         public var primary: ThemeColor = .init(lighten: "#066CDB", ratio: 0.05, lightContrastRatio: 0.2)

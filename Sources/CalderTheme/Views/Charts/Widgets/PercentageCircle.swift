@@ -4,6 +4,8 @@
 
     /// A SwiftUI view that displays a percentage value within a circular progress indicator.
     ///
+    /// The ring has the color of ``ThemeDefinition/primary``.
+    ///
     /// The view is a single accessibility element whose value is the percentage, formatted for the
     /// environment's locale. Zero, negative, and non-finite values are announced as zero percent rather
     /// than "-".
@@ -75,7 +77,7 @@
                         .overlay(
                             Circle()
                                 .trim(from: max(0.0, 1.0 - displayedPercent), to: 1.0)
-                                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: width))
+                                .stroke(theme.primary, style: StrokeStyle(lineWidth: width))
                         )
 
                 )
@@ -112,7 +114,7 @@
                 }
 
                 PreviewSnapshot("25-green") {
-                    PreviewContent(percent: 0.25, accentColor: .green)
+                    PreviewContent(percent: 0.25, primary: ThemeColor(light: .green, dark: .green))
                 }
 
                 PreviewSnapshot("100") {
@@ -124,12 +126,12 @@
                 @Environment(\.theme) private var theme
 
                 let percent: Double
-                var accentColor: Color?
+                var primary = ThemeDefinition().primary
 
                 var body: some View {
                     VStack {
                         PercentageCircle(percent: percent)
-                            .accentColor(accentColor)
+                            .transformEnvironment(\.themeDefinition) { $0.primary = primary }
                         Spacer()
                     }
                     .padding()

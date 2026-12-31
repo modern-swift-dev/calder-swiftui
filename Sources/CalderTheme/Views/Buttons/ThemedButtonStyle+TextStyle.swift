@@ -7,13 +7,13 @@
         /// Defines the text styles available for `ThemedButtonStyle`.
         enum TextStyle: String, CaseIterable {
 
-            /// A very prominent text style, typically the largest and boldest font.
+            /// The largest text style, with the title 2 font.
             case veryProminent
 
-            /// A prominent text style, larger than normal.
+            /// A prominent text style, with the semibold headline font. It has the size of ``medium``.
             case prominent
 
-            /// A large text style, often used for specific UI elements like filters.
+            /// A large text style, with the title 3 font.
             case large
 
             /// The standard, medium-sized text style, commonly used for most buttons.
@@ -28,11 +28,11 @@
             public func getFont(for theme: Theme) -> Font {
                 switch self {
                     case .veryProminent:
-                        .title3
+                        .title2
                     case .prominent:
                         .headline
                     case .large:
-                        .subheadline
+                        .title3
                     case .medium:
                         .body
                     case .small:

@@ -171,4 +171,6 @@ struct ShippingProgress: View {
 
 ## Colors
 
-These views do not read the theme. Charts use the colors of Swift Charts. `PercentBar`, `PercentageCircle`, and `PercentView` use the accent color of the app: set it with `tint(_:)` or in the asset catalog.
+`PercentBar`, `PercentageCircle`, and `PercentView` use the `primary` color of the [theme](/docs/calder-swiftui/documentation/getting-started/#define-your-theme).
+
+In charts, the axes, the labels, and the lines of `LineChart` and `ParetoChart` use the theme. The bars do not: each category needs a color of its own, so they have the colors of Swift Charts.

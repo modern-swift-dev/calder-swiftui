@@ -7,6 +7,8 @@
     import SwiftUI
 
     /// A SwiftUI view that displays a progress bar along with numerical and percentage values.
+    ///
+    /// The bar has the color of ``ThemeDefinition/primary``.
     public struct PercentBar: View {
 
         /// The current theme, injected via Environment.
@@ -139,6 +141,7 @@
                 .padding(.vertical, .xxs)
             })
             .progressViewStyle(.linear)
+            .tint(theme.primary)
         }
     }
 
