@@ -34,7 +34,7 @@ Calder supports iOS 18, macOS 15, tvOS 18, watchOS 11, and visionOS 2 with Swift
 
 ## Source and docs
 
-The package source and DocC catalogs live in the public repository. Documentation on this site follows the current `main` branch.
+The package source and DocC catalogs live in the public repository. Documentation on this site describes the latest release.
 
 [Inspect the source ↗](https://github.com/modern-swift-dev/calder-swiftui)
 
